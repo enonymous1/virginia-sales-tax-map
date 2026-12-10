@@ -1,0 +1,47 @@
+{
+  "description": "Recorded source vintages for the annual context layers (schools, local government, transportation). tools/check_data_updates.py compares each live source against this file monthly and opens one tracking issue when a newer year, amended report, or dataset edit appears. Update this file in the same commit that refreshes a layer's CSVs; tools/validate_data.py checks it against the datasets. The watcher never edits data.",
+  "local_government": {
+    "amended_date": "2026-10-05",
+    "dataset": "data/local_government.csv",
+    "fiscal_year": 2025,
+    "index_url": "https://www.apa.virginia.gov/local-government",
+    "not_reported_localities": 10,
+    "original_date": "2026-04-26",
+    "original_report_id": 23740,
+    "report_id": 24854,
+    "source": "Virginia Auditor of Public Accounts Comparative Report of Local Government Revenues and Expenditures",
+    "source_url": "https://www.apa.virginia.gov/local-government/reports/comparative-reports/24854"
+  },
+  "schools": {
+    "also": "NCES Common Core of Data 2024-25 school directory; VDOE School Nutrition free/reduced-price eligibility, Oct 31 2024",
+    "dataset": "data/school_divisions.csv + data/locality_schools.csv",
+    "fiscal_year": 2025,
+    "school_year": "2024-2025",
+    "source": "Virginia Department of Education Superintendent's Annual Report",
+    "source_url": "https://www.doe.virginia.gov/data-policy-funding/data-reports/statistics-reports/superintendent-s-annual-report",
+    "tables": [
+      "1",
+      "12",
+      "13",
+      "15",
+      "17b",
+      "18",
+      "19"
+    ]
+  },
+  "transportation": {
+    "dataset": "data/transportation_projects.csv + data/transportation_top_projects.csv",
+    "dataset_url": "https://data.virginia.gov/dataset/ste-vdot-syip-apprvd-sum",
+    "featureserver_url": "https://services.arcgis.com/p5v98VHDX9Atv3l7/arcgis/rest/services/SYIP_Approved_Projects/FeatureServer",
+    "line_layer_projects": 2583,
+    "retrieved_at": "2026-12-10",
+    "retrieved_unique_upcs": 2802,
+    "service_last_edit_ms": 1792005699659,
+    "service_last_edit_utc": "2026-10-14T19:21:39Z",
+    "source": "Virginia Department of Transportation Six-Year Improvement Program (SYIP) approved projects",
+    "source_url": "https://syip.virginiadot.org/Pages/allProjects.aspx",
+    "summary_layer_projects": 2736,
+    "syip_first_year": 2027,
+    "syip_last_year": 2032
+  }
+}

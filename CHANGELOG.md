@@ -59,6 +59,17 @@ this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- Annual data-refresh watcher: a monthly workflow
+  (`check-data-updates.yml`, the 10th at 14:17 UTC plus manual
+  dispatch) compares the school (VDOE Superintendent's Annual
+  Report), local-government (APA Comparative Report), and
+  transportation (VDOT SYIP) sources against the vintages recorded
+  in the new `data/source_metadata.json` and opens or updates one
+  tracking issue when a newer year, an amended report, or a dataset
+  edit appears, with the per-source refresh checklist from
+  `docs/updating-data.md`. It never edits data. The validator now
+  checks the recorded vintages against the datasets.
+
 - Follow-$100 flow: a "Follow $100" dialog traces the tax on a
   generally-taxable $100 purchase in the selected locality as a
   hand-rolled Sankey-style SVG (no chart library) plus an

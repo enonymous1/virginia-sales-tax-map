@@ -1,0 +1,451 @@
+#!/usr/bin/env python3
+"""Check the annual context layers for newer source vintages.
+
+The school, local-government, and transportation layers are one-year
+snapshots (VDOE Superintendent's Annual Report, APA Comparative
+Report, VDOT SYIP). Their recorded vintages live in
+data/source_metadata.json. This watcher fetches each source's index
+or dataset metadata, compares it with the recorded vintage, and
+reports what moved, with the per-source refresh checklist from
+docs/updating-data.md. It is a *watcher*, not an updater: it never
+edits data. A human re-extracts and verifies before any data change,
+exactly as with the rate and fiscal checkers.
+
+Sources checked (one polite fetch each; SYIP takes two small
+metadata queries):
+
+* Schools: the VDOE Superintendent's Annual Report page lists one
+  section per school year ("2024-2025", ...). A newer section than
+  the recorded school year means new tables. Note: doe.virginia.gov
+  bot-blocks some datacenter IPs with HTTP 403; that surfaces as a
+  fetch failure whose checklist says to check the page by hand.
+* Local government: the APA local-government landing page links the
+  latest Comparative Report (comparative-reports/<id>). A different
+  report id than recorded means a newer fiscal year or a further
+  amended report (the APA planned one for FY2025's late reporters).
+* Transportation: the SYIP ArcGIS FeatureServer summary layer
+  reports editingInfo.lastEditDate, and a statistics query returns
+  the project count and CURRENT_YEAR. Any of those moving means the
+  dataset was re-published (new SYIP cycle or an in-cycle edit).
+
+Exit codes:
+    0  no change (every source matches its recorded vintage)
+    2  change found at one or more sources; human refresh needed
+    3  fetch failure (network/HTTP, after one retry)
+    4  parse failure (source structure changed; parser attention)
+
+When several apply, change (2) wins, then parse (4), then fetch (3);
+the findings list every source's result either way.
+
+Usage:
+    python3 tools/check_data_updates.py [--json] [--output-md PATH]
+    python3 tools/check_data_updates.py --vdoe-file page.html \
+        --apa-file landing.html --syip-layer-file layer.json \
+        --syip-stats-file stats.json                 # offline
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import sys
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+from datetime import UTC, datetime
+from pathlib import Path
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
+METADATA_PATH = REPO_ROOT / "data" / "source_metadata.json"
+
+USER_AGENT = (
+    "virginia-sales-tax-map data-refresh watcher "
+    "(+https://github.com/enonymous1/virginia-sales-tax-map; "
+    "monthly check for new VDOE/APA/SYIP source vintages, "
+    "contact via GitHub issues)"
+)
+TIMEOUT_SECONDS = 30
+
+EXIT_OK = 0
+EXIT_CHANGE = 2
+EXIT_FETCH_FAILURE = 3
+EXIT_PARSE_FAILURE = 4
+
+VDOE_URL = (
+    "https://www.doe.virginia.gov/data-policy-funding/data-reports/"
+    "statistics-reports/superintendent-s-annual-report"
+)
+APA_INDEX_URL = "https://www.apa.virginia.gov/local-government"
+SYIP_FEATURESERVER_URL = (
+    "https://services.arcgis.com/p5v98VHDX9Atv3l7/arcgis/rest/"
+    "services/SYIP_Approved_Projects/FeatureServer"
+)
+
+SCHOOL_YEAR_RE = re.compile(r"\b(20\d{2})-(20\d{2})\b")
+APA_REPORT_RE = re.compile(r"comparative-reports/(\d+)")
+# Finance/staffing tables the school layer needs before a refresh is
+# worthwhile; a new year section without them is still reported, as
+# a partial publication.
+REQUIRED_SCHOOL_TABLES = ("Table 12", "Table 13", "Table 15")
+
+
+class FetchError(Exception):
+    pass
+
+
+class ParseError(Exception):
+    pass
+
+
+def fetch_bytes(url: str) -> bytes:
+    """Fetch politely: one retry, clear User-Agent, timeout."""
+    if not url.startswith("https://"):
+        raise FetchError(f"refusing non-HTTPS URL: {url}")
+    last_error: Exception | None = None
+    for attempt in range(2):
+        request = urllib.request.Request(  # noqa: S310 - HTTPS enforced above
+            url, headers={"User-Agent": USER_AGENT}
+        )
+        try:
+            with urllib.request.urlopen(  # noqa: S310 - HTTPS enforced above
+                request, timeout=TIMEOUT_SECONDS
+            ) as response:
+                return response.read()
+        except (urllib.error.URLError, TimeoutError, OSError) as error:
+            last_error = error
+            if attempt == 0:
+                time.sleep(5)
+    raise FetchError(f"could not fetch {url}: {last_error}")
+
+
+def load_metadata(path: Path = METADATA_PATH) -> dict:
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as error:
+        raise ParseError(f"could not read {path}: {error}") from error
+
+
+# --- parsers (synthetic-fixture tested; no scraped copies) --------------
+
+
+def parse_vdoe(html: str) -> dict:
+    """Newest school-year section on the VDOE annual-report page."""
+    years = [
+        (int(start), int(end))
+        for start, end in SCHOOL_YEAR_RE.findall(html)
+        if int(end) == int(start) + 1
+    ]
+    if not years:
+        raise ParseError("no school-year sections (YYYY-YYYY) found on VDOE page")
+    start, end = max(years)
+    # The newest section runs from its first mention to the next
+    # year heading; check the finance tables are posted in it.
+    section_start = html.find(f"{start}-{end}")
+    following = SCHOOL_YEAR_RE.search(html, section_start + 9)
+    section = html[section_start : following.start() if following else len(html)]
+    tables = [name for name in REQUIRED_SCHOOL_TABLES if name in section]
+    return {
+        "school_year": f"{start}-{end}",
+        "fiscal_year": end,
+        "finance_tables_posted": tables,
+    }
+
+
+def parse_apa(html: str) -> dict:
+    """Comparative Report ids linked from the APA landing page."""
+    report_ids = sorted({int(match) for match in APA_REPORT_RE.findall(html)})
+    if not report_ids:
+        raise ParseError("no comparative-reports/<id> links found on APA page")
+    return {"report_ids": report_ids, "latest_report_id": max(report_ids)}
+
+
+def parse_syip(layer: dict, stats: dict) -> dict:
+    """Last-edit, project count, and program year from SYIP metadata."""
+    try:
+        last_edit_ms = int(layer["editingInfo"]["lastEditDate"])
+        attributes = stats["features"][0]["attributes"]
+        count = int(attributes["n"])
+        current_year = int(attributes["yr"])
+    except (KeyError, IndexError, TypeError, ValueError) as error:
+        raise ParseError(f"unexpected SYIP metadata shape: {error}") from error
+    return {
+        "service_last_edit_ms": last_edit_ms,
+        "service_last_edit_utc": datetime.fromtimestamp(
+            last_edit_ms / 1000, UTC
+        ).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "summary_layer_projects": count,
+        "current_year": current_year,
+    }
+
+
+def syip_stats_url() -> str:
+    query = urllib.parse.urlencode(
+        {
+            "where": "1=1",
+            "outStatistics": json.dumps(
+                [
+                    {
+                        "statisticType": "count",
+                        "onStatisticField": "UPC",
+                        "outStatisticFieldName": "n",
+                    },
+                    {
+                        "statisticType": "max",
+                        "onStatisticField": "CURRENT_YEAR",
+                        "outStatisticFieldName": "yr",
+                    },
+                ]
+            ),
+            "f": "json",
+        }
+    )
+    return f"{SYIP_FEATURESERVER_URL}/0/query?{query}"
+
+
+# --- comparison ----------------------------------------------------------
+
+
+def compare_schools(recorded: dict, observed: dict) -> list[str]:
+    changes = []
+    if observed["fiscal_year"] != recorded["fiscal_year"]:
+        changes.append(
+            f"newest VDOE school year is {observed['school_year']} "
+            f"(FY{observed['fiscal_year']}); dataset records "
+            f"{recorded['school_year']} (FY{recorded['fiscal_year']})"
+        )
+        posted = observed["finance_tables_posted"]
+        if len(posted) < len(REQUIRED_SCHOOL_TABLES):
+            changes.append(
+                "finance tables not all posted yet for the new year "
+                f"(found: {', '.join(posted) or 'none'}; need "
+                f"{', '.join(REQUIRED_SCHOOL_TABLES)}) — wait for the "
+                "full table set before refreshing"
+            )
+    return changes
+
+
+def compare_local_government(recorded: dict, observed: dict) -> list[str]:
+    changes = []
+    if observed["latest_report_id"] != recorded["report_id"]:
+        changes.append(
+            f"APA landing page links Comparative Report "
+            f"{observed['latest_report_id']}; dataset records "
+            f"{recorded['report_id']} (FY{recorded['fiscal_year']} "
+            f"amended {recorded['amended_date']}). A different id is a "
+            "newer fiscal year or a further amended report — open it "
+            "and check which"
+        )
+    return changes
+
+
+def compare_transportation(recorded: dict, observed: dict) -> list[str]:
+    changes = []
+    if observed["current_year"] != recorded["syip_first_year"]:
+        changes.append(
+            f"SYIP CURRENT_YEAR is {observed['current_year']}; dataset "
+            f"records FY{recorded['syip_first_year']}-"
+            f"FY{recorded['syip_last_year']} — a new SYIP cycle"
+        )
+    if observed["service_last_edit_ms"] != recorded["service_last_edit_ms"]:
+        changes.append(
+            f"SYIP service last edited {observed['service_last_edit_utc']}; "
+            f"dataset retrieved {recorded['retrieved_at']} from the "
+            f"{recorded['service_last_edit_utc']} edit"
+        )
+    if observed["summary_layer_projects"] != recorded["summary_layer_projects"]:
+        changes.append(
+            f"summary layer holds {observed['summary_layer_projects']} "
+            f"projects; dataset records {recorded['summary_layer_projects']}"
+        )
+    return changes
+
+
+RUNBOOKS = {
+    "schools": [
+        "Download the new year's Tables 1, 12, 13, 15, 17b, 18, 19 "
+        "(XLSX) from the VDOE page, plus the matching NCES CCD school "
+        "directory and VDOE School Nutrition eligibility report.",
+        "Re-extract into data/school_divisions.csv (one row per "
+        "operating division); re-check the 133-locality crosswalk in "
+        "data/locality_schools.csv and EXPECTED_RELATIONSHIPS in "
+        "tools/school_data.py for joint-division changes.",
+        "Honesty checks: divisions that did not submit tables stay "
+        "unavailable, never estimated; sales-tax receipts are the 1% "
+        "education return plus 1/8% SOQ, not the return alone; the "
+        "illustrative allocation stays labeled pooled/not earmarked.",
+        "If doe.virginia.gov returned 403, open the page in a "
+        "browser by hand and compare the newest school-year section "
+        "with data/source_metadata.json — the bot block is known.",
+    ],
+    "local_government": [
+        "Open the linked Comparative Report page; confirm fiscal "
+        "year and whether it is an original or amended report, and "
+        "download the machine-readable Excel workbook.",
+        "Re-extract Exhibits A, B, B-2, C, D, E into "
+        "data/local_government.csv (133 county-equivalents only, "
+        "joined on APA locality code); update EXPECTED_NOT_REPORTED "
+        "in tools/local_gov_data.py to the new not-reported set.",
+        "Honesty checks: not-reported localities stay blank/"
+        "unavailable; Exhibit A vs B inconsistencies stored as "
+        "published with a row note; education function overlaps the "
+        "school layer and must not be added to it; B-2 local sales "
+        "tax is not the 1% local option.",
+    ],
+    "transportation": [
+        "Re-download both SYIP layers (point summary + line) from "
+        "the ArcGIS FeatureServer; dedupe by UPC preferring the "
+        "summary layer.",
+        "Re-aggregate into data/transportation_projects.csv and "
+        "data/transportation_top_projects.csv; update the universe "
+        "accounting constants (retrieved/summary/line-only/canceled/"
+        "town/mapped, UNMAPPED_JURISDICTIONS) in "
+        "tools/transportation_data.py.",
+        "Honesty checks: SYIP is a plan, not actuals; funding is "
+        "pooled (CTF/federal/regional/local), so no project is "
+        "'paid by' a locality's sales tax; district-wide/multi/"
+        "statewide projects stay unmapped and disclosed; canceled "
+        "projects excluded and tallied.",
+    ],
+}
+
+SOURCE_LABELS = {
+    "schools": "Schools — VDOE Superintendent's Annual Report",
+    "local_government": "Local government — APA Comparative Report",
+    "transportation": "Transportation — VDOT SYIP",
+}
+
+
+def check_source(key: str, recorded: dict, fetch) -> dict:
+    """fetch() returns the observed dict or raises Fetch/ParseError."""
+    result = {"source": key, "recorded": recorded, "status": "no-change"}
+    try:
+        observed = fetch()
+    except FetchError as error:
+        result.update(status="fetch-failure", error=str(error))
+        return result
+    except ParseError as error:
+        result.update(status="parse-failure", error=str(error))
+        return result
+    result["observed"] = observed
+    comparer = {
+        "schools": compare_schools,
+        "local_government": compare_local_government,
+        "transportation": compare_transportation,
+    }[key]
+    changes = comparer(recorded, observed)
+    if changes:
+        result.update(status="change", changes=changes)
+    return result
+
+
+def run_checks(metadata: dict, fetchers: dict) -> tuple[int, list[dict]]:
+    results = [
+        check_source(key, metadata[key], fetchers[key])
+        for key in ("schools", "local_government", "transportation")
+    ]
+    statuses = {result["status"] for result in results}
+    if "change" in statuses:
+        return EXIT_CHANGE, results
+    if "parse-failure" in statuses:
+        return EXIT_PARSE_FAILURE, results
+    if "fetch-failure" in statuses:
+        return EXIT_FETCH_FAILURE, results
+    return EXIT_OK, results
+
+
+def render_markdown(exit_code: int, results: list[dict]) -> str:
+    lines = ["# Annual data-refresh check", ""]
+    if exit_code == EXIT_OK:
+        lines.append(
+            "No change: VDOE, APA, and SYIP sources all match the "
+            "vintages recorded in `data/source_metadata.json`."
+        )
+    for result in results:
+        lines += ["", f"## {SOURCE_LABELS[result['source']]}", ""]
+        status = result["status"]
+        if status == "no-change":
+            lines.append(
+                f"No change. Observed: `{json.dumps(result['observed'], sort_keys=True)}`"
+            )
+            continue
+        if status == "change":
+            lines.append("**Change detected:**")
+            lines += [f"- {change}" for change in result["changes"]]
+        elif status == "fetch-failure":
+            lines.append(f"**Fetch failure:** {result['error']}")
+        else:
+            lines.append(f"**Parse failure:** {result['error']}")
+        lines += ["", "Refresh checklist (docs/updating-data.md):"]
+        lines += [f"- [ ] {step}" for step in RUNBOOKS[result["source"]]]
+        lines += [
+            "- [ ] Regenerate JSON: `python3 tools/build_data.py`",
+            "- [ ] Gates: `python3 tools/validate_data.py`, "
+            "`python3 tools/build_data.py --check`, ruff, pytest, "
+            "`node --check assets/app.js`",
+            "- [ ] Update `data/source_metadata.json`, "
+            "docs/data-sources.md, CHANGELOG.md, and screenshots if "
+            "figures on the page changed",
+            "- [ ] Never auto-commit figures: a human verifies the "
+            "new vintage first",
+        ]
+    return "\n".join(lines) + "\n"
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--json", action="store_true", help="emit JSON findings")
+    parser.add_argument("--output-md", type=Path, help="write Markdown findings here")
+    parser.add_argument("--metadata-file", type=Path, default=METADATA_PATH)
+    parser.add_argument("--vdoe-file", type=Path, help="offline VDOE page HTML")
+    parser.add_argument("--apa-file", type=Path, help="offline APA landing HTML")
+    parser.add_argument("--syip-layer-file", type=Path, help="offline layer JSON")
+    parser.add_argument("--syip-stats-file", type=Path, help="offline stats JSON")
+    args = parser.parse_args(argv)
+
+    try:
+        metadata = load_metadata(args.metadata_file)
+    except ParseError as error:
+        print(f"parse failure: {error}", file=sys.stderr)
+        return EXIT_PARSE_FAILURE
+
+    def fetch_vdoe() -> dict:
+        if args.vdoe_file:
+            return parse_vdoe(args.vdoe_file.read_text(encoding="utf-8"))
+        return parse_vdoe(fetch_bytes(VDOE_URL).decode("utf-8", "replace"))
+
+    def fetch_apa() -> dict:
+        if args.apa_file:
+            return parse_apa(args.apa_file.read_text(encoding="utf-8"))
+        return parse_apa(fetch_bytes(APA_INDEX_URL).decode("utf-8", "replace"))
+
+    def fetch_syip() -> dict:
+        if args.syip_layer_file and args.syip_stats_file:
+            layer = json.loads(args.syip_layer_file.read_text(encoding="utf-8"))
+            stats = json.loads(args.syip_stats_file.read_text(encoding="utf-8"))
+        else:
+            layer = json.loads(fetch_bytes(f"{SYIP_FEATURESERVER_URL}/0?f=json"))
+            stats = json.loads(fetch_bytes(syip_stats_url()))
+        return parse_syip(layer, stats)
+
+    exit_code, results = run_checks(
+        metadata,
+        {
+            "schools": fetch_vdoe,
+            "local_government": fetch_apa,
+            "transportation": fetch_syip,
+        },
+    )
+    markdown = render_markdown(exit_code, results)
+    if args.output_md:
+        args.output_md.write_text(markdown, encoding="utf-8")
+    if args.json:
+        print(json.dumps({"exit_code": exit_code, "results": results}, indent=2))
+    else:
+        print(markdown, end="")
+    return exit_code
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

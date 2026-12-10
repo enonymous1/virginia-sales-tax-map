@@ -1,0 +1,83 @@
+name: Check for data updates
+
+# Monthly watcher for newer vintages of the annual context layers:
+# VDOE Superintendent's Annual Report (schools), APA Comparative
+# Report (local government), and the VDOT SYIP dataset
+# (transportation). The checker (tools/check_data_updates.py)
+# compares each live source with the vintage recorded in
+# data/source_metadata.json.
+#
+# It never edits data. On no change this run is green with a step
+# summary. On a change, parse failure, or fetch failure it opens or
+# updates ONE tracking issue (stable title, searched first; comments
+# instead of duplicating) listing what moved plus the per-source
+# refresh checklist. A human re-extracts and verifies before any
+# data change — no auto-PR changes figures. See
+# docs/updating-data.md. Note doe.virginia.gov bot-blocks some
+# datacenter IPs (HTTP 403); that lands on the same issue as a
+# manual-check reminder.
+#
+# Note: scheduled workflows only run on the default branch of a repo
+# with Actions enabled, so this starts working after the first push.
+
+on:
+  schedule:
+    # Monthly on the 10th, offset from the fiscal checker's 3rd.
+    - cron: "17 14 10 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: check-data-updates
+  cancel-in-progress: false
+
+jobs:
+  check:
+    name: Check VDOE / APA / SYIP source vintages
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Run data update checker
+        id: checker
+        run: |
+          set +e
+          python3 tools/check_data_updates.py --output-md findings.md
+          code=$?
+          echo "exit_code=$code" >> "$GITHUB_OUTPUT"
+          cat findings.md >> "$GITHUB_STEP_SUMMARY"
+          # 0 = no change. 2/3/4 are handled by the issue step
+          # below; the automation itself succeeded, so do not fail
+          # the run.
+          exit 0
+
+      - name: Open or update tracking issue
+        if: steps.checker.outputs.exit_code != '0'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EXIT_CODE: ${{ steps.checker.outputs.exit_code }}
+        run: |
+          title="Annual data refresh check: action needed"
+          existing="$(gh issue list --state open \
+            --search "in:title \"$title\"" \
+            --json number,title \
+            --jq "[.[] | select(.title == \"$title\")][0].number // empty")"
+          {
+            echo "Automated check run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+            echo "Checker exit code: $EXIT_CODE (2 = change, 3 = fetch failure, 4 = parse failure)"
+            echo
+            cat findings.md
+          } > issue-body.md
+          if [ -n "$existing" ]; then
+            echo "Updating existing issue #$existing"
+            gh issue comment "$existing" --body-file issue-body.md
+          else
+            echo "Creating tracking issue"
+            gh issue create --title "$title" --body-file issue-body.md
+          fi

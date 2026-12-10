@@ -139,7 +139,12 @@ rates itself. Updating rates is a data edit plus a test run — see
 checks monthly (November–February) for a new Virginia Tax annual
 report, parses its Tables 4.1/4.3, and opens a tracking issue with
 the proposed fiscal-history row; it never edits figures itself — see
-[docs/updating-fiscal-data.md](docs/updating-fiscal-data.md).
+[docs/updating-fiscal-data.md](docs/updating-fiscal-data.md). A
+third workflow checks monthly for newer vintages of the annual
+context layers (VDOE schools, APA local government, VDOT SYIP
+transportation) against `data/source_metadata.json` and opens a
+tracking issue with the refresh checklist; it never edits figures
+itself — see [docs/updating-data.md](docs/updating-data.md).
 Workflows (CI, split validate/build/deploy Pages, tag releases) are
 documented in [docs/workflows.md](docs/workflows.md).
 

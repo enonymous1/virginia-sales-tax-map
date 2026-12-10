@@ -28,6 +28,9 @@ Checks (also covered by tests/test_data.py):
     capped at eight per locality in estimate order with jurisdiction
     values mapping back to their slug, and
     transportation_projects.json is in sync
+  * source_metadata.json recorded vintages match the school,
+    local-government, and transportation datasets (the monthly
+    data-refresh watcher compares live sources against it)
 
 Exit code 0 means every check passed.
 """
@@ -145,6 +148,57 @@ def validate() -> list[str]:
     errors.extend(_validate_local_gov(rows))
     errors.extend(_validate_schools(rows))
     errors.extend(_validate_transportation(rows))
+    errors.extend(_validate_source_metadata())
+    return errors
+
+
+def _validate_source_metadata() -> list[str]:
+    errors: list[str] = []
+    path = REPO_ROOT / "data" / "source_metadata.json"
+    try:
+        metadata = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as error:
+        return [f"data/source_metadata.json unreadable: {error}"]
+    school_years = {row["fiscal_year"] for row in load_division_rows()}
+    if school_years != {metadata["schools"]["fiscal_year"]}:
+        errors.append(
+            f"source_metadata schools fiscal_year "
+            f"{metadata['schools']['fiscal_year']} != school_divisions.csv "
+            f"{sorted(school_years)}"
+        )
+    local_gov_rows = load_local_gov_rows()
+    local_gov_years = {row["fiscal_year"] for row in local_gov_rows}
+    if local_gov_years != {metadata["local_government"]["fiscal_year"]}:
+        errors.append(
+            f"source_metadata local_government fiscal_year "
+            f"{metadata['local_government']['fiscal_year']} != "
+            f"local_government.csv {sorted(local_gov_years)}"
+        )
+    if not SOURCE_URL.endswith(f"/{metadata['local_government']['report_id']}"):
+        errors.append(
+            "source_metadata local_government report_id does not match "
+            "local_gov_data.SOURCE_URL"
+        )
+    not_reported = sum(1 for row in local_gov_rows if row["status"] == "not-reported")
+    if not_reported != metadata["local_government"]["not_reported_localities"]:
+        errors.append(
+            f"source_metadata not_reported_localities "
+            f"{metadata['local_government']['not_reported_localities']} != "
+            f"{not_reported} not-reported rows"
+        )
+    transportation = metadata["transportation"]
+    if (transportation["syip_first_year"], transportation["syip_last_year"]) != (
+        SYIP_FIRST_YEAR,
+        SYIP_LAST_YEAR,
+    ):
+        errors.append("source_metadata SYIP years != transportation_data constants")
+    if transportation["retrieved_at"] != RETRIEVED_AT:
+        errors.append("source_metadata retrieved_at != transportation_data.RETRIEVED_AT")
+    if transportation["retrieved_unique_upcs"] != RETRIEVED_UNIQUE_UPCS:
+        errors.append(
+            "source_metadata retrieved_unique_upcs != "
+            "transportation_data.RETRIEVED_UNIQUE_UPCS"
+        )
     return errors
 
 
