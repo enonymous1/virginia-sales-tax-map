@@ -156,6 +156,9 @@ let schoolsBySlug = null; // slug -> {relationship, note, division} once loaded
 let localGovBySlug = null; // slug -> APA FY2025 row once loaded
 let transportationBySlug = null; // slug -> SYIP aggregate + top projects
 let activeRegion = "all";
+// Assigned by initCombobox once data loads; selectLocality calls it so
+// choosing from the map/index/deep link also closes the dropdown.
+let closeLocalityList = () => {};
 let featuresByRegion = {};
 let fullView = null; // {x, y, w, h} in projected units
 let view = null;
@@ -1347,6 +1350,7 @@ function selectLocality(slug, { scrollIfOffscreen = true } = {}) {
 
   // Sync every other control to this selection, whichever path chose it.
   document.getElementById("locality-search").value = loc.locality;
+  closeLocalityList();
   document.querySelectorAll("#locality-index button[data-slug]").forEach((button) => {
     const isActive = button.dataset.slug === loc.slug;
     button.classList.toggle("is-active", isActive);
@@ -1462,6 +1466,214 @@ async function renderFiscalHistory() {
   }
 }
 
+/* ---------- Locality combobox ----------
+   Custom dropdown (AdminLTE/Bootstrap dropdown + list-group pattern,
+   adapted — no framework) replacing the native datalist popup, which
+   Chrome renders full-height, unstyled, and offset from the input.
+   Rows carry the rate chip + region; selection routes through the
+   same selectLocality path as map click, index, and deep links. */
+const REGION_SHORT_LABELS = {
+  general: "General rate",
+  "northern-virginia": "Northern Virginia",
+  "central-virginia": "Central Virginia",
+  "hampton-roads": "Hampton Roads",
+  "historic-triangle": "Historic Triangle",
+  "additional-local": "Additional local tax",
+};
+
+function initCombobox() {
+  const box = document.getElementById("locality-combobox");
+  const input = document.getElementById("locality-search");
+  const listbox = document.getElementById("locality-listbox");
+  const statusEl = document.getElementById("locality-search-status");
+  let filtered = localities;
+  let activeIndex = -1;
+  let isOpen = false;
+
+  function highlightedName(loc, query) {
+    const name = loc.locality;
+    const at = query ? name.toLowerCase().indexOf(query) : -1;
+    if (at < 0) return escapeHtml(name);
+    return (
+      escapeHtml(name.slice(0, at)) +
+      `<mark>${escapeHtml(name.slice(at, at + query.length))}</mark>` +
+      escapeHtml(name.slice(at + query.length))
+    );
+  }
+
+  function render(query) {
+    if (filtered.length === 0) {
+      listbox.innerHTML =
+        `<li class="combobox-empty" role="option" aria-selected="false" ` +
+        `aria-disabled="true">No localities match ` +
+        `&ldquo;${escapeHtml(input.value.trim())}&rdquo;</li>`;
+      statusEl.textContent = "No localities match your search.";
+    } else {
+      listbox.innerHTML = filtered
+        .map((loc, i) => {
+          const tier = loc.combined_rate.toFixed(1).replace(".", "");
+          const selected = loc.slug === selectedSlug;
+          return (
+            `<li class="combobox-option${i === activeIndex ? " is-active" : ""}` +
+            `${selected ? " is-selected" : ""}" role="option" ` +
+            `id="locality-option-${loc.slug}" data-slug="${loc.slug}" ` +
+            `aria-selected="${selected}">` +
+            `<span class="combobox-check" aria-hidden="true">${selected ? "✓" : ""}</span>` +
+            `<span class="combobox-name">${highlightedName(loc, query)}</span>` +
+            `<span class="combobox-meta">` +
+            `<span class="combobox-region">${REGION_SHORT_LABELS[loc.region]}</span>` +
+            `<span class="combobox-rate"><span class="combobox-dot swatch-${tier}" ` +
+            `aria-hidden="true"></span>${formatRate(loc.combined_rate)}</span>` +
+            `</span></li>`
+          );
+        })
+        .join("");
+      statusEl.textContent =
+        `${filtered.length} ${filtered.length === 1 ? "locality" : "localities"} available.`;
+    }
+    input.setAttribute(
+      "aria-activedescendant",
+      activeIndex >= 0 && filtered[activeIndex]
+        ? `locality-option-${filtered[activeIndex].slug}`
+        : ""
+    );
+    const active = listbox.querySelector(".combobox-option.is-active");
+    if (active) active.scrollIntoView({ block: "nearest" });
+  }
+
+  function applyFilter(rawQuery, { preferSelected = false } = {}) {
+    const query = rawQuery.trim().toLowerCase();
+    filtered = query
+      ? localities
+          .filter(
+            (loc) =>
+              loc.locality.toLowerCase().includes(query) ||
+              loc.slug.replaceAll("-", " ").includes(query)
+          )
+          .sort((a, b) => {
+            const rank = (loc) =>
+              loc.locality.toLowerCase().startsWith(query) ? 0 : 1;
+            return rank(a) - rank(b) || a.locality.localeCompare(b.locality);
+          })
+      : localities;
+    const selectedAt = filtered.findIndex((loc) => loc.slug === selectedSlug);
+    activeIndex = preferSelected && selectedAt >= 0
+      ? selectedAt
+      : filtered.length
+        ? 0
+        : -1;
+    render(query);
+  }
+
+  function open({ showAll = false } = {}) {
+    // Reopening with the selected name still in the box (the synced
+    // state after any selection) shows the full list at the selected
+    // row instead of a one-row filter of its own name.
+    const selectedName = bySlug.get(selectedSlug)?.locality;
+    const showAllNow = showAll || input.value.trim() === selectedName;
+    // Unhide first so render's scrollIntoView can position the list
+    // at the active (selected) row instead of the top.
+    listbox.hidden = false;
+    applyFilter(showAllNow ? "" : input.value, { preferSelected: showAllNow });
+    isOpen = true;
+    input.setAttribute("aria-expanded", "true");
+  }
+
+  function close() {
+    if (!isOpen) return;
+    listbox.hidden = true;
+    isOpen = false;
+    activeIndex = -1;
+    input.setAttribute("aria-expanded", "false");
+    input.setAttribute("aria-activedescendant", "");
+  }
+  closeLocalityList = close;
+
+  function setActive(index) {
+    if (!filtered.length) return;
+    activeIndex = (index + filtered.length) % filtered.length;
+    // Toggle classes in place rather than re-rendering: replacing the
+    // row nodes under the pointer on hover would flicker and break
+    // the pending mousedown/click on the row being pointed at.
+    listbox.querySelectorAll(".combobox-option").forEach((option, i) =>
+      option.classList.toggle("is-active", i === activeIndex)
+    );
+    input.setAttribute(
+      "aria-activedescendant",
+      `locality-option-${filtered[activeIndex].slug}`
+    );
+    listbox
+      .querySelector(".combobox-option.is-active")
+      ?.scrollIntoView({ block: "nearest" });
+  }
+
+  function choose(loc) {
+    if (!loc) return;
+    close();
+    selectLocality(loc.slug);
+  }
+
+  input.addEventListener("focus", () => open());
+  input.addEventListener("click", () => {
+    if (!isOpen) open();
+  });
+  input.addEventListener("input", () => {
+    applyFilter(input.value);
+    listbox.hidden = false;
+    isOpen = true;
+    input.setAttribute("aria-expanded", "true");
+  });
+  input.addEventListener("keydown", (event) => {
+    if (event.key === "ArrowDown") {
+      event.preventDefault();
+      if (!isOpen) open();
+      else setActive(activeIndex + 1);
+    } else if (event.key === "ArrowUp") {
+      event.preventDefault();
+      if (!isOpen) open();
+      else setActive(activeIndex - 1);
+    } else if (event.key === "Home" && isOpen) {
+      event.preventDefault();
+      setActive(0);
+    } else if (event.key === "End" && isOpen) {
+      event.preventDefault();
+      setActive(filtered.length - 1);
+    } else if (event.key === "Enter") {
+      if (isOpen && activeIndex >= 0) {
+        event.preventDefault();
+        choose(filtered[activeIndex]);
+      }
+    } else if (event.key === "Escape" && isOpen) {
+      event.preventDefault();
+      close();
+      // Revert a half-typed filter to the synced selection (or empty).
+      input.value = bySlug.get(selectedSlug)?.locality ?? "";
+    } else if (event.key === "Tab") {
+      close();
+    }
+  });
+  // mousedown (not click) so the choice lands before input blur;
+  // preventDefault keeps focus in the input.
+  listbox.addEventListener("mousedown", (event) => {
+    const option = event.target.closest(".combobox-option[data-slug]");
+    if (!option) return;
+    event.preventDefault();
+    choose(bySlug.get(option.dataset.slug));
+  });
+  listbox.addEventListener("mousemove", (event) => {
+    const option = event.target.closest(".combobox-option[data-slug]");
+    if (!option) return;
+    const index = filtered.findIndex((loc) => loc.slug === option.dataset.slug);
+    if (index >= 0 && index !== activeIndex) setActive(index);
+  });
+  document.addEventListener("click", (event) => {
+    if (isOpen && !box.contains(event.target)) close();
+  });
+  box.addEventListener("focusout", (event) => {
+    if (!box.contains(event.relatedTarget)) close();
+  });
+}
+
 async function init() {
   let ratesPayload, geojson;
   try {
@@ -1494,10 +1706,7 @@ async function init() {
   renderMap(geojson.features);
   renderIndex();
 
-  const datalist = document.getElementById("locality-list");
-  datalist.innerHTML = localities
-    .map((loc) => `<option value="${loc.locality}"></option>`)
-    .join("");
+  initCombobox();
 
   const search = document.getElementById("locality-search");
   search.addEventListener("change", () => {

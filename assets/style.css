@@ -213,6 +213,110 @@ main {
   min-height: 2.75rem;
   min-width: min(20rem, 80vw);
 }
+
+/* Custom locality combobox (AdminLTE/Bootstrap dropdown + list-group
+   pattern, adapted — no framework). Replaces the native datalist
+   popup, which Chrome renders full-height and unstyled. The menu is
+   anchored to the input, matches its width, and caps at ~8 rows. */
+.controls { position: relative; z-index: 5; }
+.combobox {
+  position: relative;
+  width: min(24rem, calc(100vw - 2.5rem));
+}
+.combobox input {
+  width: 100%;
+  min-width: 0;
+  padding-right: 2.2rem;
+}
+.combobox-chevron {
+  position: absolute;
+  right: 0.8rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--muted);
+  pointer-events: none;
+}
+.combobox-listbox {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% + 0.35rem);
+  max-height: calc(8 * 2.75rem + 0.6rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  margin: 0;
+  padding: 0.3rem;
+  list-style: none;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 0.5rem;
+  box-shadow: var(--shadow);
+  z-index: 40;
+}
+.combobox-option {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0.4rem 0.5rem;
+  border-radius: 0.35rem;
+  cursor: pointer;
+}
+.combobox-option.is-active {
+  background: var(--surface-muted);
+  box-shadow: inset 0 0 0 1px var(--border-strong);
+}
+.combobox-option.is-selected { font-weight: 650; }
+.combobox-check {
+  flex: 0 0 1rem;
+  text-align: center;
+  color: var(--accent);
+  font-weight: 800;
+}
+.combobox-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.combobox-name mark {
+  background: transparent;
+  color: var(--accent);
+  font-weight: 800;
+}
+.combobox-meta {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  color: var(--muted);
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+.combobox-rate {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 0.05rem 0.5rem;
+  color: var(--text);
+  font-weight: 650;
+}
+.combobox-dot {
+  width: 0.65rem;
+  height: 0.65rem;
+  border: 1px solid var(--border-strong);
+  border-radius: 50%;
+}
+.combobox-empty {
+  padding: 0.7rem 0.5rem;
+  color: var(--muted);
+  cursor: default;
+}
+@media (max-width: 30rem) {
+  .combobox-region { display: none; }
+}
 .region-chips { display: flex; flex-wrap: wrap; gap: 0.45rem; }
 .chip.is-active {
   background: var(--accent);

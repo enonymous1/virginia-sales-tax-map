@@ -227,6 +227,65 @@ def test_selection_syncs_all_controls():
     assert ".locality-index button.is-active" in STYLE
 
 
+def test_locality_search_is_custom_combobox_not_datalist():
+    # The native datalist popup renders full-height and unstyled in
+    # Chrome; the search is a custom combobox (AdminLTE/Bootstrap
+    # dropdown + list-group pattern, adapted, no framework import).
+    assert "<datalist" not in INDEX
+    assert 'list="locality-list"' not in INDEX
+    assert '"locality-list"' not in APP_JS
+    assert 'role="combobox"' in INDEX
+    assert 'aria-expanded="false"' in INDEX
+    assert 'aria-controls="locality-listbox"' in INDEX
+    assert 'aria-activedescendant=""' in INDEX
+    assert 'aria-autocomplete="list"' in INDEX
+    assert 'id="locality-listbox" class="combobox-listbox" role="listbox"' in INDEX
+    assert 'id="locality-search-status"' in INDEX
+    assert "adminlte" not in INDEX.lower()
+    assert "bootstrap" not in INDEX.lower()
+    # Rows: name + rate chip (tier dot + %) + region, selected check,
+    # match highlighting, and a no-matches state.
+    for token in (
+        "combobox-option",
+        "combobox-check",
+        "combobox-rate",
+        "combobox-dot swatch-",
+        "combobox-region",
+        "REGION_SHORT_LABELS",
+        "<mark>",
+        "No localities match",
+        'aria-selected="${selected}"',
+    ):
+        assert token in APP_JS, token
+    # Keyboard + dismissal contract.
+    for token in (
+        '"ArrowDown"',
+        '"ArrowUp"',
+        '"Home"',
+        '"End"',
+        '"Enter"',
+        '"Escape"',
+        '"Tab"',
+        "aria-activedescendant",
+        "closeLocalityList = close",
+        "closeLocalityList();",
+        "initCombobox();",
+    ):
+        assert token in APP_JS, token
+    # Menu is anchored under the input, width-matched, capped at
+    # ~8 rows with its own scroll — never a full-height popup.
+    listbox_css = STYLE.split(".combobox-listbox {")[1].split("}")[0]
+    assert "position: absolute" in listbox_css
+    assert "left: 0" in listbox_css and "right: 0" in listbox_css
+    assert "max-height: calc(8 * 2.75rem" in listbox_css
+    assert "overflow-y: auto" in listbox_css
+    assert ".combobox { position: relative;" in STYLE.replace("\n  ", " ") or (
+        ".combobox {\n  position: relative;" in STYLE
+    )
+    assert ".combobox-option.is-active" in STYLE
+    assert ".combobox-option.is-selected" in STYLE
+
+
 def test_region_labels_render_above_locality_paths():
     # Dedicated layers in paint order: locality paths first, region
     # labels last, so label text is never covered by a polygon fill.

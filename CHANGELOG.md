@@ -6,6 +6,19 @@ this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## 1.1.0 - 2026-12-10
 
+### Changed
+
+- Locality search is now a custom combobox (AdminLTE/Bootstrap
+  dropdown + list-group pattern, adapted — no framework) instead of
+  the native datalist popup, which Chrome renders full-height,
+  unstyled, and offset from the input. The menu anchors under the
+  input at its width, caps at about eight rows with its own scroll,
+  and each row shows the locality name (match highlighted), region,
+  and a rate chip with the tier dot; the selected locality is
+  checkmarked. Filter-as-you-type, no-matches state, full keyboard
+  support (arrows/Home/End/Enter/Escape), combobox/listbox ARIA with
+  `aria-activedescendant`, outside-click close, light/dark themed.
+
 ### Added
 
 - Follow-$100 flow: a "Follow $100" dialog traces the tax on a
