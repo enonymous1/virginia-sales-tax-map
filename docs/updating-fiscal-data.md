@@ -49,7 +49,9 @@ lands. For rates, see [updating-rates.md](updating-rates.md).
 3. Regenerate the JSON: `python3 tools/build_data.py`.
 4. Update the static fallback figures in `index.html` (card amounts,
    history lines, totals sentence, source links). The JS renders
-   from `data/fiscal_history.json`, but the fallback must match —
+   from `data/fiscal_history.json` (the locality-received panel
+   renders from `data/locality_distributions.json`, also regenerated
+   in step 3), but the fallback must match —
    `test_fiscal_fallback_matches_csv_and_json` asserts
    fallback == CSV == JSON.
 5. Refresh the spending-details expandables for the new fiscal year:

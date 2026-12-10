@@ -3,9 +3,10 @@
 /* Virginia Sales Tax Map
    Data: data/rates.json (generated from data/rates.csv) joined to
    data/virginia-localities.geojson (Census cartographic boundaries)
-   on FIPS/GEOID; dollar history from data/fiscal_history.json
-   (generated from data/fiscal_history.csv), with matching static
-   fallback text in index.html. No analytics, no external requests
+   on FIPS/GEOID; dollar history from data/fiscal_history.json and
+   per-locality distributions from data/locality_distributions.json
+   (both generated from their CSVs), with matching static fallback
+   text in index.html. No analytics, no external requests
    beyond those files. */
 
 const THEME_KEY = "virginia-sales-tax-map-theme";
@@ -147,6 +148,7 @@ let pathsBySlug = new Map();
 let localityLayer = null; // <g> holding every locality path
 let labelLayer = null; // <g> holding region labels, always above paths
 let selectedSlug = null;
+let distributionsBySlug = null; // slug -> {locality, years[]} once loaded
 let activeRegion = "all";
 let featuresByRegion = {};
 let fullView = null; // {x, y, w, h} in projected units
@@ -345,6 +347,98 @@ function additionalLabel(loc) {
   return "Additional local tax";
 }
 
+
+/* ---------- What the selected locality received (Table 4.3) ---------- */
+function formatDollars(value) {
+  return `$${Math.round(value).toLocaleString("en-US")}`;
+}
+
+function formatDollarsExact(value) {
+  return `$${value.toLocaleString("en-US", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  })}`;
+}
+
+function formatDollarsShort(value) {
+  if (Math.abs(value) >= 1e9) return `$${(value / 1e9).toFixed(2)}B`;
+  if (Math.abs(value) >= 1e6) return `$${(value / 1e6).toFixed(1)}M`;
+  if (Math.abs(value) >= 1e3) return `$${Math.round(value / 1e3)}k`;
+  return formatDollars(value);
+}
+
+function receivedCell(value) {
+  const exact = formatDollarsExact(value);
+  return `<td title="${exact}" aria-label="${exact}">${formatDollarsShort(value)}</td>`;
+}
+
+function renderReceived(loc) {
+  const section = document.getElementById("detail-received");
+  const entry = distributionsBySlug && distributionsBySlug[loc.slug];
+  if (!entry || !Array.isArray(entry.years) || entry.years.length === 0) {
+    section.hidden = true;
+    return;
+  }
+  const years = [...entry.years].sort((a, b) => a.fiscal_year - b.fiscal_year);
+  const latest = years[years.length - 1];
+  const prior = years.slice(0, -1);
+  document.getElementById("received-title").textContent =
+    `What ${loc.locality} received`;
+  document.getElementById("received-total").textContent = formatDollars(
+    latest.education_return + latest.local_option
+  );
+  document.getElementById("received-total-label").textContent =
+    `in FY${latest.fiscal_year}`;
+  document.getElementById("received-education").textContent =
+    formatDollars(latest.education_return);
+  document.getElementById("received-local").textContent =
+    formatDollars(latest.local_option);
+  document.getElementById("received-history").innerHTML = prior
+    .map(
+      (year) =>
+        `<tr><th scope="row">FY${year.fiscal_year}</th>` +
+        receivedCell(year.education_return) +
+        receivedCell(year.local_option) +
+        receivedCell(year.education_return + year.local_option) +
+        `</tr>`
+    )
+    .join("");
+  const sum = (field) => years.reduce((total, year) => total + year[field], 0);
+  document.getElementById("received-five-year-label").textContent =
+    `${years.length}-year total`;
+  const setShort = (id, value) => {
+    const cell = document.getElementById(id);
+    const exact = formatDollarsExact(value);
+    cell.textContent = formatDollarsShort(value);
+    cell.title = exact;
+    cell.setAttribute("aria-label", exact);
+  };
+  setShort("received-five-year-education", sum("education_return"));
+  setShort("received-five-year-local", sum("local_option"));
+  setShort(
+    "received-five-year-total",
+    sum("education_return") + sum("local_option")
+  );
+  section.hidden = false;
+}
+
+async function loadDistributions() {
+  // Independent of the map: if this fails, the received section simply
+  // stays hidden and the rest of the detail panel still works.
+  try {
+    const response = await fetch("data/locality_distributions.json");
+    if (!response.ok) return;
+    const payload = await response.json();
+    if (!payload.localities) return;
+    distributionsBySlug = payload.localities;
+  } catch {
+    return;
+  }
+  if (selectedSlug && bySlug.has(selectedSlug)) {
+    renderReceived(bySlug.get(selectedSlug));
+  }
+}
+
 /* Single selection path for map click/tap, keyboard, search, A-Z index,
    and deep links: every path syncs the detail panel, map highlight,
    search box, index active state, region chips, and the ?locality= URL
@@ -394,6 +488,7 @@ function selectLocality(slug, { scrollIfOffscreen = true } = {}) {
   document.getElementById("detail-grocery").textContent = formatRate(loc.grocery_rate);
   document.getElementById("detail-region").textContent = REGION_LABELS[loc.region];
   document.getElementById("detail-fips").textContent = `${loc.locality_code} (${loc.fips})`;
+  renderReceived(loc);
   document.getElementById("detail-body").hidden = false;
 
   // Sync every other control to this selection, whichever path chose it.
@@ -535,6 +630,7 @@ async function init() {
   bySlug = new Map(localities.map((loc) => [loc.slug, loc]));
 
   renderFiscalHistory();
+  loadDistributions();
   renderLegend();
   renderMap(geojson.features);
   renderIndex();

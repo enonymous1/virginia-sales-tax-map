@@ -105,6 +105,45 @@
           <div><dt>Region</dt><dd id="detail-region"></dd></div>
           <div><dt>Locality code (FIPS)</dt><dd id="detail-fips"></dd></div>
         </dl>
+        <section class="received" id="detail-received" hidden
+                 aria-labelledby="received-title">
+          <h3 id="received-title">What this locality received</h3>
+          <p class="received-total"><span id="received-total"></span>
+            <span class="received-total-label" id="received-total-label"></span></p>
+          <table class="breakdown received-breakdown">
+            <tbody>
+              <tr><td>Education return (state 1%)</td>
+                  <td id="received-education"></td></tr>
+              <tr><td>Local option (own 1%)</td>
+                  <td id="received-local"></td></tr>
+            </tbody>
+          </table>
+          <details class="spending-details received-details">
+            <summary>FY2021–FY2024 history &amp; how this works</summary>
+            <table class="received-history">
+              <thead><tr><th scope="col">Fiscal year</th>
+                <th scope="col">Education</th><th scope="col">Local</th>
+                <th scope="col">Total</th></tr></thead>
+              <tbody id="received-history"></tbody>
+              <tfoot><tr><th scope="row" id="received-five-year-label"></th>
+                <td id="received-five-year-education"></td>
+                <td id="received-five-year-local"></td>
+                <td id="received-five-year-total"></td></tr></tfoot>
+            </table>
+            <p>The <strong>education return</strong> is the state 1% share
+            distributed to every county and city by
+            <strong>school-age population</strong> for public schools — it is
+            not based on sales collected in this locality. The
+            <strong>local option</strong> is this locality’s own 1% tax on
+            sales sourced here, paid into its general fund. Amounts are
+            rounded to the nearest dollar; history is abbreviated, with
+            exact amounts in each cell’s tooltip.</p>
+            <p>Source: Virginia Tax Annual Report, Table 4.3
+            (<a href="https://www.tax.virginia.gov/annual-reports"
+                target="_blank" rel="noopener noreferrer">annual reports</a>).
+            Dataset: <a href="data/locality_distributions.csv">locality_distributions.csv</a>.</p>
+          </details>
+        </section>
         <p class="detail-copy-link"><button type="button" id="detail-copy-link">Copy link to this locality</button></p>
       </div>
     </aside>
@@ -548,7 +587,8 @@
         datasets:
         <a href="data/fiscal_history.csv">fiscal_history.csv</a> ·
         <a href="data/fiscal_history.json">fiscal_history.json</a> ·
-        <a href="data/locality_distributions.csv">locality_distributions.csv</a>
+        <a href="data/locality_distributions.csv">locality_distributions.csv</a> ·
+        <a href="data/locality_distributions.json">locality_distributions.json</a>
         (per-locality education return + local option by fiscal year).</li>
       <li>Boundaries: U.S. Census Bureau, Cartographic Boundary Files 2025
         (<code>cb_2025_us_county_500k</code>), Virginia county-equivalents,

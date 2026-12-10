@@ -15,6 +15,7 @@ from fiscal_data import (  # noqa: E402
     load_fiscal_rows,
     load_locality_rows,
     render_fiscal_json,
+    render_locality_json,
 )
 from validate_data import validate  # noqa: E402
 
@@ -181,3 +182,39 @@ def test_locality_distributions_join_and_sum():
         assert abs(education - fiscal["education_return_aggregate"]) <= 1
         local = sum(item["local_option"] for item in items)
         assert abs(local - fiscal["local_option"]) <= 1000
+
+
+def test_locality_distributions_json_matches_csv():
+    current = (REPO_ROOT / "data" / "locality_distributions.json").read_text(
+        encoding="utf-8"
+    )
+    assert current == render_locality_json(LOCALITY_DISTRIBUTIONS)
+    payload = json.loads(current)
+    assert set(payload["localities"]) == set(BY_SLUG)
+    csv_by_slug_year = {
+        (row["slug"], row["fiscal_year"]): row
+        for row in LOCALITY_DISTRIBUTIONS
+    }
+    # Sample slugs: home county, largest county, small city, tiny county.
+    for slug in (
+        "spotsylvania-county",
+        "fairfax-county",
+        "norton-city",
+        "highland-county",
+    ):
+        entry = payload["localities"][slug]
+        assert entry["locality"] == BY_SLUG[slug]["locality"]
+        assert [year["fiscal_year"] for year in entry["years"]] == [
+            2021,
+            2022,
+            2023,
+            2024,
+            2025,
+        ]
+        for year in entry["years"]:
+            row = csv_by_slug_year[(slug, year["fiscal_year"])]
+            assert year["education_return"] == float(row["education_return"])
+            assert year["local_option"] == float(row["local_option"])
+    spotsylvania_2025 = payload["localities"]["spotsylvania-county"]["years"][-1]
+    assert spotsylvania_2025["education_return"] == 30505220.42
+    assert spotsylvania_2025["local_option"] == 30868149.80

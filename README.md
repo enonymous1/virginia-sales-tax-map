@@ -40,8 +40,10 @@ dataset published alongside it.
   independent cities stay reachable; name search and a filterable A–Z
   index of all 133 localities.
 - Detail panel with stacked component breakdown, tax on a $100 purchase,
-  the 1% grocery/hygiene rate, and shareable `?locality=spotsylvania-county`
-  deep links.
+  the 1% grocery/hygiene rate, shareable `?locality=spotsylvania-county`
+  deep links, and a "What [locality] received" section: FY2025 education
+  return + local option with FY2021–FY2024 history (Virginia Tax annual
+  report Table 4.3).
 - Plain-language definitions — what the tax applies to, who sets and
   enforces each component, and where the money goes (including the
   split inside the state 4.3%) — plus scope notes, the 2027
@@ -62,6 +64,7 @@ dataset published alongside it.
 | [`data/fiscal_history.csv`](data/fiscal_history.csv) | Canonical dollar history FY2021–FY2025: net collections by component (Virginia Tax annual reports, Tables 4.1/4.3) with derived General Fund/K-12 columns and per-row source URLs |
 | [`data/fiscal_history.json`](data/fiscal_history.json) | Generated from the fiscal CSV for the website's dollar cards (do not hand-edit) |
 | [`data/locality_distributions.csv`](data/locality_distributions.csv) | Per-locality education return + local option distributions, FY2021–FY2025 (133 localities/year) |
+| [`data/locality_distributions.json`](data/locality_distributions.json) | Generated from the distributions CSV for the detail panel's received section (do not hand-edit) |
 | [`data/virginia-localities.geojson`](data/virginia-localities.geojson) | Simplified locality boundaries, joined to rates on FIPS/GEOID |
 
 Dollar figures are from Virginia Tax annual reports FY2021–FY2025

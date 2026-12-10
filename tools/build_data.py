@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate data/rates.json and data/fiscal_history.json from canonical CSVs.
+"""Generate the website JSON datasets from the canonical CSVs.
 
 rates.csv and fiscal_history.csv are the hand-verified sources of truth
 (see docs/updating-rates.md and docs/updating-fiscal-data.md). The JSON
@@ -22,8 +22,11 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from fiscal_data import (  # noqa: E402
     FISCAL_JSON_PATH,
+    LOCALITY_JSON_PATH,
     load_fiscal_rows,
+    load_locality_rows,
     render_fiscal_json,
+    render_locality_json,
 )
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -76,6 +79,11 @@ def main(argv: list[str] | None = None) -> int:
             render_fiscal_json(load_fiscal_rows()),
             "data/fiscal_history.csv",
         ),
+        (
+            LOCALITY_JSON_PATH,
+            render_locality_json(load_locality_rows()),
+            "data/locality_distributions.csv",
+        ),
     ]
     if args.check:
         stale = [
@@ -90,7 +98,7 @@ def main(argv: list[str] | None = None) -> int:
                     file=sys.stderr,
                 )
             return 1
-        print("data/rates.json and data/fiscal_history.json are in sync")
+        print("generated JSON datasets are in sync with their CSVs")
         return 0
     for path, rendered, _source in outputs:
         path.write_text(rendered, encoding="utf-8")

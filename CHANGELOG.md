@@ -73,6 +73,11 @@ this project adheres to [Semantic Versioning](https://semver.org/).
   the proposed `fiscal_history.csv` row, year-over-year diff, and
   verification checklist (including spending-details source refresh).
   Never edits data. Runbook: `docs/updating-fiscal-data.md`.
+- Locality-received panel: selecting a locality now shows what it
+  received in FY2025 — state 1% education return (by school-age
+  population, not local sales) plus its own 1% local option — with
+  FY2021–FY2024 history and a five-year total in an expandable,
+  rendered from generated `data/locality_distributions.json`.
 
 ### Fixed
 

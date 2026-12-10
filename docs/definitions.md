@@ -120,6 +120,28 @@ with per-locality education-return and local-option distributions in
 Together the three shares are the state 4.3% share, ≈$6.81B of the
 $9.49B FY2025 total.
 
+### What a locality received
+
+Selecting a locality on the map shows what it received in the latest
+fiscal year, with FY2021–FY2024 history and a five-year total in an
+expandable. Two streams, from Table 4.3 of the annual reports:
+
+- **Education return** — the state 1% share distributed to every
+  county and city by **school-age population** for public schools. It
+  is not based on sales collected in that locality, so a locality can
+  receive more or less than the 1% its own shoppers paid in.
+- **Local option** — the locality's own 1% tax on sales sourced
+  there, paid into its general fund (monthly distributions; the
+  annual figure is the fiscal-year total).
+
+Example: Spotsylvania County received $30,505,220 in education return
+and $30,868,150 in local option in FY2025 ($61,373,370 combined,
+rounded to the nearest dollar). The full per-locality series is
+[`data/locality_distributions.csv`](../data/locality_distributions.csv)
+(133 localities × FY2021–FY2025), with
+[`data/locality_distributions.json`](../data/locality_distributions.json)
+generated from it for the website.
+
 That is the main statutory distribution; a few small capped earmarks
 also exist (for example a limited transfer to the Game Protection
 Fund), so it is not a dollar-by-dollar account of every final program.

@@ -26,6 +26,7 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 FISCAL_CSV_PATH = REPO_ROOT / "data" / "fiscal_history.csv"
 FISCAL_JSON_PATH = REPO_ROOT / "data" / "fiscal_history.json"
 LOCALITY_CSV_PATH = REPO_ROOT / "data" / "locality_distributions.csv"
+LOCALITY_JSON_PATH = REPO_ROOT / "data" / "locality_distributions.json"
 
 # Table 4.1 component columns, in CSV order. Values are net collections
 # in dollars (the report rounds to thousands; stored as printed).
@@ -145,5 +146,35 @@ def render_fiscal_json(rows: list[dict]) -> str:
         "source": "Virginia Department of Taxation annual reports, Tables 4.1 and 4.3",
         "source_url": "https://www.tax.virginia.gov/annual-reports",
         "fiscal_years": years,
+    }
+    return json.dumps(payload, indent=2) + "\n"
+
+
+def render_locality_json(rows: list[dict]) -> str:
+    localities: dict[str, dict] = {}
+    for row in rows:
+        entry = localities.setdefault(
+            row["slug"], {"locality": row["locality"], "years": []}
+        )
+        entry["years"].append(
+            {
+                "fiscal_year": row["fiscal_year"],
+                "education_return": float(row["education_return"]),
+                "local_option": float(row["local_option"]),
+            }
+        )
+    for entry in localities.values():
+        entry["years"].sort(key=lambda year: year["fiscal_year"])
+    payload = {
+        "description": (
+            "Per-locality Virginia sales tax distributions by fiscal year: "
+            "the state 1% education return (distributed by school-age "
+            "population) and the locality's own 1% local option. Generated "
+            "from data/locality_distributions.csv by tools/build_data.py; "
+            "do not edit."
+        ),
+        "source": "Virginia Department of Taxation annual reports, Table 4.3",
+        "source_url": "https://www.tax.virginia.gov/annual-reports",
+        "localities": dict(sorted(localities.items())),
     }
     return json.dumps(payload, indent=2) + "\n"

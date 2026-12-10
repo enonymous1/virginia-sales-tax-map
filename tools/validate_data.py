@@ -11,7 +11,8 @@ Checks (also covered by tests/test_data.py):
   * fiscal_history.csv years are contiguous, derived columns are exact,
     Table 4.1 components sum to the total, fiscal_history.json in sync
   * locality_distributions.csv has 133 localities per fiscal year,
-    joins 1:1 to rates.csv slugs, and sums to the Table 4.3 aggregates
+    joins 1:1 to rates.csv slugs, and sums to the Table 4.3 aggregates;
+    locality_distributions.json is in sync with the CSV
 
 Exit code 0 means every check passed.
 """
@@ -27,11 +28,13 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from build_data import JSON_PATH, load_rows, render_json  # noqa: E402
 from fiscal_data import (  # noqa: E402
     FISCAL_JSON_PATH,
+    LOCALITY_JSON_PATH,
     TOTAL_PARTS,
     derive,
     load_fiscal_rows,
     load_locality_rows,
     render_fiscal_json,
+    render_locality_json,
 )
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -116,9 +119,19 @@ def _validate_fiscal(rate_rows: list[dict]) -> list[str]:
     ):
         errors.append("data/fiscal_history.json is stale; run python3 tools/build_data.py")
 
+    locality_rows = load_locality_rows()
+    if (
+        not LOCALITY_JSON_PATH.exists()
+        or LOCALITY_JSON_PATH.read_text(encoding="utf-8")
+        != render_locality_json(locality_rows)
+    ):
+        errors.append(
+            "data/locality_distributions.json is stale; "
+            "run python3 tools/build_data.py"
+        )
     slugs = {row["slug"] for row in rate_rows}
     by_year: dict[int, list[dict]] = {}
-    for item in load_locality_rows():
+    for item in locality_rows:
         by_year.setdefault(item["fiscal_year"], []).append(item)
     if sorted(by_year) != years:
         errors.append(

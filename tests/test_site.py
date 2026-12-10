@@ -412,3 +412,24 @@ def test_fiscal_fallback_matches_csv_and_json():
     assert payload["fiscal_years"][-1]["total"] == latest["total"]
     assert "data/fiscal_history.json" in APP_JS
     assert "renderFiscalHistory" in APP_JS
+
+
+def test_locality_received_panel():
+    # Markup lives inside the detail body (hidden until selection),
+    # with the honesty caveats and source/dataset links.
+    assert 'id="detail-received"' in INDEX
+    assert 'id="received-title"' in INDEX
+    assert "What this locality received" in INDEX
+    assert "Education return (state 1%)" in INDEX
+    assert "Local option (own 1%)" in INDEX
+    assert "school-age population" in INDEX
+    assert "not based on sales collected in this locality" in INDEX
+    assert "sales sourced here, paid into its general fund" in INDEX
+    assert "Table 4.3" in INDEX
+    assert 'href="data/locality_distributions.csv"' in INDEX
+    # JS loads the generated JSON and renders on the single selection
+    # path, so click/search/index/keyboard/deep link all show it.
+    assert "data/locality_distributions.json" in APP_JS
+    assert "renderReceived(loc)" in APP_JS
+    assert "loadDistributions()" in APP_JS
+    assert "What ${loc.locality} received" in APP_JS

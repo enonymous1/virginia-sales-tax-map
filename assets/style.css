@@ -320,6 +320,32 @@ path.locality.is-dimmed { opacity: var(--dim-opacity); }
 .detail-facts div { display: flex; justify-content: space-between; gap: 1rem; }
 .detail-facts dt { color: var(--muted); }
 .detail-facts dd { margin: 0; font-weight: 600; text-align: right; }
+.received {
+  margin-top: 1rem;
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--border);
+}
+.received h3 { margin: 0; font-size: 1.02rem; }
+.received-total { margin: 0.35rem 0 0.2rem; }
+.received-total span:first-child {
+  font-size: 1.45rem; font-weight: 800; font-variant-numeric: tabular-nums;
+}
+.received-total-label { color: var(--muted); font-weight: 600; font-size: 0.9rem; }
+.received-details { margin-top: 0.55rem; }
+.received-history {
+  width: 100%; border-collapse: collapse; margin: 0.5rem 0;
+  font-size: 0.88rem; font-variant-numeric: tabular-nums;
+}
+.received-history th, .received-history td {
+  padding: 0.28rem 0.2rem; border-bottom: 1px solid var(--border);
+  text-align: right; white-space: nowrap;
+}
+.received-history th:first-child { text-align: left; }
+.received-history thead th { color: var(--muted); font-weight: 600; }
+.received-history tfoot th, .received-history tfoot td {
+  border-bottom: none; font-weight: 700;
+}
+.received-details p { font-size: 0.9rem; }
 .detail-copy-link { margin-top: auto; margin-bottom: 0; padding-top: 1rem; }
 #detail-copy-link {
   background: var(--surface);

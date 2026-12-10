@@ -53,9 +53,11 @@ the revenue goes, see [definitions.md](definitions.md).
   [`data/locality_distributions.csv`](../data/locality_distributions.csv)
   carries Table 4.3 per locality (education return + local option,
   133 localities × 5 years, joined to `rates.csv` slugs; sums match
-  the report aggregates). `data/fiscal_history.json` is generated
-  from the CSV by `tools/build_data.py` and drives the site's dollar
-  cards, with guard-tested static fallback text.
+  the report aggregates). `data/fiscal_history.json` and
+  `data/locality_distributions.json` are generated from the CSVs by
+  `tools/build_data.py`; they drive the site's dollar cards (with
+  guard-tested static fallback text) and the detail panel's
+  locality-received section.
 - **Used for:** the actual dollar figures in the definitions (on-page
   and [definitions.md](definitions.md)) — FY2025 per-component amounts
   ($9.49B total net state + local collections) and the five-year
