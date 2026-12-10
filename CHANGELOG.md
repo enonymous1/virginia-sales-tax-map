@@ -57,6 +57,15 @@ this project adheres to [Semantic Versioning](https://semver.org/).
   deepest) and distinguishes actual collections/distributions from
   appropriations/budgets and cumulative plans, with sources mirrored
   in `docs/definitions.md` and provenance in `docs/data-sources.md`.
+- Fiscal-history backfill FY2021–FY2025: canonical
+  `data/fiscal_history.csv` (Table 4.1 components + Table 4.3 education
+  aggregate + derived unrestricted General Fund/K-12, regime-change
+  notes per year) with generated `data/fiscal_history.json` driving
+  the state-split cards (now a five-year history, static fallback
+  guard-tested against the CSV), and
+  `data/locality_distributions.csv` (per-locality education return +
+  local option, 133 localities × 5 years, sums validated against the
+  report aggregates).
 
 ### Fixed
 

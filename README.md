@@ -59,8 +59,13 @@ dataset published alongside it.
 | --- | --- |
 | [`data/rates.csv`](data/rates.csv) | Canonical dataset: locality, type, FIPS/locality code, slug, region, combined + component rates, grocery rate, effective/checked dates, source URL |
 | [`data/rates.json`](data/rates.json) | Generated from the CSV for the website (do not hand-edit) |
+| [`data/fiscal_history.csv`](data/fiscal_history.csv) | Canonical dollar history FY2021–FY2025: net collections by component (Virginia Tax annual reports, Tables 4.1/4.3) with derived General Fund/K-12 columns and per-row source URLs |
+| [`data/fiscal_history.json`](data/fiscal_history.json) | Generated from the fiscal CSV for the website's dollar cards (do not hand-edit) |
+| [`data/locality_distributions.csv`](data/locality_distributions.csv) | Per-locality education return + local option distributions, FY2021–FY2025 (133 localities/year) |
 | [`data/virginia-localities.geojson`](data/virginia-localities.geojson) | Simplified locality boundaries, joined to rates on FIPS/GEOID |
 
+Dollar figures are from Virginia Tax annual reports FY2021–FY2025
+(Tables 4.1/4.3); the state-split cards show the five-year history.
 Rates are from the Virginia Department of Taxation
 ([Retail Sales and Use Tax](https://www.tax.virginia.gov/retail-sales-and-use-tax)),
 checked **December 9, 2026**. Boundaries are from the U.S. Census Bureau

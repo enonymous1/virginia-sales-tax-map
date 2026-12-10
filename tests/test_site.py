@@ -172,8 +172,20 @@ def test_definitions_show_fy2025_dollar_amounts():
     assert "tax.virginia.gov/annual-reports" in INDEX
     # Derivation of the unrestricted General Fund share is explained.
     assert "$4.81B" in INDEX
-    # Three-year history on the state cards (FY2023/FY2024/FY2025).
+    # Five-year history on the state cards (FY2021-FY2025).
     for figure in (
+        "FY2021 ≈ $2.69B",
+        "FY2022 ≈ $2.88B",
+        "FY2021 ≈ $1.93B",
+        "FY2022 ≈ $2.20B",
+        "FY2021 ≈ $1.26B",
+        "FY2022 ≈ $1.37B",
+        "$7.94B in",
+        "$8.81B in FY2022",
+        "2021-annual-report.pdf",
+        "2022-annual-report.pdf",
+        "data/fiscal_history.csv",
+        "data/locality_distributions.csv",
         "FY2023 ≈ $3.05B",
         "FY2024 ≈ $3.18B",
         "FY2023 ≈ $2.24B",
@@ -356,3 +368,47 @@ def test_spending_details_expandables():
         assert figure in definitions, figure
     assert "Spending details" in data_sources
     assert "RD856" in data_sources and "RD554" in data_sources
+
+
+def test_fiscal_fallback_matches_csv_and_json():
+    # Static fallback figures in index.html must equal the canonical
+    # CSV (and therefore the generated JSON the JS renders from), so a
+    # fiscal update that edits only one place fails here.
+    import json
+    import sys
+
+    sys.path.insert(0, str(REPO_ROOT / "tools"))
+    from fiscal_data import format_billions, load_fiscal_rows
+
+    fiscal = load_fiscal_rows()
+    latest, prior = fiscal[-1], fiscal[:-1]
+    for field in (
+        "general_fund_unrestricted",
+        "k12_total",
+        "commonwealth_transportation_fund",
+    ):
+        amount = re.search(
+            rf'data-fiscal-amount="{field}">([^<]+)<small>([^<]+)</small>', INDEX
+        )
+        assert amount, field
+        assert amount.group(1).strip() == f"≈ {format_billions(latest[field])}"
+        assert f"FY{latest['fiscal_year']} actual" in amount.group(2)
+        history = re.search(rf'data-fiscal-history="{field}">([^<]+)<', INDEX)
+        assert history, field
+        expected = " · ".join(
+            f"FY{row['fiscal_year']} ≈ {format_billions(row[field])}" for row in prior
+        )
+        assert re.sub(r"\s+", " ", history.group(1)).strip() == expected
+    totals = re.search(r"data-fiscal-totals>(.*?)</span>", INDEX, re.DOTALL)
+    assert totals
+    parts = [
+        f"{format_billions(row['total'])} in FY{row['fiscal_year']}" for row in fiscal
+    ]
+    expected_totals = f"{', '.join(parts[:-1])}, and {parts[-1]}"
+    assert re.sub(r"\s+", " ", totals.group(1)).strip() == expected_totals
+    payload = json.loads(
+        (REPO_ROOT / "data" / "fiscal_history.json").read_text(encoding="utf-8")
+    )
+    assert payload["fiscal_years"][-1]["total"] == latest["total"]
+    assert "data/fiscal_history.json" in APP_JS
+    assert "renderFiscalHistory" in APP_JS

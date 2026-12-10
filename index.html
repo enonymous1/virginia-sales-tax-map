@@ -357,8 +357,8 @@
       Of the 4.3 percentage points:</p>
       <div class="state-split">
         <div><strong>2.025%</strong>
-          <span class="fy-amount">≈ $3.25B <small>FY2025 actual*</small></span>
-          <span class="fy-history">FY2023 ≈ $3.05B · FY2024 ≈ $3.18B</span>
+          <span class="fy-amount" data-fiscal-amount="general_fund_unrestricted">≈ $3.25B <small>FY2025 actual*</small></span>
+          <span class="fy-history" data-fiscal-history="general_fund_unrestricted">FY2021 ≈ $2.69B · FY2022 ≈ $2.88B · FY2023 ≈ $3.05B · FY2024 ≈ $3.18B</span>
           <span>State General Fund — appropriated
           by the General Assembly for purposes such as education, health
           care, and public safety</span>
@@ -381,8 +381,8 @@
             authority), not a tracing of this tax.</p>
           </details></div>
         <div><strong>1.375%</strong>
-          <span class="fy-amount">≈ $2.15B <small>FY2025 actual</small></span>
-          <span class="fy-history">FY2023 ≈ $2.24B · FY2024 ≈ $2.11B</span>
+          <span class="fy-amount" data-fiscal-amount="k12_total">≈ $2.15B <small>FY2025 actual</small></span>
+          <span class="fy-history" data-fiscal-history="k12_total">FY2021 ≈ $1.93B · FY2022 ≈ $2.20B · FY2023 ≈ $2.24B · FY2024 ≈ $2.11B</span>
           <span>K-12 public schools — 1.0%
           distributed to counties and cities by school-age population
           ($1.56B in FY2025), plus
@@ -409,8 +409,8 @@
             Appropriations are spending authority, not audited actuals.</p>
           </details></div>
         <div><strong>0.9%</strong>
-          <span class="fy-amount">≈ $1.41B <small>FY2025 actual</small></span>
-          <span class="fy-history">FY2023 ≈ $1.42B · FY2024 ≈ $1.38B</span>
+          <span class="fy-amount" data-fiscal-amount="commonwealth_transportation_fund">≈ $1.41B <small>FY2025 actual</small></span>
+          <span class="fy-history" data-fiscal-history="commonwealth_transportation_fund">FY2021 ≈ $1.26B · FY2022 ≈ $1.37B · FY2023 ≈ $1.42B · FY2024 ≈ $1.38B</span>
           <span>Transportation — dedicated to the
           Commonwealth Transportation Fund</span>
           <details class="spending-details">
@@ -440,8 +440,11 @@
       </div>
       <p class="fy-note">* Fiscal years end June 30 (FY2025 = July 1, 2024 –
       June 30, 2025); net collections, and amounts vary yearly. Total
-      state + local collections were $9.23B in FY2023, $9.24B in FY2024,
-      and $9.49B in FY2025. Sources: Virginia Tax annual reports for
+      state + local collections were <span data-fiscal-totals>$7.94B in
+      FY2021, $8.81B in FY2022, $9.23B in FY2023, $9.24B in FY2024, and
+      $9.49B in FY2025</span>. Sources: Virginia Tax annual reports for
+      <a href="https://www.tax.virginia.gov/sites/default/files/inline-files/2021-annual-report.pdf" target="_blank" rel="noopener noreferrer">FY2021</a>,
+      <a href="https://www.tax.virginia.gov/sites/default/files/inline-files/2022-annual-report.pdf" target="_blank" rel="noopener noreferrer">FY2022</a>,
       <a href="https://www.tax.virginia.gov/sites/default/files/inline-files/2023-annual-report.pdf" target="_blank" rel="noopener noreferrer">FY2023</a>,
       <a href="https://www.tax.virginia.gov/sites/default/files/inline-files/2024-annual-report.pdf" target="_blank" rel="noopener noreferrer">FY2024</a>,
       and
@@ -452,9 +455,14 @@
       index</a>. Each report’s General Fund column includes the 1%
       education return to localities, so the unrestricted General Fund
       share above is derived by subtracting it (FY2025: $4.81B − $1.56B
-      ≈ $3.25B). FY2023 includes state tax on groceries for half the
-      year — that tax was eliminated January 1, 2023 — which lifts that
-      year’s education/K-12 figure. Together the three cards are the
+      ≈ $3.25B). FY2021–FY2022 include state tax on groceries all year
+      and FY2023 for half the year — that tax was
+      eliminated January 1, 2023 — which lifts those years’
+      education/K-12 figures; Central
+      Virginia’s regional tax also began partway through FY2021
+      (October 1, 2020). Full data:
+      <a href="data/fiscal_history.csv">fiscal_history.csv</a> and
+      <a href="data/locality_distributions.csv">locality_distributions.csv</a>. Together the three cards are the
       state 4.3% share, ≈$6.81B of the $9.49B FY2025 total.</p>
       <p>That is the main statutory distribution; a few small capped
       earmarks also exist (for example a limited transfer to the Game
@@ -535,7 +543,13 @@
         and Use Tax</a> rate table and locality rate file; checked
         <strong>December 9, 2026</strong>. Dataset:
         <a href="data/rates.csv">rates.csv</a> ·
-        <a href="data/rates.json">rates.json</a>.</li>
+        <a href="data/rates.json">rates.json</a>. Dollar figures:
+        Virginia Tax annual reports FY2021–FY2025, Tables 4.1/4.3;
+        datasets:
+        <a href="data/fiscal_history.csv">fiscal_history.csv</a> ·
+        <a href="data/fiscal_history.json">fiscal_history.json</a> ·
+        <a href="data/locality_distributions.csv">locality_distributions.csv</a>
+        (per-locality education return + local option by fiscal year).</li>
       <li>Boundaries: U.S. Census Bureau, Cartographic Boundary Files 2025
         (<code>cb_2025_us_county_500k</code>), Virginia county-equivalents,
         simplified for web display. Census TIGER/Line products are not

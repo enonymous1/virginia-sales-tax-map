@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Generate data/rates.json from the canonical data/rates.csv.
+"""Generate data/rates.json and data/fiscal_history.json from canonical CSVs.
 
-rates.csv is the hand-edited source of truth (see docs/updating-rates.md).
-rates.json is generated for the website and must never be edited by hand;
-CI fails if the two drift apart.
+rates.csv and fiscal_history.csv are the hand-verified sources of truth
+(see docs/updating-rates.md and docs/updating-fiscal-data.md). The JSON
+files are generated for the website and must never be edited by hand;
+CI fails if they drift apart.
 
 Usage:
     python3 tools/build_data.py           # rewrite data/rates.json
@@ -17,6 +18,13 @@ import csv
 import json
 import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from fiscal_data import (  # noqa: E402
+    FISCAL_JSON_PATH,
+    load_fiscal_rows,
+    render_fiscal_json,
+)
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 CSV_PATH = REPO_ROOT / "data" / "rates.csv"
@@ -58,22 +66,35 @@ def render_json(rows: list[dict]) -> str:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--check", action="store_true", help="fail if rates.json is stale")
+    parser.add_argument("--check", action="store_true", help="fail if generated JSON is stale")
     args = parser.parse_args(argv)
 
-    rendered = render_json(load_rows())
+    outputs = [
+        (JSON_PATH, render_json(load_rows()), "data/rates.csv"),
+        (
+            FISCAL_JSON_PATH,
+            render_fiscal_json(load_fiscal_rows()),
+            "data/fiscal_history.csv",
+        ),
+    ]
     if args.check:
-        current = JSON_PATH.read_text(encoding="utf-8") if JSON_PATH.exists() else ""
-        if current != rendered:
-            print(
-                "data/rates.json is stale; run: python3 tools/build_data.py",
-                file=sys.stderr,
-            )
+        stale = [
+            path
+            for path, rendered, _source in outputs
+            if not path.exists() or path.read_text(encoding="utf-8") != rendered
+        ]
+        if stale:
+            for path in stale:
+                print(
+                    f"data/{path.name} is stale; run: python3 tools/build_data.py",
+                    file=sys.stderr,
+                )
             return 1
-        print("data/rates.json is in sync with data/rates.csv")
+        print("data/rates.json and data/fiscal_history.json are in sync")
         return 0
-    JSON_PATH.write_text(rendered, encoding="utf-8")
-    print(f"Wrote {JSON_PATH} ({len(rendered):,} bytes)")
+    for path, rendered, _source in outputs:
+        path.write_text(rendered, encoding="utf-8")
+        print(f"Wrote {path} ({len(rendered):,} bytes)")
     return 0
 
 

@@ -3,7 +3,10 @@
 /* Virginia Sales Tax Map
    Data: data/rates.json (generated from data/rates.csv) joined to
    data/virginia-localities.geojson (Census cartographic boundaries)
-   on FIPS/GEOID. No analytics, no external requests beyond those files. */
+   on FIPS/GEOID; dollar history from data/fiscal_history.json
+   (generated from data/fiscal_history.csv), with matching static
+   fallback text in index.html. No analytics, no external requests
+   beyond those files. */
 
 const THEME_KEY = "virginia-sales-tax-map-theme";
 const REGION_LABELS = {
@@ -461,6 +464,53 @@ function renderIndex() {
   );
 }
 
+/* ---------- Fiscal dollar history (state 4.3% cards) ---------- */
+function formatBillions(value) {
+  return `$${(value / 1e9).toFixed(2)}B`;
+}
+
+async function renderFiscalHistory() {
+  // Independent of the map: if this fails, the static fallback figures
+  // in index.html (guard-tested against the CSV) simply stay.
+  let payload;
+  try {
+    const response = await fetch("data/fiscal_history.json");
+    if (!response.ok) return;
+    payload = await response.json();
+  } catch {
+    return;
+  }
+  const years = payload.fiscal_years;
+  if (!Array.isArray(years) || years.length === 0) return;
+  const latest = years[years.length - 1];
+  const prior = years.slice(0, -1);
+  document.querySelectorAll("[data-fiscal-amount]").forEach((el) => {
+    const field = el.dataset.fiscalAmount;
+    if (typeof latest[field] !== "number") return;
+    const star = field === "general_fund_unrestricted" ? "*" : "";
+    el.innerHTML =
+      `≈ ${formatBillions(latest[field])} ` +
+      `<small>FY${latest.fiscal_year} actual${star}</small>`;
+  });
+  document.querySelectorAll("[data-fiscal-history]").forEach((el) => {
+    const field = el.dataset.fiscalHistory;
+    el.textContent = prior
+      .filter((year) => typeof year[field] === "number")
+      .map((year) => `FY${year.fiscal_year} ≈ ${formatBillions(year[field])}`)
+      .join(" · ");
+  });
+  const totals = document.querySelector("[data-fiscal-totals]");
+  if (totals) {
+    const parts = years.map(
+      (year) => `${formatBillions(year.total)} in FY${year.fiscal_year}`
+    );
+    totals.textContent =
+      parts.length > 1
+        ? `${parts.slice(0, -1).join(", ")}, and ${parts[parts.length - 1]}`
+        : parts[0];
+  }
+}
+
 async function init() {
   let ratesPayload, geojson;
   try {
@@ -484,6 +534,7 @@ async function init() {
   localities = ratesPayload.localities;
   bySlug = new Map(localities.map((loc) => [loc.slug, loc]));
 
+  renderFiscalHistory();
   renderLegend();
   renderMap(geojson.features);
   renderIndex();

@@ -8,6 +8,10 @@ Checks (also covered by tests/test_data.py):
   * components sum to the combined rate for every locality
   * rates.csv and the boundary GeoJSON join 1:1 on FIPS/GEOID
   * data/rates.json is in sync with data/rates.csv
+  * fiscal_history.csv years are contiguous, derived columns are exact,
+    Table 4.1 components sum to the total, fiscal_history.json in sync
+  * locality_distributions.csv has 133 localities per fiscal year,
+    joins 1:1 to rates.csv slugs, and sums to the Table 4.3 aggregates
 
 Exit code 0 means every check passed.
 """
@@ -21,6 +25,14 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from build_data import JSON_PATH, load_rows, render_json  # noqa: E402
+from fiscal_data import (  # noqa: E402
+    FISCAL_JSON_PATH,
+    TOTAL_PARTS,
+    derive,
+    load_fiscal_rows,
+    load_locality_rows,
+    render_fiscal_json,
+)
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 GEOJSON_PATH = REPO_ROOT / "data" / "virginia-localities.geojson"
@@ -73,6 +85,65 @@ def validate() -> list[str]:
     if not JSON_PATH.exists() or JSON_PATH.read_text(encoding="utf-8") != render_json(rows):
         errors.append("data/rates.json is stale; run python3 tools/build_data.py")
 
+    errors.extend(_validate_fiscal(rows))
+    return errors
+
+
+def _validate_fiscal(rate_rows: list[dict]) -> list[str]:
+    errors: list[str] = []
+    fiscal = load_fiscal_rows()
+    years = [row["fiscal_year"] for row in fiscal]
+    if years != list(range(years[0], years[-1] + 1)):
+        errors.append(f"fiscal years not contiguous: {years}")
+    for row in fiscal:
+        year = row["fiscal_year"]
+        unrestricted, k12 = derive(row)
+        if row["general_fund_unrestricted"] != unrestricted:
+            errors.append(f"FY{year}: general_fund_unrestricted != GF column - education")
+        if row["k12_total"] != k12:
+            errors.append(f"FY{year}: k12_total != education return + SOQ")
+        parts = sum(row[field] or 0 for field in TOTAL_PARTS)
+        if abs(parts - row["total"]) > 1000:
+            errors.append(
+                f"FY{year}: components sum to {parts}, total is {row['total']}"
+            )
+        for field in ("source_pdf_url", "source_excel_url"):
+            if not row[field].startswith("https://www.tax.virginia.gov/"):
+                errors.append(f"FY{year}: {field} is not a Virginia Tax URL")
+    if (
+        not FISCAL_JSON_PATH.exists()
+        or FISCAL_JSON_PATH.read_text(encoding="utf-8") != render_fiscal_json(fiscal)
+    ):
+        errors.append("data/fiscal_history.json is stale; run python3 tools/build_data.py")
+
+    slugs = {row["slug"] for row in rate_rows}
+    by_year: dict[int, list[dict]] = {}
+    for item in load_locality_rows():
+        by_year.setdefault(item["fiscal_year"], []).append(item)
+    if sorted(by_year) != years:
+        errors.append(
+            f"locality_distributions years {sorted(by_year)} != fiscal years {years}"
+        )
+    for row in fiscal:
+        items = by_year.get(row["fiscal_year"], [])
+        if len(items) != 133 or {item["slug"] for item in items} != slugs:
+            errors.append(
+                f"FY{row['fiscal_year']}: locality distributions do not join "
+                "1:1 to rates.csv (133 slugs)"
+            )
+            continue
+        education = sum(item["education_return"] for item in items)
+        if abs(education - row["education_return_aggregate"]) > 1:
+            errors.append(
+                f"FY{row['fiscal_year']}: locality education returns sum to "
+                f"{education}, aggregate is {row['education_return_aggregate']}"
+            )
+        local = sum(item["local_option"] for item in items)
+        if abs(local - row["local_option"]) > 1000:
+            errors.append(
+                f"FY{row['fiscal_year']}: locality local-option sums to {local}, "
+                f"Table 4.1 local option is {row['local_option']}"
+            )
     return errors
 
 
@@ -82,9 +153,12 @@ def main() -> int:
         for error in errors:
             print(f"ERROR: {error}", file=sys.stderr)
         return 1
+    fiscal = load_fiscal_rows()
     print(
         "Data validation passed: 133 localities (95 counties, 38 cities), "
-        "tiers 94/28/8/3, components sum, boundary join 1:1, rates.json in sync."
+        "tiers 94/28/8/3, components sum, boundary join 1:1, rates.json in sync; "
+        f"fiscal history FY{fiscal[0]['fiscal_year']}-FY{fiscal[-1]['fiscal_year']} "
+        "contiguous, derived exact, locality distributions join and sum."
     )
     return 0
 

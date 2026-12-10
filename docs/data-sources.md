@@ -32,30 +32,52 @@ the revenue goes, see [definitions.md](definitions.md).
   outcomes or future effective dates. See
   [updating-rates.md](updating-rates.md).
 
-## Revenue amounts — Virginia Tax Annual Reports FY2023–FY2025
+## Revenue amounts — Virginia Tax Annual Reports FY2021–FY2025
 
 - **Source:** Virginia Department of Taxation annual reports for
+  [FY2021](https://www.tax.virginia.gov/sites/default/files/inline-files/2021-annual-report.pdf),
+  [FY2022](https://www.tax.virginia.gov/sites/default/files/inline-files/2022-annual-report.pdf),
   [FY2023](https://www.tax.virginia.gov/sites/default/files/inline-files/2023-annual-report.pdf),
   [FY2024](https://www.tax.virginia.gov/sites/default/files/inline-files/2024-annual-report.pdf),
   and
   [FY2025](https://www.tax.virginia.gov/sites/default/files/inline-files/2025-annual-report.pdf)
-  (fiscal years ended June 30), Table 4.1 and Table 4.3 in each; other
-  years via the
-  [annual reports index](https://www.tax.virginia.gov/annual-reports).
+  (fiscal years ended June 30), Table 4.1 and Table 4.3 in each, in
+  the Excel editions linked from the
+  [annual reports index](https://www.tax.virginia.gov/annual-reports)
+  (PDF + Excel are published for every year since FY2006; each CSV row
+  records both source URLs).
+- **Datasets:** [`data/fiscal_history.csv`](../data/fiscal_history.csv)
+  is canonical — one row per fiscal year FY2021–FY2025 with every
+  Table 4.1 component, the Table 4.3 education-return aggregate, and
+  derived `general_fund_unrestricted` / `k12_total` columns.
+  [`data/locality_distributions.csv`](../data/locality_distributions.csv)
+  carries Table 4.3 per locality (education return + local option,
+  133 localities × 5 years, joined to `rates.csv` slugs; sums match
+  the report aggregates). `data/fiscal_history.json` is generated
+  from the CSV by `tools/build_data.py` and drives the site's dollar
+  cards, with guard-tested static fallback text.
 - **Used for:** the actual dollar figures in the definitions (on-page
   and [definitions.md](definitions.md)) — FY2025 per-component amounts
-  ($9.49B total net state + local collections) and the three-year
-  history on the "Inside the state 4.3%" cards (totals $9.23B FY2023,
-  $9.24B FY2024, $9.49B FY2025). The unrestricted General Fund figures
-  (FY2023 ≈$3.05B, FY2024 ≈$3.18B, FY2025 ≈$3.25B) are derived: each
-  report's General Fund column minus that year's 1% education return
-  to localities in Table 4.3 (FY2025: $4.81B − $1.56B). K-12 figures
-  are the education return plus the Standards of Quality line;
-  transportation is the Commonwealth Transportation Fund line. FY2023
-  includes state tax on groceries for half the year (eliminated
-  January 1, 2023), lifting that year's education/K-12 figure.
-  Amounts are net collections and vary yearly; they are context, not
-  part of the rate dataset.
+  ($9.49B total net state + local collections) and the five-year
+  history on the "Inside the state 4.3%" cards (totals $7.94B FY2021,
+  $8.81B FY2022, $9.23B FY2023, $9.24B FY2024, $9.49B FY2025). The
+  unrestricted General Fund figures (FY2021 ≈$2.69B … FY2025 ≈$3.25B)
+  are derived: each report's General Fund column minus that year's 1%
+  education return to localities in Table 4.3 (FY2025: $4.81B −
+  $1.56B). K-12 figures are the education return plus the Standards
+  of Quality line; transportation is the Commonwealth Transportation
+  Fund line.
+- **Regime changes in the window** (also in each CSV row's `notes`):
+  Central Virginia's 0.7% regional tax began October 1, 2020, so
+  FY2021 is a partial year for it, and FY2021 is the first year
+  transportation revenues were consolidated in the Commonwealth
+  Transportation Fund; the additional local tax began in Halifax
+  (FY2021) and Henry (FY2021) Counties and expanded in FY2022–FY2024;
+  state tax on groceries ran all of FY2021–FY2022 and half of FY2023
+  (eliminated January 1, 2023), lifting those years' education/K-12
+  figures; the accelerated June dealer payment was eliminated for
+  June 2022 (a timing shift). Amounts are net collections and vary
+  yearly. Updating: [updating-fiscal-data.md](updating-fiscal-data.md).
 
 ## Spending details — budgets, appropriations, authority reports
 
@@ -138,4 +160,7 @@ Fund) are explicitly not traced to specific programs.
 | `checked_at` | Date the row was last verified against the source |
 
 `data/rates.json` is generated from the CSV by `tools/build_data.py` and
-must not be edited by hand.
+must not be edited by hand. The same applies to
+`data/fiscal_history.json` (from `data/fiscal_history.csv`); schema and
+derivation for the fiscal datasets are in the revenue-amounts section
+above.

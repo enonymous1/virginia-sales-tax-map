@@ -9,6 +9,13 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO_ROOT / "tools"))
 
 from build_data import load_rows, render_json  # noqa: E402
+from fiscal_data import (  # noqa: E402
+    TOTAL_PARTS,
+    derive,
+    load_fiscal_rows,
+    load_locality_rows,
+    render_fiscal_json,
+)
 from validate_data import validate  # noqa: E402
 
 ROWS = load_rows()
@@ -109,3 +116,68 @@ def test_generated_json_in_sync():
 
 def test_validate_data_clean():
     assert validate() == []
+
+
+FISCAL = load_fiscal_rows()
+LOCALITY_DISTRIBUTIONS = load_locality_rows()
+
+
+def test_fiscal_history_years_contiguous():
+    assert [row["fiscal_year"] for row in FISCAL] == [2021, 2022, 2023, 2024, 2025]
+
+
+def test_fiscal_derived_math_exact():
+    for row in FISCAL:
+        unrestricted, k12 = derive(row)
+        assert row["general_fund_unrestricted"] == unrestricted, row["fiscal_year"]
+        assert row["k12_total"] == k12, row["fiscal_year"]
+
+
+def test_fiscal_components_sum_to_total():
+    for row in FISCAL:
+        parts = sum(row[field] or 0 for field in TOTAL_PARTS)
+        assert abs(parts - row["total"]) <= 1000, row["fiscal_year"]
+
+
+def test_fiscal_known_figures():
+    # Spot checks against the annual reports (Table 4.1/4.3), including
+    # the FY2023-FY2025 figures already published on the site.
+    by_year = {row["fiscal_year"]: row for row in FISCAL}
+    assert by_year[2021]["total"] == 7_935_765_000
+    assert by_year[2022]["total"] == 8_810_274_000
+    assert by_year[2025]["total"] == 9_487_074_000
+    assert by_year[2025]["general_fund_column"] == 4_812_737_000
+    assert by_year[2021]["central_virginia"] == 89_337_000  # partial first year
+    assert by_year[2021]["additional_local"] == 2_689_000
+    for year, billions in ((2023, "3.05"), (2024, "3.18"), (2025, "3.25")):
+        value = by_year[year]["general_fund_unrestricted"] / 1_000_000_000
+        assert f"{value:.2f}" == billions, year
+
+
+def test_fiscal_json_in_sync():
+    current = (REPO_ROOT / "data" / "fiscal_history.json").read_text(encoding="utf-8")
+    assert current == render_fiscal_json(FISCAL)
+    payload = json.loads(current)
+    assert [y["fiscal_year"] for y in payload["fiscal_years"]] == [
+        2021,
+        2022,
+        2023,
+        2024,
+        2025,
+    ]
+
+
+def test_locality_distributions_join_and_sum():
+    slugs = {row["slug"] for row in ROWS}
+    for fiscal in FISCAL:
+        items = [
+            item
+            for item in LOCALITY_DISTRIBUTIONS
+            if item["fiscal_year"] == fiscal["fiscal_year"]
+        ]
+        assert len(items) == 133, fiscal["fiscal_year"]
+        assert {item["slug"] for item in items} == slugs
+        education = sum(item["education_return"] for item in items)
+        assert abs(education - fiscal["education_return_aggregate"]) <= 1
+        local = sum(item["local_option"] for item in items)
+        assert abs(local - fiscal["local_option"]) <= 1000
