@@ -185,6 +185,7 @@ let labelLayer = null; // <g> holding region labels, always above paths
 let selectedSlug = null;
 let distributionsBySlug = null; // slug -> {locality, years[]} once loaded
 let schoolsBySlug = null; // slug -> {relationship, note, division} once loaded
+let payrollWages = null; // BLS OEWS statewide wage tiers for payroll panel
 let localGovBySlug = null; // slug -> APA FY2025 row once loaded
 let transportationBySlug = null; // slug -> SYIP aggregate + top projects
 let activeRegion = "all";
@@ -687,29 +688,89 @@ function renderSchoolModal(loc, entry) {
     html += `<p class="school-note">${d.notes}</p>`;
   }
 
-  const staffRows = [
-    ["Teachers", d.teachers_fte],
-    ["Teacher aides", d.teacher_aides],
-    ["Principals & assistant principals", d.principals_assistant_principals],
-    ["Counselors & librarians", d.counselors_librarians],
-    ["Support positions (all functions)", d.support_positions],
-    ["Transportation trades (drivers, mechanics…)",
-      d.transportation_trades_positions],
-    ["Operations & maintenance trades", d.operations_trades_positions],
-  ].filter(([, value]) => value);
-  if (staffRows.length) {
-    html += `<h3>Who works there (positions, FTE)</h3>` +
-      `<table class="breakdown school-staff"><tbody>` +
-      staffRows.map(([label, value]) =>
-        `<tr><td>${label}</td><td>${formatFte(value)}</td></tr>`).join("") +
-      `</tbody></table>`;
+  /* Payroll estimate: positions x average pay, two labeled tiers.
+     Teachers use the division's own average salary (VDOE Table 19);
+     other roles use BLS OEWS Virginia statewide mean wages (May 2025)
+     from data/school_context.json — statewide proxies, not division
+     pay. Base pay before benefits; remainder is shown, not allocated. */
+  if (payrollWages && d.total_disbursements && d.teachers_fte) {
+    const rows = payrollWages.roles
+      .map((role) => {
+        const positions = d[role.field];
+        const pay = role.tier === "division"
+          ? d.avg_teacher_salary : role.statewide_mean;
+        if (!positions || !pay) return null;
+        return { ...role, positions, pay, payroll: positions * pay };
+      })
+      .filter(Boolean);
+    const priced = rows.reduce((sum, row) => sum + row.payroll, 0);
+    const remainder = d.total_disbursements - priced;
+    const pct = (value) => (100 * value / d.total_disbursements).toFixed(1);
+    const otherSupport = Math.max(0, (d.support_positions || 0) -
+      (d.transportation_trades_positions || 0) -
+      (d.operations_trades_positions || 0));
+    const otherInstructional = Math.max(0,
+      (d.total_instructional_positions || 0) -
+      rows.slice(0, 4).reduce((sum, row) => sum + row.positions, 0));
+    const unpriced = otherSupport + otherInstructional;
+    const teacherShare = d.spend_instruction && rows.length
+      ? (100 * rows[0].payroll / d.spend_instruction).toFixed(0) : null;
+    html += `<h3>Estimated payroll by role (base pay, before benefits)</h3>` +
+      `<p>Positions × average pay. <strong>Teachers</strong> use this ` +
+      `division's own average salary (VDOE Table 19). ` +
+      `<strong>Other roles</strong> use Virginia statewide mean wages ` +
+      `from BLS OEWS ${payrollWages.bls_oews_vintage} — a statewide ` +
+      `proxy, not this division's pay scale.</p>` +
+      `<div class="table-scroll" tabindex="0" role="region" aria-label="Estimated payroll by role"><table class="breakdown school-payroll">` +
+      `<thead><tr><th scope="col">Role</th><th scope="col">Positions (FTE)</th>` +
+      `<th scope="col">Avg pay (source)</th><th scope="col">Est. payroll</th>` +
+      `<th scope="col">Share of spending</th></tr></thead><tbody>` +
+      rows.map((row) =>
+        `<tr><td>${row.label}</td><td>${formatFte(row.positions)}</td>` +
+        `<td title="${row.note}">${formatDollars(row.pay)} ` +
+        `<span class="payroll-tier">(${row.tier === "division" ? "division" : "statewide"})</span></td>` +
+        `<td title="${formatDollarsExact(row.payroll)}">${formatDollarsShort(row.payroll)}</td>` +
+        `<td>${pct(row.payroll)}%</td></tr>`).join("") +
+      (unpriced >= 1
+        ? `<tr><td>Other positions (clerical, food service, health, ` +
+          `other instructional…)</td><td>${formatFte(unpriced)}</td>` +
+          `<td>not priced</td><td>—</td><td>—</td></tr>` : "") +
+      `</tbody><tfoot>` +
+      `<tr><th scope="row">Priced roles subtotal</th><td></td><td></td>` +
+      `<td>${formatDollarsShort(priced)}</td><td>${pct(priced)}%</td></tr>` +
+      `<tr><th scope="row">Everything else</th><td></td><td></td>` +
+      `<td>${formatDollarsShort(remainder)}</td><td>${pct(remainder)}%</td></tr>` +
+      `<tr><th scope="row">Total disbursements</th><td></td><td></td>` +
+      `<td>${formatDollarsShort(d.total_disbursements)}</td><td>100%</td></tr>` +
+      `</tfoot></table></div>` +
+      `<p class="school-note"><strong>How to read this:</strong> base pay ` +
+      `only — benefits (retirement, health insurance, payroll taxes) ` +
+      `sit in “Everything else” along with unpriced roles, supplies, ` +
+      `fuel, food, capital, and debt` +
+      (teacherShare
+        ? `; teacher base pay alone is about ${teacherShare}% of ` +
+          `instruction spending, the rest being benefits, aides, and ` +
+          `materials` : "") +
+      `. Positions are FTE, not headcount — part-time staff count ` +
+      `fractionally, and vacancies or mid-year hires make any ` +
+      `positions × average-pay product an estimate, not a payroll ` +
+      `ledger. Context: pupil transportation spending is ` +
+      `${formatDollars(d.spend_pupil_transportation / d.transportation_trades_positions)} ` +
+      `per transportation-trades position and operations &amp; ` +
+      `maintenance ${formatDollars(d.spend_operations_maintenance / d.operations_trades_positions)} ` +
+      `per operations position — those include buses, fuel, ` +
+      `utilities, and contracts, not just pay.</p>`;
+  } else if (d.notes) {
+    html += `<p class="school-note">Payroll estimate unavailable: ` +
+      `the division did not submit FY${d.fiscal_year} staffing tables.</p>`;
   }
 
   html += `<p class="school-note">Sources: Virginia Department of ` +
     `Education, <a href="https://www.doe.virginia.gov/data-policy-funding/data-reports/statistics-reports/superintendent-s-annual-report" target="_blank" rel="noopener noreferrer">Superintendent's Annual Report FY${d.fiscal_year}</a> ` +
     `(Tables 1, 12, 13, 15, 17b, 18, 19); school count from NCES ` +
     `Common Core of Data 2024–25; meal eligibility from VDOE School ` +
-    `Nutrition (October 31, 2024). Datasets: ` +
+    `Nutrition (October 31, 2024); statewide wage proxies from ` +
+    `<a href="https://www.bls.gov/oes/2025/may/oessrcst.htm" target="_blank" rel="noopener noreferrer">BLS OEWS May 2025, Virginia</a>. Datasets: ` +
     `<a href="data/school_divisions.csv">school_divisions.csv</a> · ` +
     `<a href="data/locality_schools.csv">locality_schools.csv</a>.</p>`;
   body.innerHTML = html;
@@ -722,6 +783,7 @@ async function loadSchools() {
     const payload = await response.json();
     if (!payload.localities) return;
     schoolsBySlug = payload.localities;
+    payrollWages = payload.payroll_wages || null;
   } catch {
     return;
   }

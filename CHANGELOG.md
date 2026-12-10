@@ -6,6 +6,18 @@ this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## 1.1.0 - 2026-12-10
 
+### Added
+
+- Payroll estimate panel in the Schools & spending dialog:
+  positions × average pay by role, teachers at the division's own
+  average salary (VDOE Table 19) and aides/principals/counselors &
+  librarians/transportation/operations trades at BLS OEWS Virginia
+  statewide mean wages (May 2025), each row labeled division or
+  statewide. Base pay before benefits, FTE not headcount, unpriced
+  positions counted, and the remainder against total disbursements
+  shown so the panel reconciles (Spotsylvania priced roles ≈38.6%
+  of spending; teacher base pay ≈41% of instruction).
+
 ### Fixed
 
 - Accessibility/usability review pass: selecting via search or

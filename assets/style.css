@@ -902,6 +902,22 @@ path.locality.is-dimmed { opacity: var(--dim-opacity); }
 .school-spend tfoot th, .school-spend tfoot td {
   border-bottom: none; font-weight: 700;
 }
+.school-payroll {
+  width: 100%; border-collapse: collapse; font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+}
+.school-payroll th, .school-payroll td {
+  padding: 0.3rem 0.35rem; border-bottom: 1px solid var(--border);
+  text-align: right;
+}
+.school-payroll th:first-child, .school-payroll td:first-child {
+  text-align: left;
+}
+.school-payroll thead th { color: var(--muted); font-weight: 600; }
+.school-payroll tfoot th, .school-payroll tfoot td { font-weight: 700; }
+.school-payroll tfoot tr:last-child th,
+.school-payroll tfoot tr:last-child td { border-bottom: none; }
+.payroll-tier { color: var(--muted); font-size: 0.82rem; }
 .school-spend .swatch {
   display: inline-block; width: 0.7rem; height: 0.7rem;
   border-radius: 0.2rem; margin-right: 0.45rem;

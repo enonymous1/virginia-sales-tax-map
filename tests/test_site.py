@@ -619,6 +619,14 @@ def test_school_layer():
     assert "shared division" in APP_JS
     assert 'href="data/school_divisions.csv"' in INDEX
     assert 'href="data/locality_schools.csv"' in INDEX
+    # Payroll panel: both wage tiers labeled, base-pay caveat and
+    # remainder reconciliation present, never division pay for BLS rows.
+    assert "Estimated payroll by role (base pay, before benefits)" in APP_JS
+    assert "statewide" in APP_JS and "not this division's pay scale" in APP_JS
+    assert "Everything else" in APP_JS
+    assert "FTE, not headcount" in APP_JS
+    assert "BLS OEWS May 2025, Virginia" in APP_JS
+    assert "Payroll estimate unavailable" in APP_JS
 
 
 def test_local_gov_layer():
@@ -898,5 +906,5 @@ def test_review_accessibility_and_polish():
     assert ".detail-actions { order: 3; }" in mobile
     assert ".detail-context { order: 4; }" in mobile
     # Cache-bust bumped with the markup/JS/CSS changes.
-    assert "style.css?v=20261210g" in INDEX
-    assert "app.js?v=20261210g" in INDEX
+    assert "style.css?v=20261210h" in INDEX
+    assert "app.js?v=20261210h" in INDEX

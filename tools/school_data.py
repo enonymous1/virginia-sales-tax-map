@@ -85,6 +85,104 @@ EXPECTED_RELATIONSHIPS = {
 }
 
 
+# Payroll-estimate wage tiers. Teachers use the division's own average
+# salary (VDOE Table 19, in school_divisions.csv). Other roles have no
+# division salary in the dataset (full Table 19 was not extracted and
+# doe.virginia.gov blocks this build host), so they are priced at the
+# BLS OEWS Virginia statewide mean annual wage, May 2025 estimates
+# (released May 15, 2026; verified 2026-12-10 against
+# https://www.bls.gov/oes/2025/may/oessrcst.htm state table values).
+# These are statewide proxies, never division pay. Counselors &
+# librarians are one combined VDOE count, priced at the simple average
+# of the two BLS means. Transportation/operations trades include
+# mechanics/maintenance staff priced at the driver/custodian proxy.
+BLS_OEWS_VINTAGE = "May 2025"
+BLS_OEWS_URL = "https://www.bls.gov/oes/2025/may/oessrcst.htm"
+PAYROLL_ROLES = (
+    # (label, positions field, tier, BLS mean or None, SOC/proxy note)
+    ("Teachers", "teachers_fte", "division", None,
+     "division average salary, VDOE Table 19"),
+    ("Teacher aides", "teacher_aides", "statewide", 40960,
+     "BLS Teaching Assistants, Except Postsecondary (25-9045)"),
+    ("Principals & assistant principals",
+     "principals_assistant_principals", "statewide", 115800,
+     "BLS Education Administrators, Kindergarten through Secondary "
+     "(11-9032)"),
+    ("Counselors & librarians", "counselors_librarians", "statewide",
+     74580,
+     "average of BLS Educational/Guidance Counselors (21-1012, "
+     "$71,920) and Librarians (25-4022, $77,240); VDOE reports one "
+     "combined count"),
+    ("Transportation trades (drivers, mechanics…)",
+     "transportation_trades_positions", "statewide", 53390,
+     "BLS Bus Drivers, School (53-3051) proxy for the whole group"),
+    ("Operations & maintenance trades", "operations_trades_positions",
+     "statewide", 36490,
+     "BLS Janitors and Cleaners (37-2011) proxy for the whole group"),
+)
+
+
+def estimate_payroll(division: dict) -> dict | None:
+    """Estimated base-pay payroll by role for one division.
+
+    Returns None when staffing/disbursement data is unavailable
+    (Northumberland). Priced rows are positions x average pay; the
+    remainder against total disbursements is benefits, unpriced
+    roles, non-personnel spending, capital, and debt — it is shown,
+    never allocated.
+    """
+    if not division.get("total_disbursements") or not division.get(
+        "teachers_fte"
+    ):
+        return None
+    rows = []
+    for label, field, tier, wage, note in PAYROLL_ROLES:
+        positions = division.get(field)
+        if not positions:
+            continue
+        pay = division["avg_teacher_salary"] if tier == "division" else wage
+        if not pay:
+            continue
+        rows.append({
+            "label": label,
+            "positions": positions,
+            "avg_pay": pay,
+            "tier": tier,
+            "note": note,
+            "payroll": positions * pay,
+        })
+    priced = sum(row["payroll"] for row in rows)
+    total = division["total_disbursements"]
+    instructional_priced = sum(
+        division.get(field) or 0
+        for _, field, _, _, _ in PAYROLL_ROLES[:4]
+    )
+    other_instructional = (
+        (division.get("total_instructional_positions") or 0)
+        - instructional_priced
+    )
+    other_support = (
+        (division.get("support_positions") or 0)
+        - (division.get("transportation_trades_positions") or 0)
+        - (division.get("operations_trades_positions") or 0)
+    )
+    return {
+        "rows": rows,
+        "priced_payroll": priced,
+        "priced_share_pct": 100 * priced / total,
+        "remainder": total - priced,
+        "remainder_share_pct": 100 * (total - priced) / total,
+        "teacher_share_of_instruction_pct": (
+            100 * rows[0]["payroll"] / division["spend_instruction"]
+            if rows and division.get("spend_instruction") else None
+        ),
+        "unpriced_positions": {
+            "other_instructional": max(other_instructional, 0),
+            "other_support": max(other_support, 0),
+        },
+    }
+
+
 def load_division_rows(csv_path: Path = DIVISIONS_CSV_PATH) -> list[dict]:
     with csv_path.open(newline="", encoding="utf-8") as handle:
         rows = list(csv.DictReader(handle))
@@ -137,6 +235,20 @@ def render_school_json(divisions: list[dict], crosswalk: list[dict]) -> str:
             "statistics-reports/superintendent-s-annual-report"
         ),
         "fiscal_year": divisions[0]["fiscal_year"],
+        "payroll_wages": {
+            "bls_oews_vintage": BLS_OEWS_VINTAGE,
+            "bls_oews_url": BLS_OEWS_URL,
+            "roles": [
+                {
+                    "label": label,
+                    "field": field,
+                    "tier": tier,
+                    "statewide_mean": wage,
+                    "note": note,
+                }
+                for label, field, tier, wage, note in PAYROLL_ROLES
+            ],
+        },
         "localities": dict(sorted(localities.items())),
     }
     return json.dumps(payload, indent=2) + "\n"

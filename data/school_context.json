@@ -3,6 +3,54 @@
   "source": "Virginia Department of Education Superintendent's Annual Report FY2025 (Tables 1, 12, 13, 15, 17b, 18, 19); NCES Common Core of Data 2024-25 school directory; VDOE School Nutrition free/reduced-price eligibility, Oct 31 2024",
   "source_url": "https://www.doe.virginia.gov/data-policy-funding/data-reports/statistics-reports/superintendent-s-annual-report",
   "fiscal_year": 2025,
+  "payroll_wages": {
+    "bls_oews_vintage": "May 2025",
+    "bls_oews_url": "https://www.bls.gov/oes/2025/may/oessrcst.htm",
+    "roles": [
+      {
+        "label": "Teachers",
+        "field": "teachers_fte",
+        "tier": "division",
+        "statewide_mean": null,
+        "note": "division average salary, VDOE Table 19"
+      },
+      {
+        "label": "Teacher aides",
+        "field": "teacher_aides",
+        "tier": "statewide",
+        "statewide_mean": 40960,
+        "note": "BLS Teaching Assistants, Except Postsecondary (25-9045)"
+      },
+      {
+        "label": "Principals & assistant principals",
+        "field": "principals_assistant_principals",
+        "tier": "statewide",
+        "statewide_mean": 115800,
+        "note": "BLS Education Administrators, Kindergarten through Secondary (11-9032)"
+      },
+      {
+        "label": "Counselors & librarians",
+        "field": "counselors_librarians",
+        "tier": "statewide",
+        "statewide_mean": 74580,
+        "note": "average of BLS Educational/Guidance Counselors (21-1012, $71,920) and Librarians (25-4022, $77,240); VDOE reports one combined count"
+      },
+      {
+        "label": "Transportation trades (drivers, mechanics\u2026)",
+        "field": "transportation_trades_positions",
+        "tier": "statewide",
+        "statewide_mean": 53390,
+        "note": "BLS Bus Drivers, School (53-3051) proxy for the whole group"
+      },
+      {
+        "label": "Operations & maintenance trades",
+        "field": "operations_trades_positions",
+        "tier": "statewide",
+        "statewide_mean": 36490,
+        "note": "BLS Janitors and Cleaners (37-2011) proxy for the whole group"
+      }
+    ]
+  },
   "localities": {
     "accomack-county": {
       "locality": "Accomack County",

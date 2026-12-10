@@ -160,6 +160,17 @@ Williamsburg/James City, Alleghany Highlands for Alleghany/Covington)
 show shared stats for both localities. Sources and datasets:
 [docs/data-sources.md](data-sources.md).
 
+The dialog also estimates **payroll by role**: positions × average
+pay. Teachers use the division's own average salary; aides,
+principals, counselors/librarians, transportation trades, and
+operations trades use Virginia statewide mean wages (BLS OEWS
+May 2025), labeled as statewide proxies, not division pay. It is
+base pay before benefits, positions are FTE not headcount, and the
+remainder against total spending — benefits, unpriced roles,
+supplies, fuel, capital, debt — is shown rather than allocated
+(Spotsylvania: teacher base pay ≈$113.4M, about 41% of instruction
+spending; all priced roles ≈38.6% of total disbursements).
+
 The detail card also shows a local-government line and a **Local
 government** dialog from the Auditor of Public Accounts'
 Comparative Report FY2025 (amended October 5, 2026): the

@@ -27,8 +27,11 @@ from local_gov_data import (  # noqa: E402
     render_local_gov_json,
 )
 from school_data import (  # noqa: E402
+    BLS_OEWS_VINTAGE,
     EXPECTED_RELATIONSHIPS,
+    PAYROLL_ROLES,
     SPEND_FIELDS,
+    estimate_payroll,
     load_crosswalk_rows,
     load_division_rows,
     render_school_json,
@@ -298,6 +301,40 @@ def test_school_json_matches_csvs():
     payload = json.loads(current)
     assert set(payload["localities"]) == set(BY_SLUG)
     assert payload["fiscal_year"] == 2025
+    # Payroll wage tiers ship in the payload so the site and the
+    # Python estimator can never drift apart.
+    assert payload["payroll_wages"]["bls_oews_vintage"] == BLS_OEWS_VINTAGE
+    assert len(payload["payroll_wages"]["roles"]) == len(PAYROLL_ROLES)
+
+
+def test_payroll_estimate_tiers_and_reconciliation():
+    by_code = {row["division_code"]: row for row in DIVISIONS}
+    # Northumberland submitted no staffing tables: unavailable.
+    assert estimate_payroll(by_code[66]) is None
+    for row in DIVISIONS:
+        estimate = estimate_payroll(row)
+        if row["total_disbursements"] is None:
+            assert estimate is None
+            continue
+        assert estimate is not None
+        # Shares reconcile against total disbursements.
+        assert abs(
+            estimate["priced_share_pct"]
+            + estimate["remainder_share_pct"] - 100
+        ) < 0.01
+        assert 0 < estimate["priced_payroll"] < row["total_disbursements"]
+        # Only teachers are division-tier; the rest are statewide.
+        assert estimate["rows"][0]["tier"] == "division"
+        assert all(r["tier"] == "statewide" for r in estimate["rows"][1:])
+        for priced in estimate["rows"]:
+            assert priced["payroll"] == priced["positions"] * priced["avg_pay"]
+    spotsylvania = estimate_payroll(by_code[88])
+    teachers = spotsylvania["rows"][0]
+    assert round(teachers["positions"], 2) == 1673.27
+    assert round(teachers["avg_pay"]) == 67792
+    assert round(teachers["payroll"] / 1e6, 1) == 113.4
+    assert round(spotsylvania["teacher_share_of_instruction_pct"]) == 41
+    assert round(spotsylvania["priced_share_pct"], 1) == 38.6
 
 
 LOCAL_GOV = load_local_gov_rows()
