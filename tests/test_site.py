@@ -1,0 +1,80 @@
+"""Site and repo-shape guards: theme control, workflows, docs, links."""
+
+import re
+from pathlib import Path
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
+INDEX = (REPO_ROOT / "index.html").read_text(encoding="utf-8")
+APP_JS = (REPO_ROOT / "assets" / "app.js").read_text(encoding="utf-8")
+STYLE = (REPO_ROOT / "assets" / "style.css").read_text(encoding="utf-8")
+
+
+def test_theme_picker_light_dark_auto():
+    for mode in ("light", "dark", "auto"):
+        assert f'data-theme-mode="{mode}"' in INDEX
+    # Auto is the default and the stored value is the mode.
+    assert 'aria-checked="true">Auto' in INDEX
+    assert "virginia-sales-tax-map-theme" in INDEX
+    assert "virginia-sales-tax-map-theme" in APP_JS
+    assert "prefers-color-scheme" in STYLE
+    assert 'name="color-scheme" content="light dark"' in INDEX
+
+
+def test_no_analytics_or_external_assets():
+    for text in (INDEX, APP_JS, STYLE):
+        assert "googletagmanager" not in text
+        assert "google-analytics" not in text
+        assert "fonts.googleapis" not in text
+    # Only outbound links to official sources; no external scripts/styles.
+    assert not re.search(r'<script[^>]+src="https?://', INDEX)
+    assert not re.search(r'<link[^>]+href="https?://', INDEX)
+
+
+def test_official_sources_linked():
+    assert "https://www.tax.virginia.gov/retail-sales-and-use-tax" in INDEX
+    assert "sales-tax-rate-and-locality-code-lookup" in INDEX
+    assert "December 9, 2026" in INDEX
+    assert "not tax" in INDEX  # disclaimer
+
+
+def test_deep_link_support():
+    assert '"locality"' in APP_JS or "'locality'" in APP_JS
+    assert "?locality=" in APP_JS
+
+
+def test_pages_workflow_split_jobs():
+    pages = (REPO_ROOT / ".github" / "workflows" / "pages.yml").read_text(encoding="utf-8")
+    for job in ("validate:", "build:", "deploy:"):
+        assert job in pages
+    assert "actions/upload-pages-artifact@" in pages
+    assert "actions/deploy-pages@" in pages
+    # Upload and deploy must not live in the same job.
+    build_section = pages.split("build:")[1].split("deploy:")[0]
+    assert "upload-pages-artifact" in build_section
+    assert "deploy-pages" not in build_section
+
+
+def test_workflows_doc_names_vendors():
+    doc = (REPO_ROOT / "docs" / "workflows.md").read_text(encoding="utf-8")
+    for action in (
+        "actions/checkout",
+        "actions/setup-python",
+        "actions/configure-pages",
+        "actions/upload-pages-artifact",
+        "actions/deploy-pages",
+        "softprops/action-gh-release",
+    ):
+        assert action in doc, action
+        assert f"https://github.com/{action}" in doc, action
+
+
+def test_dependabot_grouped_monthly():
+    dependabot = (REPO_ROOT / ".github" / "dependabot.yml").read_text(encoding="utf-8")
+    assert "github-actions" in dependabot
+    assert "interval: monthly" in dependabot
+    assert "groups:" in dependabot
+
+
+def test_changelog_has_release_heading():
+    changelog = (REPO_ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
+    assert re.search(r"^## 1\.0\.0", changelog, re.M)

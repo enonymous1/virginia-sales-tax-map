@@ -1,0 +1,41 @@
+name: CI
+
+# Data integrity is the product here, so CI runs the full gate on every
+# push and pull request: ruff, pytest (133 localities, tier counts,
+# component sums, boundary join, generated-data sync), the standalone
+# data validator, and a JS syntax check.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Lint, test, validate data
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Install dev tools
+        run: python -m pip install -r requirements-dev.txt
+      - name: Ruff
+        run: python -m ruff check --no-cache .
+      - name: Pytest
+        run: python -m pytest
+      - name: Validate data
+        run: python3 tools/validate_data.py
+      - name: Check generated data is in sync
+        run: python3 tools/build_data.py --check
+      - name: JS syntax check
+        run: node --check assets/app.js

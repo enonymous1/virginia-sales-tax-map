@@ -1,0 +1,134 @@
+locality,locality_type,fips,locality_code,slug,region,combined_rate,state_rate,local_rate,regional_rate,additional_local_rate,grocery_rate,effective_from,source_url,checked_at
+Accomack County,county,51001,001,accomack-county,general,5.3,4.3,1.0,0.0,0.0,1.0,2026-01-01,https://www.tax.virginia.gov/retail-sales-and-use-tax,2026-12-09
+Albemarle County,county,51003,003,albemarle-county,general,5.3,4.3,1.0,0.0,0.0,1.0,2026-01-01,https://www.tax.virginia.gov/retail-sales-and-use-tax,2026-12-09
+Alexandria City,city,51510,510,alexandria-city,northern-virginia,6.0,4.3,1.0,0.7,0.0,1.0,2026-01-01,https://www.tax.virginia.gov/retail-sales-and-use-tax,2026-12-09
+Alleghany County,county,51005,005,alleghany-county,general,5.3,4.3,1.0,0.0,0.0,1.0,2026-01-01,https://www.tax.virginia.gov/retail-sales-and-use-tax,2026-12-09
+Amelia County,county,51007,007,amelia-county,general,5.3,4.3,1.0,0.0,0.0,1.0,2026-01-01,https://www.tax.virginia.gov/retail-sales-and-use-tax,2026-12-09
+Amherst County,county,51009,009,amherst-county,general,5.3,4.3,1.0,0.0,0.0,1.0,2026-01-01,https://www.tax.virginia.gov/retail-sales-and-use-tax,2026-12-09
+Appomattox County,county,51011,011,appomattox-county,general,5.3,4.3,1.0,0.0,0.0,1.0,2026-01-01,https://www.tax.virginia.gov/retail-sales-and-use-tax,2026-12-09
+Arlington County,county,51013,013,arlington-county,northern-virginia,6.0,4.3,1.0,0.7,0.0,1.0,2026-01-01,https://www.tax.virginia.gov/retail-sales-and-use-tax,2026-12-09
+Augusta County,county,51015,015,augusta-county,general,5.3,4.3,1.0,0.0,0.0,1.0,2026-01-01,https://www.tax.virginia.gov/retail-sales-and-use-tax,2026-12-09
+Bath County,county,51017,017,bath-county,general,5.3,4.3,1.0,0.0,0.0,1.0,2026-01-01,https://www.tax.virginia.gov/retail-sales-and-use-tax,2026-12-09
+Bedford County,county,51019,019,bedford-county,general,5.3,4.3,1.0,0.0,0.0,1.0,2026-01-01,https://www.tax.virginia.gov/retail-sales-and-use-tax,2026-12-09
+Bland County,county,51021,021,bland-county,general,5.3,4.3,1.0,0.0,0.0,1.0,2026-01-01,https://www.tax.virginia.gov/retail-sales-and-use-tax,2026-12-09
+Botetourt County,county,51023,023,botetourt-county,general,5.3,4.3,1.0,0.0,0.0,1.0,2026-01-01,https://www.tax.virginia.gov/retail-sales-and-use-tax,2026-12-09
+Bristol City,city,51520,520,bristol-city,general,5.3,4.3,1.0,0.0,0.0,1.0,2026-01-01,https://www.tax.virginia.gov/retail-sales-and-use-tax,2026-12-09
+Brunswick County,county,51025,025,brunswick-county,general,5.3,4.3,1.0,0.0,0.0,1.0,2026-01-01,https://www.tax.virginia.gov/retail-sales-and-use-tax,2026-12-09
+Buchanan County,county,51027,027,buchanan-county,general,5.3,4.3,1.0,0.0,0.0,1.0,2026-01-01,https://www.tax.virginia.gov/retail-sales-and-use-tax,2026-12-09
+Buckingham County,county,51029,029,buckingham-county,general,5.3,4.3,1.0,0.0,0.0,1.0,2026-01-01,https://www.tax.virginia.gov/retail-sales-and-use-tax,2026-12-09
+Buena Vista City,city,51530,530,buena-vista-city,general,5.3,4.3,1.0,0.0,0.0,1.0,2026-01-01,https://www.tax.virginia.gov/retail-sales-and-use-tax,2026-12-09
+Campbell County,county,51031,031,campbell-county,general,5.3,4.3,1.0,0.0,0.0,1.0,2026-01-01,https://www.tax.virginia.gov/retail-sales-and-use-tax,2026-12-09
+Caroline County,county,51033,033,caroline-county,general,5.3,4.3,1.0,0.0,0.0,1.0,2026-01-01,https://www.tax.virginia.gov/retail-sales-and-use-tax,2026-12-09
+Carroll County,county,51035,035,carroll-county,general,5.3,4.3,1.0,0.0,0.0,1.0,2026-01-01,https://www.tax.virginia.gov/retail-sales-and-use-tax,2026-12-09
+Charles City County,county,51036,036,charles-city-county,central-virginia,6.0,4.3,1.0,0.7,0.0,1.0,2026-01-01,https://www.tax.virginia.gov/retail-sales-and-use-tax,2026-12-09
+Charlotte County,county,51037,037,charlotte-county,additional-local,6.3,4.3,1.0,0.0,1.0,1.0,2026-01-01,https://www.tax.virginia.gov/retail-sales-and-use-tax,2026-12-09
+Charlottesville City,city,51540,540,charlottesville-city,general,5.3,4.3,1.0,0.0,0.0,1.0,2026-01-01,https://www.tax.virginia.gov/retail-sales-and-use-tax,2026-12-09
+Chesapeake City,city,51550,550,chesapeake-city,hampton-roads,6.0,4.3,1.0,0.7,0.0,1.0,2026-01-01,https://www.tax.virginia.gov/retail-sales-and-use-tax,2026-12-09
+Chesterfield County,county,51041,041,chesterfield-county,central-virginia,6.0,4.3,1.0,0.7,0.0,1.0,2026-01-01,https://www.tax.virginia.gov/retail-sales-and-use-tax,2026-12-09
+Clarke County,county,51043,043,clarke-county,general,5.3,4.3,1.0,0.0,0.0,1.0,2026-01-01,https://www.tax.virginia.gov/retail-sales-and-use-tax,2026-12-09
+Colonial Heights City,city,51570,570,colonial-heights-city,general,5.3,4.3,1.0,0.0,0.0,1.0,2026-01-01,https://www.tax.virginia.gov/retail-sales-and-use-tax,2026-12-09
+Covington City,city,51580,580,covington-city,general,5.3,4.3,1.0,0.0,0.0,1.0,2026-01-01,https://www.tax.virginia.gov/retail-sales-and-use-tax,2026-12-09
+Craig County,county,51045,045,craig-county,general,5.3,4.3,1.0,0.0,0.0,1.0,2026-01-01,https://www.tax.virginia.gov/retail-sales-and-use-tax,2026-12-09
+Culpeper County,county,51047,047,culpeper-county,general,5.3,4.3,1.0,0.0,0.0,1.0,2026-01-01,https://www.tax.virginia.gov/retail-sales-and-use-tax,2026-12-09
+Cumberland County,county,51049,049,cumberland-county,general,5.3,4.3,1.0,0.0,0.0,1.0,2026-01-01,https://www.tax.virginia.gov/retail-sales-and-use-tax,2026-12-09
+Danville City,city,51590,590,danville-city,additional-local,6.3,4.3,1.0,0.0,1.0,1.0,2026-01-01,https://www.tax.virginia.gov/retail-sales-and-use-tax,2026-12-09
+Dickenson County,county,51051,051,dickenson-county,general,5.3,4.3,1.0,0.0,0.0,1.0,2026-01-01,https://www.tax.virginia.gov/retail-sales-and-use-tax,2026-12-09
+Dinwiddie County,county,51053,053,dinwiddie-county,general,5.3,4.3,1.0,0.0,0.0,1.0,2026-01-01,https://www.tax.virginia.gov/retail-sales-and-use-tax,2026-12-09
+Emporia City,city,51595,595,emporia-city,general,5.3,4.3,1.0,0.0,0.0,1.0,2026-01-01,https://www.tax.virginia.gov/retail-sales-and-use-tax,2026-12-09
+Essex County,county,51057,057,essex-county,general,5.3,4.3,1.0,0.0,0.0,1.0,2026-01-01,https://www.tax.virginia.gov/retail-sales-and-use-tax,2026-12-09
+Fairfax City,city,51600,600,fairfax-city,northern-virginia,6.0,4.3,1.0,0.7,0.0,1.0,2026-01-01,https://www.tax.virginia.gov/retail-sales-and-use-tax,2026-12-09
+Fairfax County,county,51059,059,fairfax-county,northern-virginia,6.0,4.3,1.0,0.7,0.0,1.0,2026-01-01,https://www.tax.virginia.gov/retail-sales-and-use-tax,2026-12-09
+Falls Church City,city,51610,610,falls-church-city,northern-virginia,6.0,4.3,1.0,0.7,0.0,1.0,2026-01-01,https://www.tax.virginia.gov/retail-sales-and-use-tax,2026-12-09
+Fauquier County,county,51061,061,fauquier-county,general,5.3,4.3,1.0,0.0,0.0,1.0,2026-01-01,https://www.tax.virginia.gov/retail-sales-and-use-tax,2026-12-09
+Floyd County,county,51063,063,floyd-county,general,5.3,4.3,1.0,0.0,0.0,1.0,2026-01-01,https://www.tax.virginia.gov/retail-sales-and-use-tax,2026-12-09
+Fluvanna County,county,51065,065,fluvanna-county,general,5.3,4.3,1.0,0.0,0.0,1.0,2026-01-01,https://www.tax.virginia.gov/retail-sales-and-use-tax,2026-12-09
+Franklin City,city,51620,620,franklin-city,hampton-roads,6.0,4.3,1.0,0.7,0.0,1.0,2026-01-01,https://www.tax.virginia.gov/retail-sales-and-use-tax,2026-12-09
+Franklin County,county,51067,067,franklin-county,general,5.3,4.3,1.0,0.0,0.0,1.0,2026-01-01,https://www.tax.virginia.gov/retail-sales-and-use-tax,2026-12-09
+Frederick County,county,51069,069,frederick-county,general,5.3,4.3,1.0,0.0,0.0,1.0,2026-01-01,https://www.tax.virginia.gov/retail-sales-and-use-tax,2026-12-09
+Fredericksburg City,city,51630,630,fredericksburg-city,general,5.3,4.3,1.0,0.0,0.0,1.0,2026-01-01,https://www.tax.virginia.gov/retail-sales-and-use-tax,2026-12-09
+Galax City,city,51640,640,galax-city,general,5.3,4.3,1.0,0.0,0.0,1.0,2026-01-01,https://www.tax.virginia.gov/retail-sales-and-use-tax,2026-12-09
+Giles County,county,51071,071,giles-county,general,5.3,4.3,1.0,0.0,0.0,1.0,2026-01-01,https://www.tax.virginia.gov/retail-sales-and-use-tax,2026-12-09
+Gloucester County,county,51073,073,gloucester-county,additional-local,6.3,4.3,1.0,0.0,1.0,1.0,2026-01-01,https://www.tax.virginia.gov/retail-sales-and-use-tax,2026-12-09
+Goochland County,county,51075,075,goochland-county,central-virginia,6.0,4.3,1.0,0.7,0.0,1.0,2026-01-01,https://www.tax.virginia.gov/retail-sales-and-use-tax,2026-12-09
+Grayson County,county,51077,077,grayson-county,general,5.3,4.3,1.0,0.0,0.0,1.0,2026-01-01,https://www.tax.virginia.gov/retail-sales-and-use-tax,2026-12-09
+Greene County,county,51079,079,greene-county,general,5.3,4.3,1.0,0.0,0.0,1.0,2026-01-01,https://www.tax.virginia.gov/retail-sales-and-use-tax,2026-12-09
+Greensville County,county,51081,081,greensville-county,general,5.3,4.3,1.0,0.0,0.0,1.0,2026-01-01,https://www.tax.virginia.gov/retail-sales-and-use-tax,2026-12-09
+Halifax County,county,51083,083,halifax-county,additional-local,6.3,4.3,1.0,0.0,1.0,1.0,2026-01-01,https://www.tax.virginia.gov/retail-sales-and-use-tax,2026-12-09
+Hampton City,city,51650,650,hampton-city,hampton-roads,6.0,4.3,1.0,0.7,0.0,1.0,2026-01-01,https://www.tax.virginia.gov/retail-sales-and-use-tax,2026-12-09
+Hanover County,county,51085,085,hanover-county,central-virginia,6.0,4.3,1.0,0.7,0.0,1.0,2026-01-01,https://www.tax.virginia.gov/retail-sales-and-use-tax,2026-12-09
+Harrisonburg City,city,51660,660,harrisonburg-city,general,5.3,4.3,1.0,0.0,0.0,1.0,2026-01-01,https://www.tax.virginia.gov/retail-sales-and-use-tax,2026-12-09
+Henrico County,county,51087,087,henrico-county,central-virginia,6.0,4.3,1.0,0.7,0.0,1.0,2026-01-01,https://www.tax.virginia.gov/retail-sales-and-use-tax,2026-12-09
+Henry County,county,51089,089,henry-county,additional-local,6.3,4.3,1.0,0.0,1.0,1.0,2026-01-01,https://www.tax.virginia.gov/retail-sales-and-use-tax,2026-12-09
+Highland County,county,51091,091,highland-county,general,5.3,4.3,1.0,0.0,0.0,1.0,2026-01-01,https://www.tax.virginia.gov/retail-sales-and-use-tax,2026-12-09
+Hopewell City,city,51670,670,hopewell-city,general,5.3,4.3,1.0,0.0,0.0,1.0,2026-01-01,https://www.tax.virginia.gov/retail-sales-and-use-tax,2026-12-09
+Isle of Wight County,county,51093,093,isle-of-wight-county,hampton-roads,6.0,4.3,1.0,0.7,0.0,1.0,2026-01-01,https://www.tax.virginia.gov/retail-sales-and-use-tax,2026-12-09
+James City County,county,51095,095,james-city-county,historic-triangle,7.0,4.3,1.0,0.7,1.0,1.0,2026-01-01,https://www.tax.virginia.gov/retail-sales-and-use-tax,2026-12-09
+King George County,county,51099,099,king-george-county,general,5.3,4.3,1.0,0.0,0.0,1.0,2026-01-01,https://www.tax.virginia.gov/retail-sales-and-use-tax,2026-12-09
+King William County,county,51101,101,king-william-county,general,5.3,4.3,1.0,0.0,0.0,1.0,2026-01-01,https://www.tax.virginia.gov/retail-sales-and-use-tax,2026-12-09
+King and Queen County,county,51097,097,king-and-queen-county,general,5.3,4.3,1.0,0.0,0.0,1.0,2026-01-01,https://www.tax.virginia.gov/retail-sales-and-use-tax,2026-12-09
+Lancaster County,county,51103,103,lancaster-county,general,5.3,4.3,1.0,0.0,0.0,1.0,2026-01-01,https://www.tax.virginia.gov/retail-sales-and-use-tax,2026-12-09
+Lee County,county,51105,105,lee-county,general,5.3,4.3,1.0,0.0,0.0,1.0,2026-01-01,https://www.tax.virginia.gov/retail-sales-and-use-tax,2026-12-09
+Lexington City,city,51678,678,lexington-city,general,5.3,4.3,1.0,0.0,0.0,1.0,2026-01-01,https://www.tax.virginia.gov/retail-sales-and-use-tax,2026-12-09
+Loudoun County,county,51107,107,loudoun-county,northern-virginia,6.0,4.3,1.0,0.7,0.0,1.0,2026-01-01,https://www.tax.virginia.gov/retail-sales-and-use-tax,2026-12-09
+Louisa County,county,51109,109,louisa-county,general,5.3,4.3,1.0,0.0,0.0,1.0,2026-01-01,https://www.tax.virginia.gov/retail-sales-and-use-tax,2026-12-09
+Lunenburg County,county,51111,111,lunenburg-county,general,5.3,4.3,1.0,0.0,0.0,1.0,2026-01-01,https://www.tax.virginia.gov/retail-sales-and-use-tax,2026-12-09
+Lynchburg City,city,51680,680,lynchburg-city,general,5.3,4.3,1.0,0.0,0.0,1.0,2026-01-01,https://www.tax.virginia.gov/retail-sales-and-use-tax,2026-12-09
+Madison County,county,51113,113,madison-county,general,5.3,4.3,1.0,0.0,0.0,1.0,2026-01-01,https://www.tax.virginia.gov/retail-sales-and-use-tax,2026-12-09
+Manassas City,city,51683,683,manassas-city,northern-virginia,6.0,4.3,1.0,0.7,0.0,1.0,2026-01-01,https://www.tax.virginia.gov/retail-sales-and-use-tax,2026-12-09
+Manassas Park City,city,51685,685,manassas-park-city,northern-virginia,6.0,4.3,1.0,0.7,0.0,1.0,2026-01-01,https://www.tax.virginia.gov/retail-sales-and-use-tax,2026-12-09
+Martinsville City,city,51690,690,martinsville-city,general,5.3,4.3,1.0,0.0,0.0,1.0,2026-01-01,https://www.tax.virginia.gov/retail-sales-and-use-tax,2026-12-09
+Mathews County,county,51115,115,mathews-county,general,5.3,4.3,1.0,0.0,0.0,1.0,2026-01-01,https://www.tax.virginia.gov/retail-sales-and-use-tax,2026-12-09
+Mecklenburg County,county,51117,117,mecklenburg-county,general,5.3,4.3,1.0,0.0,0.0,1.0,2026-01-01,https://www.tax.virginia.gov/retail-sales-and-use-tax,2026-12-09
+Middlesex County,county,51119,119,middlesex-county,general,5.3,4.3,1.0,0.0,0.0,1.0,2026-01-01,https://www.tax.virginia.gov/retail-sales-and-use-tax,2026-12-09
+Montgomery County,county,51121,121,montgomery-county,general,5.3,4.3,1.0,0.0,0.0,1.0,2026-01-01,https://www.tax.virginia.gov/retail-sales-and-use-tax,2026-12-09
+Nelson County,county,51125,125,nelson-county,general,5.3,4.3,1.0,0.0,0.0,1.0,2026-01-01,https://www.tax.virginia.gov/retail-sales-and-use-tax,2026-12-09
+New Kent County,county,51127,127,new-kent-county,central-virginia,6.0,4.3,1.0,0.7,0.0,1.0,2026-01-01,https://www.tax.virginia.gov/retail-sales-and-use-tax,2026-12-09
+Newport News City,city,51700,700,newport-news-city,hampton-roads,6.0,4.3,1.0,0.7,0.0,1.0,2026-01-01,https://www.tax.virginia.gov/retail-sales-and-use-tax,2026-12-09
+Norfolk City,city,51710,710,norfolk-city,hampton-roads,6.0,4.3,1.0,0.7,0.0,1.0,2026-01-01,https://www.tax.virginia.gov/retail-sales-and-use-tax,2026-12-09
+Northampton County,county,51131,131,northampton-county,additional-local,6.3,4.3,1.0,0.0,1.0,1.0,2026-01-01,https://www.tax.virginia.gov/retail-sales-and-use-tax,2026-12-09
+Northumberland County,county,51133,133,northumberland-county,general,5.3,4.3,1.0,0.0,0.0,1.0,2026-01-01,https://www.tax.virginia.gov/retail-sales-and-use-tax,2026-12-09
+Norton City,city,51720,720,norton-city,general,5.3,4.3,1.0,0.0,0.0,1.0,2026-01-01,https://www.tax.virginia.gov/retail-sales-and-use-tax,2026-12-09
+Nottoway County,county,51135,135,nottoway-county,general,5.3,4.3,1.0,0.0,0.0,1.0,2026-01-01,https://www.tax.virginia.gov/retail-sales-and-use-tax,2026-12-09
+Orange County,county,51137,137,orange-county,general,5.3,4.3,1.0,0.0,0.0,1.0,2026-01-01,https://www.tax.virginia.gov/retail-sales-and-use-tax,2026-12-09
+Page County,county,51139,139,page-county,general,5.3,4.3,1.0,0.0,0.0,1.0,2026-01-01,https://www.tax.virginia.gov/retail-sales-and-use-tax,2026-12-09
+Patrick County,county,51141,141,patrick-county,additional-local,6.3,4.3,1.0,0.0,1.0,1.0,2026-01-01,https://www.tax.virginia.gov/retail-sales-and-use-tax,2026-12-09
+Petersburg City,city,51730,730,petersburg-city,general,5.3,4.3,1.0,0.0,0.0,1.0,2026-01-01,https://www.tax.virginia.gov/retail-sales-and-use-tax,2026-12-09
+Pittsylvania County,county,51143,143,pittsylvania-county,additional-local,6.3,4.3,1.0,0.0,1.0,1.0,2026-01-01,https://www.tax.virginia.gov/retail-sales-and-use-tax,2026-12-09
+Poquoson City,city,51735,735,poquoson-city,hampton-roads,6.0,4.3,1.0,0.7,0.0,1.0,2026-01-01,https://www.tax.virginia.gov/retail-sales-and-use-tax,2026-12-09
+Portsmouth City,city,51740,740,portsmouth-city,hampton-roads,6.0,4.3,1.0,0.7,0.0,1.0,2026-01-01,https://www.tax.virginia.gov/retail-sales-and-use-tax,2026-12-09
+Powhatan County,county,51145,145,powhatan-county,central-virginia,6.0,4.3,1.0,0.7,0.0,1.0,2026-01-01,https://www.tax.virginia.gov/retail-sales-and-use-tax,2026-12-09
+Prince Edward County,county,51147,147,prince-edward-county,general,5.3,4.3,1.0,0.0,0.0,1.0,2026-01-01,https://www.tax.virginia.gov/retail-sales-and-use-tax,2026-12-09
+Prince George County,county,51149,149,prince-george-county,general,5.3,4.3,1.0,0.0,0.0,1.0,2026-01-01,https://www.tax.virginia.gov/retail-sales-and-use-tax,2026-12-09
+Prince William County,county,51153,153,prince-william-county,northern-virginia,6.0,4.3,1.0,0.7,0.0,1.0,2026-01-01,https://www.tax.virginia.gov/retail-sales-and-use-tax,2026-12-09
+Pulaski County,county,51155,155,pulaski-county,general,5.3,4.3,1.0,0.0,0.0,1.0,2026-01-01,https://www.tax.virginia.gov/retail-sales-and-use-tax,2026-12-09
+Radford City,city,51750,750,radford-city,general,5.3,4.3,1.0,0.0,0.0,1.0,2026-01-01,https://www.tax.virginia.gov/retail-sales-and-use-tax,2026-12-09
+Rappahannock County,county,51157,157,rappahannock-county,general,5.3,4.3,1.0,0.0,0.0,1.0,2026-01-01,https://www.tax.virginia.gov/retail-sales-and-use-tax,2026-12-09
+Richmond City,city,51760,760,richmond-city,central-virginia,6.0,4.3,1.0,0.7,0.0,1.0,2026-01-01,https://www.tax.virginia.gov/retail-sales-and-use-tax,2026-12-09
+Richmond County,county,51159,159,richmond-county,general,5.3,4.3,1.0,0.0,0.0,1.0,2026-01-01,https://www.tax.virginia.gov/retail-sales-and-use-tax,2026-12-09
+Roanoke City,city,51770,770,roanoke-city,general,5.3,4.3,1.0,0.0,0.0,1.0,2026-01-01,https://www.tax.virginia.gov/retail-sales-and-use-tax,2026-12-09
+Roanoke County,county,51161,161,roanoke-county,general,5.3,4.3,1.0,0.0,0.0,1.0,2026-01-01,https://www.tax.virginia.gov/retail-sales-and-use-tax,2026-12-09
+Rockbridge County,county,51163,163,rockbridge-county,general,5.3,4.3,1.0,0.0,0.0,1.0,2026-01-01,https://www.tax.virginia.gov/retail-sales-and-use-tax,2026-12-09
+Rockingham County,county,51165,165,rockingham-county,general,5.3,4.3,1.0,0.0,0.0,1.0,2026-01-01,https://www.tax.virginia.gov/retail-sales-and-use-tax,2026-12-09
+Russell County,county,51167,167,russell-county,general,5.3,4.3,1.0,0.0,0.0,1.0,2026-01-01,https://www.tax.virginia.gov/retail-sales-and-use-tax,2026-12-09
+Salem City,city,51775,775,salem-city,general,5.3,4.3,1.0,0.0,0.0,1.0,2026-01-01,https://www.tax.virginia.gov/retail-sales-and-use-tax,2026-12-09
+Scott County,county,51169,169,scott-county,general,5.3,4.3,1.0,0.0,0.0,1.0,2026-01-01,https://www.tax.virginia.gov/retail-sales-and-use-tax,2026-12-09
+Shenandoah County,county,51171,171,shenandoah-county,general,5.3,4.3,1.0,0.0,0.0,1.0,2026-01-01,https://www.tax.virginia.gov/retail-sales-and-use-tax,2026-12-09
+Smyth County,county,51173,173,smyth-county,general,5.3,4.3,1.0,0.0,0.0,1.0,2026-01-01,https://www.tax.virginia.gov/retail-sales-and-use-tax,2026-12-09
+Southampton County,county,51175,175,southampton-county,hampton-roads,6.0,4.3,1.0,0.7,0.0,1.0,2026-01-01,https://www.tax.virginia.gov/retail-sales-and-use-tax,2026-12-09
+Spotsylvania County,county,51177,177,spotsylvania-county,general,5.3,4.3,1.0,0.0,0.0,1.0,2026-01-01,https://www.tax.virginia.gov/retail-sales-and-use-tax,2026-12-09
+Stafford County,county,51179,179,stafford-county,general,5.3,4.3,1.0,0.0,0.0,1.0,2026-01-01,https://www.tax.virginia.gov/retail-sales-and-use-tax,2026-12-09
+Staunton City,city,51790,790,staunton-city,general,5.3,4.3,1.0,0.0,0.0,1.0,2026-01-01,https://www.tax.virginia.gov/retail-sales-and-use-tax,2026-12-09
+Suffolk City,city,51800,800,suffolk-city,hampton-roads,6.0,4.3,1.0,0.7,0.0,1.0,2026-01-01,https://www.tax.virginia.gov/retail-sales-and-use-tax,2026-12-09
+Surry County,county,51181,181,surry-county,general,5.3,4.3,1.0,0.0,0.0,1.0,2026-01-01,https://www.tax.virginia.gov/retail-sales-and-use-tax,2026-12-09
+Sussex County,county,51183,183,sussex-county,general,5.3,4.3,1.0,0.0,0.0,1.0,2026-01-01,https://www.tax.virginia.gov/retail-sales-and-use-tax,2026-12-09
+Tazewell County,county,51185,185,tazewell-county,general,5.3,4.3,1.0,0.0,0.0,1.0,2026-01-01,https://www.tax.virginia.gov/retail-sales-and-use-tax,2026-12-09
+Virginia Beach City,city,51810,810,virginia-beach-city,hampton-roads,6.0,4.3,1.0,0.7,0.0,1.0,2026-01-01,https://www.tax.virginia.gov/retail-sales-and-use-tax,2026-12-09
+Warren County,county,51187,187,warren-county,general,5.3,4.3,1.0,0.0,0.0,1.0,2026-01-01,https://www.tax.virginia.gov/retail-sales-and-use-tax,2026-12-09
+Washington County,county,51191,191,washington-county,general,5.3,4.3,1.0,0.0,0.0,1.0,2026-01-01,https://www.tax.virginia.gov/retail-sales-and-use-tax,2026-12-09
+Waynesboro City,city,51820,820,waynesboro-city,general,5.3,4.3,1.0,0.0,0.0,1.0,2026-01-01,https://www.tax.virginia.gov/retail-sales-and-use-tax,2026-12-09
+Westmoreland County,county,51193,193,westmoreland-county,general,5.3,4.3,1.0,0.0,0.0,1.0,2026-01-01,https://www.tax.virginia.gov/retail-sales-and-use-tax,2026-12-09
+Williamsburg City,city,51830,830,williamsburg-city,historic-triangle,7.0,4.3,1.0,0.7,1.0,1.0,2026-01-01,https://www.tax.virginia.gov/retail-sales-and-use-tax,2026-12-09
+Winchester City,city,51840,840,winchester-city,general,5.3,4.3,1.0,0.0,0.0,1.0,2026-01-01,https://www.tax.virginia.gov/retail-sales-and-use-tax,2026-12-09
+Wise County,county,51195,195,wise-county,general,5.3,4.3,1.0,0.0,0.0,1.0,2026-01-01,https://www.tax.virginia.gov/retail-sales-and-use-tax,2026-12-09
+Wythe County,county,51197,197,wythe-county,general,5.3,4.3,1.0,0.0,0.0,1.0,2026-01-01,https://www.tax.virginia.gov/retail-sales-and-use-tax,2026-12-09
+York County,county,51199,199,york-county,historic-triangle,7.0,4.3,1.0,0.7,1.0,1.0,2026-01-01,https://www.tax.virginia.gov/retail-sales-and-use-tax,2026-12-09

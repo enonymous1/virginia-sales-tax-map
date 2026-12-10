@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="Interactive choropleth map of Virginia general retail sales and use tax rates for all 133 counties and independent cities, with rate-component breakdowns and definitions.">
+<title>Virginia Sales Tax Map</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='18' fill='%23b30000'/%3E%3Ctext x='50' y='66' font-size='52' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='bold'%3E%25%3C/text%3E%3C/svg%3E">
+<script>
+  // Pre-paint theme: stored value is the MODE (light/dark/auto), never the
+  // resolved theme. Auto (the default) follows the OS live via CSS.
+  (function () {
+    try {
+      var mode = localStorage.getItem("virginia-sales-tax-map-theme");
+      if (mode === "light" || mode === "dark") {
+        document.documentElement.dataset.theme = mode;
+      }
+    } catch (e) { /* storage unavailable: Auto still applies */ }
+  })();
+</script>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="header-inner">
+    <div>
+      <h1>Virginia Sales Tax Map</h1>
+      <p class="tagline">General retail sales &amp; use tax rates for all 133 Virginia
+      counties and independent cities.</p>
+    </div>
+    <div class="theme-picker">
+      <button id="theme-button" type="button" aria-haspopup="menu" aria-expanded="false">
+        Theme: <span id="theme-current">Auto</span> <span aria-hidden="true">▾</span>
+      </button>
+      <div id="theme-menu" role="menu" hidden>
+        <button type="button" role="menuitemradio" data-theme-mode="light" aria-checked="false">Light</button>
+        <button type="button" role="menuitemradio" data-theme-mode="dark" aria-checked="false">Dark</button>
+        <button type="button" role="menuitemradio" data-theme-mode="auto" aria-checked="true">Auto</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="controls" aria-label="Map controls">
+    <div class="search-box">
+      <label for="locality-search">Find a locality</label>
+      <input id="locality-search" type="search" list="locality-list"
+             placeholder="e.g. Spotsylvania County" autocomplete="off">
+      <datalist id="locality-list"></datalist>
+    </div>
+    <div class="region-chips" role="group" aria-label="Highlight a region">
+      <button type="button" data-region="all" class="chip is-active">All Virginia</button>
+      <button type="button" data-region="northern-virginia" class="chip">Northern Virginia</button>
+      <button type="button" data-region="central-virginia" class="chip">Central Virginia</button>
+      <button type="button" data-region="hampton-roads" class="chip">Hampton Roads</button>
+      <button type="button" data-region="historic-triangle" class="chip">Historic Triangle</button>
+      <button type="button" data-region="additional-local" class="chip">Additional local tax</button>
+      <button type="button" data-region="general" class="chip">General rate</button>
+    </div>
+  </section>
+
+  <section class="map-layout">
+    <div class="map-card">
+      <div class="map-toolbar">
+        <div class="legend" id="legend" aria-label="Legend: combined sales tax rate"></div>
+        <div class="zoom-controls" role="group" aria-label="Map zoom">
+          <button type="button" id="zoom-in" aria-label="Zoom in">+</button>
+          <button type="button" id="zoom-out" aria-label="Zoom out">−</button>
+          <button type="button" id="zoom-reset">Reset</button>
+        </div>
+      </div>
+      <div class="map-wrap" id="map-wrap">
+        <svg id="map" role="group"
+             aria-label="Choropleth map of Virginia localities colorized by combined sales tax rate. Use the search box or the A to Z index below to select a locality by name."></svg>
+        <div id="tooltip" class="tooltip" hidden></div>
+        <p id="map-status" class="map-status">Loading map data…</p>
+      </div>
+      <p class="map-note">Drag to pan, scroll or use +/− to zoom. Tiny independent
+      cities are easiest to pick via search or the A–Z index. Colors are a
+      sequential scale — darker means a higher combined rate — and every
+      locality’s rate is also given in text, never by color alone.</p>
+    </div>
+
+    <aside class="detail-card" id="detail" aria-live="polite">
+      <h2 id="detail-name">Select a locality</h2>
+      <p id="detail-summary" class="detail-summary">Click or tap a county or city on the
+      map, search by name, or pick from the index below to see how its rate is built.</p>
+      <div id="detail-body" hidden>
+        <p class="detail-rate"><span id="detail-combined"></span>
+          <span class="detail-rate-label">combined general rate</span></p>
+        <div class="stack" id="detail-stack" aria-hidden="true"></div>
+        <table class="breakdown">
+          <tbody id="detail-breakdown"></tbody>
+        </table>
+        <dl class="detail-facts">
+          <div><dt>Tax on a $100 purchase</dt><dd id="detail-hundred"></dd></div>
+          <div><dt>Groceries &amp; essential hygiene</dt><dd id="detail-grocery"></dd></div>
+          <div><dt>Region</dt><dd id="detail-region"></dd></div>
+          <div><dt>Locality code (FIPS)</dt><dd id="detail-fips"></dd></div>
+        </dl>
+        <p class="detail-link"><a id="detail-permalink" href="#">Link to this locality</a></p>
+      </div>
+    </aside>
+  </section>
+
+  <section class="panel" id="how-rates-work">
+    <h2>How each rate is built</h2>
+    <p>Every Virginia locality starts from the same base: a <strong>4.3% state</strong>
+    tax plus a <strong>1.0% local</strong> tax. Regional and additional local levies
+    stack on top of that base in some places, which is why the state has four
+    combined general rates instead of one.</p>
+    <div class="table-scroll">
+    <table class="rates-table">
+      <thead>
+        <tr><th>Combined</th><th>Where</th><th>Localities</th><th>Breakdown</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><span class="swatch swatch-53"></span>5.3%</td>
+          <td>Everywhere else in Virginia (the general rate)</td><td>94</td>
+          <td>4.3% state + 1.0% local</td>
+        </tr>
+        <tr>
+          <td><span class="swatch swatch-60"></span>6.0%</td>
+          <td>Northern Virginia, Hampton Roads, and Central Virginia
+              transportation regions</td><td>28</td>
+          <td>4.3% state + 0.7% regional transportation + 1.0% local</td>
+        </tr>
+        <tr>
+          <td><span class="swatch swatch-63"></span>6.3%</td>
+          <td>Charlotte, Gloucester, Halifax, Henry, Northampton, Patrick, and
+              Pittsylvania Counties, and the City of Danville</td><td>8</td>
+          <td>4.3% state + 1.0% local + 1.0% additional local tax for school
+              construction/renovation</td>
+        </tr>
+        <tr>
+          <td><span class="swatch swatch-70"></span>7.0%</td>
+          <td>Historic Triangle: James City County, York County, and the
+              City of Williamsburg</td><td>3</td>
+          <td>4.3% state + 0.7% Hampton Roads regional + 1.0% Historic Triangle
+              + 1.0% local</td>
+        </tr>
+      </tbody>
+    </table>
+    </div>
+    <p>Food for home consumption and essential personal hygiene products are taxed
+    at a reduced <strong>1% statewide</strong>, with no regional or additional
+    add-on, in every locality on this map.</p>
+  </section>
+
+  <section class="panel" id="definitions">
+    <h2>Definitions &amp; scope</h2>
+    <dl class="definitions">
+      <div>
+        <dt>General retail sales &amp; use tax</dt>
+        <dd>The tax shown here. It applies to most retail sales of tangible goods
+        (and a limited set of services and rentals). “Use tax” is the companion
+        tax owed at the same rate when sales tax was not collected, for example
+        on some out-of-state purchases used in Virginia.</dd>
+      </div>
+      <div>
+        <dt>Combined rate</dt>
+        <dd>The total a buyer pays at the register for a generally taxable item:
+        state + local + any regional/additional components. Receipts sometimes
+        itemize the components (for example “Virginia 4.3%” and a county 1%)
+        instead of showing only the combined rate.</dd>
+      </div>
+      <div>
+        <dt>Which locality’s rate applies?</dt>
+        <dd>Generally the locality where the sale is made or where the merchandise
+        is received, and it also depends on the type of item. For an exact
+        street address, use Virginia Tax’s official
+        <a href="https://www.tax.virginia.gov/sales-tax-rate-and-locality-code-lookup">Sales
+        Tax Rate and Locality Code Lookup</a>.</dd>
+      </div>
+      <div>
+        <dt>Independent cities</dt>
+        <dd>Virginia’s 38 independent cities are county-equivalents: they are not
+        part of any surrounding county and levy their own 1% local tax. That is
+        why, for example, Fairfax City and Fairfax County are separate shapes
+        (and separate rows in the data). Bedford City reverted to a town in
+        Bedford County in 2013, so it does not appear as its own locality.</dd>
+      </div>
+      <div>
+        <dt>What this map does not show</dt>
+        <dd>Meals taxes, transient occupancy (lodging) taxes, property taxes,
+        business license (BPOL) taxes, and other state or local taxes are out of
+        scope. Exemptions, tax holidays, and reduced-rate categories other than
+        the 1% grocery/hygiene rate are also not shown.</dd>
+      </div>
+      <div>
+        <dt>Rates may change during 2027</dt>
+        <dd>2026 Virginia law expanded authority for every county and city to ask
+        voters to approve an additional local sales tax of up to 1% for school
+        construction/renovation (localities in Planning District 8 may also use
+        it for public transportation). Many localities held referenda in
+        November 2026. An approved tax takes effect by ordinance on the first
+        day of a month at least 120 days after adoption, so some rates on this
+        map may rise during 2027. This map shows the rates in effect as checked
+        below and does not guess referendum outcomes or future effective dates.
+        Mecklenburg County, although previously authorized for the additional
+        tax, is not in Virginia Tax’s current 6.3% list and remains at 5.3%.</dd>
+      </div>
+    </dl>
+  </section>
+
+  <section class="panel" id="index">
+    <h2>A–Z index of localities</h2>
+    <p>All 133 localities with their combined general rate. Select a name to see
+    its breakdown and highlight it on the map.</p>
+    <div class="index-controls">
+      <label for="index-filter">Filter index</label>
+      <input id="index-filter" type="search" placeholder="Filter by name or rate, e.g. 6.3" autocomplete="off">
+    </div>
+    <ul id="locality-index" class="locality-index"></ul>
+  </section>
+
+  <section class="panel" id="sources">
+    <h2>Sources</h2>
+    <ul>
+      <li>Rates: Virginia Department of Taxation (Virginia Tax),
+        <a href="https://www.tax.virginia.gov/retail-sales-and-use-tax">Retail Sales
+        and Use Tax</a> rate table and locality rate file; checked
+        <strong>December 9, 2026</strong>. Dataset:
+        <a href="data/rates.csv">rates.csv</a> ·
+        <a href="data/rates.json">rates.json</a>.</li>
+      <li>Boundaries: U.S. Census Bureau, Cartographic Boundary Files 2025
+        (<code>cb_2025_us_county_500k</code>), Virginia county-equivalents,
+        simplified for web display. Census TIGER/Line products are not
+        copyrighted and are free to use with acknowledgment to the Census
+        Bureau as the source. Boundaries are for statistical purposes and are
+        not legal land descriptions.</li>
+      <li>Exact-address lookup: Virginia Tax,
+        <a href="https://www.tax.virginia.gov/sales-tax-rate-and-locality-code-lookup">Sales
+        Tax Rate and Locality Code Lookup</a>.</li>
+    </ul>
+    <p class="disclaimer">This is an unofficial reference visualization, not tax
+    advice and not affiliated with the Virginia Department of Taxation or the
+    U.S. Census Bureau. Verify the rate for a specific transaction with Virginia
+    Tax or a qualified tax professional.</p>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <p>Virginia Sales Tax Map · Rates checked December 9, 2026 ·
+     <a href="https://github.com/enonymous1/virginia-sales-tax-map">Source on GitHub</a></p>
+</footer>
+
+<script src="assets/app.js" defer></script>
+</body>
+</html>

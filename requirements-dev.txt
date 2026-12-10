@@ -1,0 +1,4 @@
+# Dev-only tools. The site and tools/ scripts have zero runtime
+# dependencies (vanilla JS + Python standard library).
+pytest==9.2.0
+ruff==0.17.6

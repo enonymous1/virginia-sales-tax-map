@@ -1,0 +1,26 @@
+[project]
+name = "virginia-sales-tax-map"
+version = "1.0.0"
+description = "Interactive choropleth map of Virginia general retail sales and use tax rates by locality"
+requires-python = ">=3.11"
+dependencies = []
+
+# No runtime dependencies: the site is vanilla HTML/CSS/JS and the tools
+# are Python standard library only. pytest/ruff are dev-only (see
+# requirements-dev.txt).
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "S"]
+ignore = [
+    "S101", # assert is fine in tests
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S101"]

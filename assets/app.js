@@ -1,0 +1,499 @@
+"use strict";
+
+/* Virginia Sales Tax Map
+   Data: data/rates.json (generated from data/rates.csv) joined to
+   data/virginia-localities.geojson (Census cartographic boundaries)
+   on FIPS/GEOID. No analytics, no external requests beyond those files. */
+
+const THEME_KEY = "virginia-sales-tax-map-theme";
+const REGION_LABELS = {
+  general: "General rate (no regional/additional tax)",
+  "northern-virginia": "Northern Virginia",
+  "central-virginia": "Central Virginia",
+  "hampton-roads": "Hampton Roads",
+  "historic-triangle": "Historic Triangle",
+  "additional-local": "Additional local tax localities",
+};
+const RATE_CLASSES = { "5.3": "rate-53", "6.0": "rate-60", "6.3": "rate-63", "7.0": "rate-70" };
+const COMPONENTS = [
+  ["state_rate", "State tax", "seg-state"],
+  ["local_rate", "Local tax", "seg-local"],
+  ["regional_rate", "Regional transportation tax", "seg-regional"],
+  ["additional_local_rate", "Additional local tax", "seg-additional"],
+];
+
+/* ---------- Theme picker: Light / Dark / Auto, Auto default ---------- */
+(function initTheme() {
+  const button = document.getElementById("theme-button");
+  const menu = document.getElementById("theme-menu");
+  const current = document.getElementById("theme-current");
+  const options = [...menu.querySelectorAll("[data-theme-mode]")];
+
+  function storedMode() {
+    try {
+      const mode = localStorage.getItem(THEME_KEY);
+      return ["light", "dark", "auto"].includes(mode) ? mode : "auto";
+    } catch (e) {
+      return "auto";
+    }
+  }
+  function apply(mode) {
+    // Stored value is the mode, not the resolved theme. Auto removes the
+    // attribute so prefers-color-scheme (and live OS changes) govern.
+    if (mode === "auto") {
+      document.documentElement.removeAttribute("data-theme");
+    } else {
+      document.documentElement.dataset.theme = mode;
+    }
+    current.textContent = mode[0].toUpperCase() + mode.slice(1);
+    options.forEach((option) =>
+      option.setAttribute("aria-checked", String(option.dataset.themeMode === mode))
+    );
+  }
+  apply(storedMode());
+
+  button.addEventListener("click", () => {
+    const open = menu.hidden;
+    menu.hidden = !open;
+    button.setAttribute("aria-expanded", String(open));
+  });
+  options.forEach((option) =>
+    option.addEventListener("click", () => {
+      const mode = option.dataset.themeMode;
+      try {
+        localStorage.setItem(THEME_KEY, mode);
+      } catch (e) { /* storage unavailable: apply for this visit only */ }
+      apply(mode);
+      menu.hidden = true;
+      button.setAttribute("aria-expanded", "false");
+      button.focus();
+    })
+  );
+  document.addEventListener("click", (event) => {
+    if (!menu.hidden && !event.target.closest(".theme-picker")) {
+      menu.hidden = true;
+      button.setAttribute("aria-expanded", "false");
+    }
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && !menu.hidden) {
+      menu.hidden = true;
+      button.setAttribute("aria-expanded", "false");
+      button.focus();
+    }
+  });
+})();
+
+/* ---------- Albers equal-area projection (Virginia-tuned) ---------- */
+const DEG = Math.PI / 180;
+const PHI1 = 37.0 * DEG;
+const PHI2 = 39.5 * DEG;
+const PHI0 = 37.8 * DEG;
+const LAMBDA0 = -78.5 * DEG;
+const ALBERS_N = 0.5 * (Math.sin(PHI1) + Math.sin(PHI2));
+const ALBERS_C = Math.cos(PHI1) ** 2 + 2 * ALBERS_N * Math.sin(PHI1);
+function albersRho(phi) {
+  return Math.sqrt(ALBERS_C - 2 * ALBERS_N * Math.sin(phi)) / ALBERS_N;
+}
+const RHO0 = albersRho(PHI0);
+function project(lon, lat) {
+  const rho = albersRho(lat * DEG);
+  const theta = ALBERS_N * (lon * DEG - LAMBDA0);
+  return [rho * Math.sin(theta), -(RHO0 - rho * Math.cos(theta))];
+}
+
+/* ---------- Map ---------- */
+const svg = document.getElementById("map");
+const tooltip = document.getElementById("tooltip");
+const status = document.getElementById("map-status");
+const SVG_NS = "http://www.w3.org/2000/svg";
+const VIEW_W = 960;
+const VIEW_H = 510;
+
+let localities = [];
+let bySlug = new Map();
+let pathsBySlug = new Map();
+let selectedSlug = null;
+let activeRegion = "all";
+let fullView = null; // {x, y, w, h} in projected units
+let view = null;
+
+function ringPath(ring, scale, offsetX, offsetY) {
+  return ring
+    .map(([lon, lat], i) => {
+      const [x, y] = project(lon, lat);
+      return `${i === 0 ? "M" : "L"}${(x * scale + offsetX).toFixed(1)},${(y * scale + offsetY).toFixed(1)}`;
+    })
+    .join(" ") + " Z";
+}
+
+function geometryRings(geometry) {
+  const polygons =
+    geometry.type === "MultiPolygon" ? geometry.coordinates : [geometry.coordinates];
+  return polygons.flat();
+}
+
+function projectedBounds(features) {
+  let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+  for (const feature of features) {
+    for (const ring of geometryRings(feature.geometry)) {
+      for (const [lon, lat] of ring) {
+        const [x, y] = project(lon, lat);
+        minX = Math.min(minX, x); maxX = Math.max(maxX, x);
+        minY = Math.min(minY, y); maxY = Math.max(maxY, y);
+      }
+    }
+  }
+  return { minX, minY, maxX, maxY };
+}
+
+function applyView() {
+  svg.setAttribute("viewBox", `${view.x} ${view.y} ${view.w} ${view.h}`);
+}
+
+function zoomToBounds(bounds, padFraction = 0.08) {
+  const bw = bounds.maxX - bounds.minX;
+  const bh = bounds.maxY - bounds.minY;
+  const scale = Math.min(VIEW_W / bw, VIEW_H / bh) * (1 - padFraction);
+  const w = VIEW_W / scale;
+  const h = VIEW_H / scale;
+  view = {
+    x: (bounds.minX + bounds.maxX) / 2 - w / 2,
+    y: (bounds.minY + bounds.maxY) / 2 - h / 2,
+    w, h,
+  };
+  // Path coordinates are pre-scaled to VIEW_W x VIEW_H space; convert the
+  // projected-unit view into that space via the stored transform.
+  const t = svg.dataset.transform.split(",").map(Number);
+  view = {
+    x: view.x * t[0] + t[1],
+    y: view.y * t[0] + t[2],
+    w: view.w * t[0],
+    h: view.h * t[0],
+  };
+  applyView();
+}
+
+function zoomBy(factor, centerX = null, centerY = null) {
+  const cx = centerX === null ? view.x + view.w / 2 : centerX;
+  const cy = centerY === null ? view.y + view.h / 2 : centerY;
+  const minW = fullView.w / 40;
+  const w = Math.min(fullView.w, Math.max(minW, view.w * factor));
+  const h = w * (VIEW_H / VIEW_W);
+  view = {
+    x: cx - ((cx - view.x) / view.w) * w,
+    y: cy - ((cy - view.y) / view.h) * h,
+    w, h,
+  };
+  applyView();
+}
+
+function formatRate(rate) {
+  return `${rate.toFixed(1)}%`;
+}
+
+function renderLegend() {
+  const counts = {};
+  for (const loc of localities) {
+    const key = loc.combined_rate.toFixed(1);
+    counts[key] = (counts[key] || 0) + 1;
+  }
+  document.getElementById("legend").innerHTML = Object.keys(RATE_CLASSES)
+    .map(
+      (rate) =>
+        `<span class="legend-item"><span class="swatch swatch-${rate.replace(".", "")}"></span>` +
+        `${rate}% (${counts[rate] || 0})</span>`
+    )
+    .join("");
+}
+
+function renderMap(features) {
+  const bounds = projectedBounds(features);
+  const pad = 12;
+  const scale = Math.min(
+    (VIEW_W - pad * 2) / (bounds.maxX - bounds.minX),
+    (VIEW_H - pad * 2) / (bounds.maxY - bounds.minY)
+  );
+  const offsetX = (VIEW_W - (bounds.maxX - bounds.minX) * scale) / 2 - bounds.minX * scale;
+  const offsetY = (VIEW_H - (bounds.maxY - bounds.minY) * scale) / 2 - bounds.minY * scale;
+  svg.dataset.transform = `${scale},${offsetX},${offsetY}`;
+
+  const byFips = new Map(localities.map((loc) => [loc.fips, loc]));
+  const fragment = document.createDocumentFragment();
+  for (const feature of features) {
+    const loc = byFips.get(feature.properties.geoid);
+    if (!loc) continue;
+    const path = document.createElementNS(SVG_NS, "path");
+    path.setAttribute(
+      "d",
+      geometryRings(feature.geometry)
+        .map((ring) => ringPath(ring, scale, offsetX, offsetY))
+        .join(" ")
+    );
+    path.setAttribute("fill", `var(--${RATE_CLASSES[loc.combined_rate.toFixed(1)]})`);
+    path.setAttribute("fill-rule", "evenodd");
+    path.classList.add("locality");
+    path.dataset.slug = loc.slug;
+    path.dataset.region = loc.region;
+    path.setAttribute("tabindex", "0");
+    path.setAttribute("role", "button");
+    path.setAttribute(
+      "aria-label",
+      `${loc.locality}: ${formatRate(loc.combined_rate)} combined sales tax`
+    );
+    const title = document.createElementNS(SVG_NS, "title");
+    title.textContent = `${loc.locality} — ${formatRate(loc.combined_rate)}`;
+    path.appendChild(title);
+    path.addEventListener("click", () => selectLocality(loc.slug, { updateUrl: true }));
+    path.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        selectLocality(loc.slug, { updateUrl: true });
+      }
+    });
+    path.addEventListener("mousemove", (event) => showTooltip(event, loc));
+    path.addEventListener("mouseleave", () => { tooltip.hidden = true; });
+    pathsBySlug.set(loc.slug, path);
+    fragment.appendChild(path);
+  }
+  svg.appendChild(fragment);
+
+  // Region labels at the centroid of each region's locality bbox centers.
+  const labelRegions = ["northern-virginia", "central-virginia", "hampton-roads", "historic-triangle"];
+  for (const region of labelRegions) {
+    const members = features.filter(
+      (f) => byFips.get(f.properties.geoid)?.region === region
+    );
+    if (!members.length) continue;
+    const b = projectedBounds(members);
+    const [cx, cy] = [(b.minX + b.maxX) / 2, (b.minY + b.maxY) / 2];
+    const text = document.createElementNS(SVG_NS, "text");
+    text.setAttribute("x", (cx * scale + offsetX).toFixed(1));
+    text.setAttribute("y", (cy * scale + offsetY).toFixed(1));
+    text.setAttribute("text-anchor", "middle");
+    text.classList.add("region-label");
+    text.textContent = REGION_LABELS[region];
+    svg.appendChild(text);
+  }
+
+  fullView = { x: 0, y: 0, w: VIEW_W, h: VIEW_H };
+  view = { ...fullView };
+  applyView();
+  status.remove();
+}
+
+function showTooltip(event, loc) {
+  const wrap = document.getElementById("map-wrap").getBoundingClientRect();
+  tooltip.textContent = `${loc.locality} — ${formatRate(loc.combined_rate)}`;
+  tooltip.style.left = `${event.clientX - wrap.left}px`;
+  tooltip.style.top = `${event.clientY - wrap.top}px`;
+  tooltip.hidden = false;
+}
+
+function additionalLabel(loc) {
+  if (loc.region === "historic-triangle") return "Historic Triangle tax";
+  if (loc.region === "additional-local") return "Additional local tax (schools)";
+  return "Additional local tax";
+}
+
+function selectLocality(slug, { updateUrl = false, scroll = false } = {}) {
+  const loc = bySlug.get(slug);
+  if (!loc) return;
+  if (selectedSlug && pathsBySlug.has(selectedSlug)) {
+    pathsBySlug.get(selectedSlug).classList.remove("is-selected");
+  }
+  selectedSlug = slug;
+  const path = pathsBySlug.get(slug);
+  if (path) {
+    path.classList.add("is-selected");
+    svg.appendChild(path); // raise above neighbours
+  }
+
+  document.getElementById("detail-name").textContent = loc.locality;
+  document.getElementById("detail-summary").textContent =
+    `${loc.locality_type === "city" ? "Independent city" : "County"} · ` +
+    `${REGION_LABELS[loc.region]}`;
+  document.getElementById("detail-combined").textContent = formatRate(loc.combined_rate);
+
+  const stack = document.getElementById("detail-stack");
+  stack.innerHTML = COMPONENTS.filter(([field]) => loc[field] > 0)
+    .map(
+      ([field, , cls]) =>
+        `<span class="${cls}" style="width:${(loc[field] / loc.combined_rate) * 100}%"></span>`
+    )
+    .join("");
+
+  document.getElementById("detail-breakdown").innerHTML = COMPONENTS.filter(
+    ([field]) => loc[field] > 0
+  )
+    .map(([field, label]) => {
+      const name = field === "additional_local_rate" ? additionalLabel(loc) : label;
+      return `<tr><td>${name}</td><td>${formatRate(loc[field])}</td></tr>`;
+    })
+    .join("");
+
+  document.getElementById("detail-hundred").textContent =
+    `$${loc.combined_rate.toFixed(2)}`;
+  document.getElementById("detail-grocery").textContent = formatRate(loc.grocery_rate);
+  document.getElementById("detail-region").textContent = REGION_LABELS[loc.region];
+  document.getElementById("detail-fips").textContent = `${loc.locality_code} (${loc.fips})`;
+  const permalink = document.getElementById("detail-permalink");
+  permalink.href = `?locality=${loc.slug}`;
+  document.getElementById("detail-body").hidden = false;
+
+  if (updateUrl) {
+    history.replaceState(null, "", `?locality=${loc.slug}`);
+  }
+  if (scroll) {
+    document.getElementById("detail").scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
+}
+
+function setRegion(region, featuresByRegion) {
+  activeRegion = region;
+  document.querySelectorAll(".region-chips .chip").forEach((chip) =>
+    chip.classList.toggle("is-active", chip.dataset.region === region)
+  );
+  for (const [slug, path] of pathsBySlug) {
+    const loc = bySlug.get(slug);
+    path.classList.toggle(
+      "is-dimmed",
+      region !== "all" && loc.region !== region
+    );
+  }
+  if (region === "all" || region === "general") {
+    view = { ...fullView };
+    applyView();
+  } else if (featuresByRegion[region]) {
+    zoomToBounds(projectedBounds(featuresByRegion[region]), 0.18);
+  }
+}
+
+function renderIndex() {
+  const list = document.getElementById("locality-index");
+  list.innerHTML = localities
+    .map(
+      (loc) =>
+        `<li><button type="button" data-slug="${loc.slug}">` +
+        `<span class="swatch swatch-${loc.combined_rate.toFixed(1).replace(".", "")}"></span>` +
+        `${loc.locality} <span class="index-rate">${formatRate(loc.combined_rate)}</span>` +
+        `</button></li>`
+    )
+    .join("");
+  list.querySelectorAll("button[data-slug]").forEach((button) =>
+    button.addEventListener("click", () =>
+      selectLocality(button.dataset.slug, { updateUrl: true, scroll: true })
+    )
+  );
+}
+
+async function init() {
+  let ratesPayload, geojson;
+  try {
+    [ratesPayload, geojson] = await Promise.all([
+      fetch("data/rates.json").then((r) => {
+        if (!r.ok) throw new Error(`rates.json ${r.status}`);
+        return r.json();
+      }),
+      fetch("data/virginia-localities.geojson").then((r) => {
+        if (!r.ok) throw new Error(`geojson ${r.status}`);
+        return r.json();
+      }),
+    ]);
+  } catch (error) {
+    status.textContent =
+      "Map data failed to load. If you opened this file directly, serve the " +
+      "folder over HTTP instead (see README: python3 tools/serve.py).";
+    return;
+  }
+
+  localities = ratesPayload.localities;
+  bySlug = new Map(localities.map((loc) => [loc.slug, loc]));
+
+  renderLegend();
+  renderMap(geojson.features);
+  renderIndex();
+
+  const datalist = document.getElementById("locality-list");
+  datalist.innerHTML = localities
+    .map((loc) => `<option value="${loc.locality}"></option>`)
+    .join("");
+
+  const search = document.getElementById("locality-search");
+  search.addEventListener("change", () => {
+    const wanted = search.value.trim().toLowerCase();
+    const loc = localities.find(
+      (l) => l.locality.toLowerCase() === wanted || l.slug === wanted
+    );
+    if (loc) selectLocality(loc.slug, { updateUrl: true, scroll: true });
+  });
+
+  const byFips = new Map(localities.map((loc) => [loc.fips, loc]));
+  const featuresByRegion = {};
+  for (const feature of geojson.features) {
+    const region = byFips.get(feature.properties.geoid)?.region;
+    if (region) (featuresByRegion[region] ||= []).push(feature);
+  }
+  document.querySelectorAll(".region-chips .chip").forEach((chip) =>
+    chip.addEventListener("click", () => setRegion(chip.dataset.region, featuresByRegion))
+  );
+
+  document.getElementById("zoom-in").addEventListener("click", () => zoomBy(0.6));
+  document.getElementById("zoom-out").addEventListener("click", () => zoomBy(1 / 0.6));
+  document.getElementById("zoom-reset").addEventListener("click", () => {
+    view = { ...fullView };
+    applyView();
+  });
+  svg.addEventListener("wheel", (event) => {
+    event.preventDefault();
+    const rect = svg.getBoundingClientRect();
+    const cx = view.x + ((event.clientX - rect.left) / rect.width) * view.w;
+    const cy = view.y + ((event.clientY - rect.top) / rect.height) * view.h;
+    zoomBy(event.deltaY < 0 ? 0.8 : 1.25, cx, cy);
+  }, { passive: false });
+
+  // Drag to pan (pointer events cover mouse + touch).
+  let drag = null;
+  svg.addEventListener("pointerdown", (event) => {
+    drag = { x: event.clientX, y: event.clientY, view: { ...view }, moved: false };
+    svg.setPointerCapture(event.pointerId);
+  });
+  svg.addEventListener("pointermove", (event) => {
+    if (!drag) return;
+    const rect = svg.getBoundingClientRect();
+    const dx = ((event.clientX - drag.x) / rect.width) * drag.view.w;
+    const dy = ((event.clientY - drag.y) / rect.height) * drag.view.h;
+    if (Math.abs(event.clientX - drag.x) + Math.abs(event.clientY - drag.y) > 4) {
+      drag.moved = true;
+    }
+    view = { ...drag.view, x: drag.view.x - dx, y: drag.view.y - dy };
+    applyView();
+  });
+  svg.addEventListener("pointerup", (event) => {
+    // A drag that ends on a locality should not also select it.
+    if (drag?.moved) {
+      const suppress = (clickEvent) => {
+        clickEvent.stopPropagation();
+        clickEvent.preventDefault();
+      };
+      svg.addEventListener("click", suppress, { capture: true, once: true });
+    }
+    drag = null;
+    try { svg.releasePointerCapture(event.pointerId); } catch (e) { /* already released */ }
+  });
+
+  const filter = document.getElementById("index-filter");
+  filter.addEventListener("input", () => {
+    const wanted = filter.value.trim().toLowerCase();
+    document.querySelectorAll("#locality-index li").forEach((item) => {
+      item.hidden = wanted !== "" && !item.textContent.toLowerCase().includes(wanted);
+    });
+  });
+
+  const initial = new URLSearchParams(location.search).get("locality");
+  if (initial && bySlug.has(initial)) {
+    selectLocality(initial);
+  }
+}
+
+init();

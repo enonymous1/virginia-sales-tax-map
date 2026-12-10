@@ -1,0 +1,48 @@
+# Workflows
+
+Three GitHub Actions workflows live in `.github/workflows/`. Every action
+below was verified against its real repository and current major version
+before shipping (checked 2026-12-09).
+
+## CI (`ci.yml`)
+
+Runs on pushes to `main` and pull requests: ruff, pytest, the standalone
+data validator, generated-data sync check, and a JS syntax check. This is
+the same gate described in the README's Development section.
+
+## Pages (`pages.yml`)
+
+Deploys the static site to GitHub Pages on pushes to `main`, as three
+separate jobs — **validate → build → deploy**. The split is deliberate: a
+single job that uploads the Pages artifact and deploys it in the same job
+can hit a transient where `deploy-pages` cannot see an artifact that
+uploaded fine moments earlier. Split, a failed deploy job can simply be
+re-run on its own. If a re-run reports multiple `github-pages` artifacts
+on the run, delete all of them first, then re-run the failed job (or push
+a fresh commit).
+
+One-time setup: repo **Settings → Pages → Build and deployment → Source:
+GitHub Actions**.
+
+## Release (`release.yml`)
+
+Runs on `v*.*.*` tags. The verify job checks the tag against the newest
+`CHANGELOG.md` heading and re-runs the full gate; the release job then
+publishes a source zip (`git archive` of the tagged tree) plus
+`SHA256SUMS.txt`. Cut an `-rc.N` pre-release tag first to prove the
+workflow, then tag the release on the same commit.
+
+## Actions used
+
+| Action | Vendor | Link | Typical usage |
+| --- | --- | --- | --- |
+| `actions/checkout@v7` | GitHub (actions) | https://github.com/actions/checkout | Checks out the repository onto the runner; the first step of nearly every job. |
+| `actions/setup-python@v7` | GitHub (actions) | https://github.com/actions/setup-python | Installs a pinned Python version (3.12 here) for tests and data tools. |
+| `actions/configure-pages@v6` | GitHub (actions) | https://github.com/actions/configure-pages | Reads the repo's Pages configuration and prepares the build for deployment. |
+| `actions/upload-pages-artifact@v5` | GitHub (actions) | https://github.com/actions/upload-pages-artifact | Packages the built `_site/` directory as the `github-pages` artifact the deploy job publishes. |
+| `actions/deploy-pages@v5` | GitHub (actions) | https://github.com/actions/deploy-pages | Deploys the uploaded Pages artifact to GitHub Pages; runs in its own job (see above). |
+| `softprops/action-gh-release@v3` | softprops (community) | https://github.com/softprops/action-gh-release | Creates the GitHub Release for a tag and attaches the source zip + checksums. |
+
+Dependabot (`.github/dependabot.yml`) checks both the `github-actions`
+and `pip` (dev tools) ecosystems monthly, grouped into one PR per
+ecosystem so coupled actions move together.

@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.venv/
+venv/
+*.egg-info/
+build/
+dist/
+
+# Node (not used at runtime; guard against stray installs)
+node_modules/
+
+# Site build output
+_site/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

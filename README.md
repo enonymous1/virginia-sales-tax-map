@@ -1,0 +1,110 @@
+# Virginia Sales Tax Map
+
+[![CI](https://github.com/enonymous1/virginia-sales-tax-map/actions/workflows/ci.yml/badge.svg)](https://github.com/enonymous1/virginia-sales-tax-map/actions/workflows/ci.yml)
+[![Pages](https://github.com/enonymous1/virginia-sales-tax-map/actions/workflows/pages.yml/badge.svg)](https://github.com/enonymous1/virginia-sales-tax-map/actions/workflows/pages.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
+An interactive choropleth map of Virginia's general retail sales and use
+tax rates for all **133 localities** — 95 counties and 38 independent
+cities — colorized by combined rate, with the rate-component breakdown
+and definitions for every locality.
+
+**Live demo:** https://enonymous1.github.io/virginia-sales-tax-map/
+(available once the repo is pushed and GitHub Pages is enabled)
+
+![Virginia Sales Tax Map, desktop dark theme](screenshots/desktop-dark.png)
+
+| Desktop light | Mobile dark |
+| --- | --- |
+| ![Desktop light theme](screenshots/desktop-light.png) | ![Mobile dark theme](screenshots/mobile-dark.png) |
+
+## Why
+
+Virginia Tax publishes an official
+[address lookup](https://www.tax.virginia.gov/sales-tax-rate-and-locality-code-lookup),
+but there was no clean statewide view of how the four combined rates —
+**5.3%** (94 localities), **6.0%** (28), **6.3%** (8), and **7.0%** (3) —
+are distributed, or how each one is built from state, local, regional,
+and additional components. This map fills that gap, with the underlying
+dataset published alongside it.
+
+## Features
+
+- Choropleth of every county and independent city from Census Bureau
+  cartographic boundaries (shoreline-clipped, so Chesapeake Bay and the
+  Eastern Shore render correctly), simplified for the web.
+- Legend with tier counts; region chips (Northern Virginia, Central
+  Virginia, Hampton Roads, Historic Triangle, additional-local-tax
+  localities) that highlight and zoom.
+- Hover tooltips; click/tap/keyboard selection; pan and zoom so tiny
+  independent cities stay reachable; name search and a filterable A–Z
+  index of all 133 localities.
+- Detail panel with stacked component breakdown, tax on a $100 purchase,
+  the 1% grocery/hygiene rate, and shareable `?locality=spotsylvania-county`
+  deep links.
+- Definitions, scope notes (meals/lodging/property taxes are out of
+  scope), the 2027 voter-approved local-option caveat, and cited sources.
+- Light/Dark/Auto theme picker — Auto by default, follows the OS live;
+  the stored value is the mode, not the resolved theme.
+- No analytics, no tracking, no external requests beyond the site's own
+  data files. Vanilla HTML/CSS/JS; Python standard library tooling.
+
+## Data
+
+| File | What it is |
+| --- | --- |
+| [`data/rates.csv`](data/rates.csv) | Canonical dataset: locality, type, FIPS/locality code, slug, region, combined + component rates, grocery rate, effective/checked dates, source URL |
+| [`data/rates.json`](data/rates.json) | Generated from the CSV for the website (do not hand-edit) |
+| [`data/virginia-localities.geojson`](data/virginia-localities.geojson) | Simplified locality boundaries, joined to rates on FIPS/GEOID |
+
+Rates are from the Virginia Department of Taxation
+([Retail Sales and Use Tax](https://www.tax.virginia.gov/retail-sales-and-use-tax)),
+checked **December 9, 2026**. Boundaries are from the U.S. Census Bureau
+Cartographic Boundary Files 2025 (`cb_2025_us_county_500k`). Full
+provenance, licensing, and schema: [docs/data-sources.md](docs/data-sources.md).
+
+> This is an unofficial reference visualization, not tax advice and not
+> affiliated with Virginia Tax or the Census Bureau. Verify the rate for
+> a specific transaction with Virginia Tax's official lookup.
+
+## Run locally
+
+The map loads its data with `fetch`, so serve the folder over HTTP
+(opening `index.html` as a file will not load the data):
+
+```
+python3 tools/serve.py
+```
+
+That prints a local URL (default port 8765; if taken, the next free port
+is used and printed — nothing is killed). No dependencies to install.
+
+## Development
+
+Dev tools only (pytest + ruff); the site and `tools/` scripts are
+dependency-free:
+
+```
+python -m pip install -r requirements-dev.txt
+python3 tools/validate_data.py
+python3 tools/build_data.py --check
+python -m ruff check --no-cache .
+python -m pytest
+node --check assets/app.js
+```
+
+The test suite guards the dataset: exactly 133 localities, 95/38
+county/city split, tier counts 94/28/8/3, components summing to the
+combined rate, a 1:1 boundary join, and generated-data sync.
+
+Updating rates when Virginia Tax publishes a new file is a data edit plus
+a test run — see [docs/updating-rates.md](docs/updating-rates.md).
+Workflows (CI, split validate/build/deploy Pages, tag releases) are
+documented in [docs/workflows.md](docs/workflows.md).
+
+## License
+
+Code is [MIT](LICENSE). Census boundary data is not copyrighted and is
+used with acknowledgment to the U.S. Census Bureau; rates are factual
+data published by Virginia Tax. See
+[docs/data-sources.md](docs/data-sources.md) for details.

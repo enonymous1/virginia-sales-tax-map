@@ -1,0 +1,23 @@
+version: 2
+updates:
+  # Grouped on purpose: one combined PR per ecosystem is easier to review
+  # than one PR per dependency, and coupled actions (such as the Pages
+  # upload/deploy pair) must move together. Monthly is enough for this
+  # repo; security updates are not on this schedule.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns:
+          - "*"
+  # Dev-only tools (pytest, ruff). The site itself has no dependencies.
+  - package-ecosystem: pip
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      dev-tools:
+        patterns:
+          - "*"
