@@ -229,7 +229,13 @@ main {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 20rem;
   gap: 1.25rem;
-  /* Default stretch: map and detail cards share the row height. */
+  /* Natural heights: the detail card's content must not stretch the
+     map card into a tall empty box (history lives in a modal now). */
+  align-items: start;
+}
+.map-card {
+  position: sticky;
+  top: 1rem;
 }
 .map-card, .detail-card { display: flex; flex-direction: column; }
 #detail-body { display: flex; flex-direction: column; flex: 1; }
@@ -315,7 +321,7 @@ path.locality.is-dimmed { opacity: var(--dim-opacity); }
   transform: translate(-50%, -130%);
 }
 .map-status { color: var(--muted); }
-.map-note { color: var(--muted); font-size: 0.9rem; margin-top: auto; margin-bottom: 0; padding-top: 0.75rem; }
+.map-note { color: var(--muted); font-size: 0.9rem; margin-top: 0.75rem; margin-bottom: 0; }
 
 .detail-card h2 { margin-top: 0; }
 .detail-summary { color: var(--muted); }
@@ -352,7 +358,21 @@ path.locality.is-dimmed { opacity: var(--dim-opacity); }
   font-size: 1.45rem; font-weight: 800; font-variant-numeric: tabular-nums;
 }
 .received-total-label { color: var(--muted); font-weight: 600; font-size: 0.9rem; }
-.received-details { margin-top: 0.55rem; }
+.received-history-link { margin: 0.7rem 0 0; }
+#received-history-button {
+  background: var(--surface);
+  color: var(--accent);
+  border: 1px solid var(--border-strong);
+  border-radius: 0.5rem;
+  padding: 0.45rem 0.8rem;
+  min-height: 2.75rem;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: left;
+}
+#received-history-button:hover { background: var(--surface-muted); }
+.received-details p { font-size: 0.95rem; }
 .received-history {
   width: 100%; border-collapse: collapse; margin: 0.5rem 0;
   font-size: 0.88rem; font-variant-numeric: tabular-nums;
@@ -366,8 +386,7 @@ path.locality.is-dimmed { opacity: var(--dim-opacity); }
 .received-history tfoot th, .received-history tfoot td {
   border-bottom: none; font-weight: 700;
 }
-.received-details p { font-size: 0.9rem; }
-.detail-copy-link { margin-top: auto; margin-bottom: 0; padding-top: 1rem; }
+.detail-copy-link { margin-top: 1rem; margin-bottom: 0; }
 #detail-copy-link {
   background: var(--surface);
   color: var(--text);
@@ -494,17 +513,95 @@ path.locality.is-dimmed { opacity: var(--dim-opacity); }
 }
 .locality-index .index-rate { color: var(--muted); font-variant-numeric: tabular-nums; }
 
-.component-link {
-  background: none;
-  border: 0;
-  padding: 0;
-  font: inherit;
-  color: inherit;
-  cursor: pointer;
-  text-decoration: underline dotted var(--accent) 1.5px;
-  text-underline-offset: 0.2em;
+/* Breakdown components as pill buttons: clearly clickable, dot
+   matches the stacked-bar segment color, left-aligned wrapping. */
+.breakdown-pills {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
 }
-.component-link:hover { color: var(--accent); }
+.component-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  background: var(--surface-muted);
+  color: var(--text);
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  padding: 0.4rem 0.8rem;
+  min-height: 2.75rem;
+  font: inherit;
+  font-size: 0.92rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: left;
+}
+.component-pill:hover { background: var(--surface); border-color: var(--accent); color: var(--accent); }
+.pill-dot {
+  flex: none;
+  width: 0.8rem;
+  height: 0.8rem;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+}
+.pill-dot.seg-state { background: #4e79a7; }
+.pill-dot.seg-local { background: #59a14f; }
+.pill-dot.seg-regional { background: #f28e2b; }
+.pill-dot.seg-additional { background: #b30000; }
+.pill-plus { color: var(--muted); font-weight: 700; }
+
+/* AdminLTE-FAQ-style accordions on native details: full-row summary,
+   rotating chevron, card border. No Bootstrap. */
+.accordion-controls { display: flex; gap: 0.5rem; margin: 0.5rem 0 1rem; }
+.accordion-controls button {
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border-strong);
+  border-radius: 0.5rem;
+  padding: 0.4rem 0.8rem;
+  min-height: 2.75rem;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.accordion-controls button:hover { background: var(--surface-muted); }
+.accordion-item {
+  border: 1px solid var(--border);
+  border-radius: 0.6rem;
+  background: var(--surface);
+  margin-bottom: 0.7rem;
+  overflow: hidden;
+}
+.accordion-item > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  cursor: pointer;
+  list-style: none;
+  padding: 0.85rem 1.1rem;
+  min-height: 2.75rem;
+  background: var(--surface-muted);
+  font-weight: 700;
+}
+.accordion-item > summary::-webkit-details-marker { display: none; }
+.accordion-item > summary h3 { margin: 0; font-size: 1.02rem; }
+.accordion-item > summary::after {
+  content: "▾";
+  flex: none;
+  color: var(--accent);
+  font-size: 1.1rem;
+  transition: transform 0.2s ease;
+}
+.accordion-item[open] > summary::after { transform: rotate(180deg); }
+.accordion-item > summary:hover { color: var(--accent); }
+.accordion-item > summary:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: -3px;
+}
+.accordion-body { padding: 0.4rem 1.1rem 1rem; }
+.modal-history { max-width: 44rem; }
 
 .modal-backdrop {
   position: fixed;
@@ -563,6 +660,7 @@ path.locality.is-dimmed { opacity: var(--dim-opacity); }
 
 @media (max-width: 860px) {
   .map-layout { grid-template-columns: minmax(0, 1fr); }
+  .map-card { position: static; }
   .locality-index { columns: 2; }
 }
 @media (max-width: 640px) {

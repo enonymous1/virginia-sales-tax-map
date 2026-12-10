@@ -246,17 +246,19 @@ def test_region_labels_render_above_locality_paths():
     assert "paint-order: stroke" in label_css
 
 
-def test_map_and_detail_cards_equal_height_and_copy_link():
-    # Side-by-side cards stretch to a shared row height; the detail
-    # body is a flex column so the copy-link button anchors to the
-    # card bottom instead of floating under the facts.
+def test_map_and_detail_cards_natural_height_and_copy_link():
+    # Natural card heights (no equal-height stretch: expanding detail
+    # content used to stretch the map card into an empty box); the map
+    # card sticks on desktop, stacks static on mobile.
     layout_css = STYLE.split(".map-layout {")[1].split("}")[0]
-    assert "align-items: start" not in layout_css
+    assert "align-items: start" in layout_css
+    assert ".map-card {\n  position: sticky;" in STYLE
+    assert ".map-card { position: static; }" in STYLE
     assert ".map-card, .detail-card { display: flex; flex-direction: column; }" in STYLE
     assert "#detail-body { display: flex; flex-direction: column; flex: 1; }" in STYLE
     assert "#detail-body[hidden] { display: none; }" in STYLE
     copy_css = STYLE.split(".detail-copy-link {")[1].split("}")[0]
-    assert "margin-top: auto" in copy_css
+    assert "margin-top: 1rem" in copy_css
     # The old permalink anchor is gone: the URL already tracks the
     # selection, so the control copies it instead of linking to it.
     assert "Link to this locality" not in INDEX
@@ -279,13 +281,14 @@ def test_component_terms_open_explanation_modal():
         ("local", "1.0% local"),
         ("regional", "0.7% regional transportation"),
         ("regional", "0.7% Hampton Roads regional"),
-        ("additional", "1.0% additional local tax for school"),
+        ("additional", "1.0% additional local tax for school construction/renovation"),
         ("historic", "1.0% Historic Triangle"),
     ]:
         assert (
-            f'<button type="button" class="component-link" '
-            f'data-component="{key}">{term}'
+            f'<button type="button" class="component-pill" '
+            f'data-component="{key}"><span class="pill-dot '
         ) in INDEX, term
+        assert f"</span>{term}</button>" in INDEX, term
     for key in ("state", "local", "regional", "additional", "historic"):
         assert f'data-component-row="{key}"' in INDEX, key
     assert 'data-component-extra="state"' in INDEX
@@ -307,6 +310,12 @@ def test_component_terms_open_explanation_modal():
     assert "event.target === backdrop" in APP_JS
     assert "opener.focus()" in APP_JS
     assert 'event.key !== "Tab"' in APP_JS
+    assert '".component-pill"' in APP_JS
+    assert "component-link" not in INDEX
+    # 12 pills across the four rows, + separators outside the pills.
+    assert INDEX.count('class="component-pill"') == 12
+    assert INDEX.count('class="pill-plus"') == 8
+    assert ".breakdown-pills" in STYLE and "flex-wrap: wrap" in STYLE
 
 
 def test_spending_details_expandables():
@@ -435,6 +444,42 @@ def test_locality_received_panel():
     assert "renderReceived(loc)" in APP_JS
     assert "loadDistributions()" in APP_JS
     assert "What ${loc.locality} received" in APP_JS
+    # History lives in a modal, not an inline expanding details in the
+    # detail card (expansion stretched the map card).
+    assert 'id="received-history-button"' in INDEX
+    assert "FY2021–FY2024 history &amp; how this works" in INDEX
+    assert 'id="history-modal-backdrop"' in INDEX
+    assert 'aria-labelledby="history-modal-title"' in INDEX
+    assert 'id="history-modal-close"' in INDEX
+    detail = INDEX.split('id="detail"')[1].split('id="how-rates-work"')[0]
+    assert "<details" not in detail
+    assert 'id="received-history"' not in detail
+    assert "history-modal-title" in APP_JS
+    assert "received-history-button" in APP_JS
+
+
+def test_bottom_accordions():
+    # Definitions/sources collapse AdminLTE-FAQ style (native details);
+    # How each rate is built + A-Z index stay visible (not in accordions).
+    for aid in ("definitions-what", "definitions-components",
+                "definitions-state-split", "definitions-admin",
+                "definitions-cities", "definitions-2027", "sources-details"):
+        assert f'<details class="accordion-item" id="{aid}">' in INDEX, aid
+    assert INDEX.count('class="accordion-item"') == 7
+    assert 'id="accordion-expand-all"' in INDEX
+    assert 'id="accordion-collapse-all"' in INDEX
+    assert "Expand all" in INDEX and "Collapse all" in INDEX
+    how = INDEX.split('id="how-rates-work"')[1].split('id="definitions"')[0]
+    assert "accordion-item" not in how
+    index = INDEX.split('id="index"')[1].split('id="sources"')[0]
+    assert "accordion-item" not in index
+    # JS: expand/collapse, hash auto-open, print expand/restore.
+    for hook in ("accordion-expand-all", "accordion-collapse-all",
+                 "hashchange", "openAccordionFor", "beforeprint", "afterprint"):
+        assert hook in APP_JS, hook
+    # Chevron affordance + full-row summary in CSS.
+    assert ".accordion-item > summary::after" in STYLE
+    assert ".accordion-item[open] > summary::after" in STYLE
 
 
 def test_seo_and_social_meta():

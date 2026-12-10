@@ -137,31 +137,7 @@
                   <td id="received-local"></td></tr>
             </tbody>
           </table>
-          <details class="spending-details received-details">
-            <summary>FY2021–FY2024 history &amp; how this works</summary>
-            <table class="received-history">
-              <thead><tr><th scope="col">Fiscal year</th>
-                <th scope="col">Education</th><th scope="col">Local</th>
-                <th scope="col">Total</th></tr></thead>
-              <tbody id="received-history"></tbody>
-              <tfoot><tr><th scope="row" id="received-five-year-label"></th>
-                <td id="received-five-year-education"></td>
-                <td id="received-five-year-local"></td>
-                <td id="received-five-year-total"></td></tr></tfoot>
-            </table>
-            <p>The <strong>education return</strong> is the state 1% share
-            distributed to every county and city by
-            <strong>school-age population</strong> for public schools — it is
-            not based on sales collected in this locality. The
-            <strong>local option</strong> is this locality’s own 1% tax on
-            sales sourced here, paid into its general fund. Amounts are
-            rounded to the nearest dollar; history is abbreviated, with
-            exact amounts in each cell’s tooltip.</p>
-            <p>Source: Virginia Tax Annual Report, Table 4.3
-            (<a href="https://www.tax.virginia.gov/annual-reports"
-                target="_blank" rel="noopener noreferrer">annual reports</a>).
-            Dataset: <a href="data/locality_distributions.csv">locality_distributions.csv</a>.</p>
-          </details>
+          <p class="received-history-link"><button type="button" id="received-history-button" aria-haspopup="dialog">FY2021–FY2024 history &amp; how this works</button></p>
         </section>
         <p class="detail-copy-link"><button type="button" id="detail-copy-link">Copy link to this locality</button></p>
       </div>
@@ -183,25 +159,25 @@
         <tr>
           <td><span class="swatch swatch-53"></span>5.3%</td>
           <td>Everywhere else in Virginia (the general rate)</td><td>94</td>
-          <td><button type="button" class="component-link" data-component="state">4.3% state</button> + <button type="button" class="component-link" data-component="local">1.0% local</button></td>
+          <td class="breakdown-pills"><button type="button" class="component-pill" data-component="state"><span class="pill-dot seg-state" aria-hidden="true"></span>4.3% state</button> <span class="pill-plus" aria-hidden="true">+</span> <button type="button" class="component-pill" data-component="local"><span class="pill-dot seg-local" aria-hidden="true"></span>1.0% local</button></td>
         </tr>
         <tr>
           <td><span class="swatch swatch-60"></span>6.0%</td>
           <td>Northern Virginia, Hampton Roads, and Central Virginia
               transportation regions</td><td>28</td>
-          <td><button type="button" class="component-link" data-component="state">4.3% state</button> + <button type="button" class="component-link" data-component="regional">0.7% regional transportation</button> + <button type="button" class="component-link" data-component="local">1.0% local</button></td>
+          <td class="breakdown-pills"><button type="button" class="component-pill" data-component="state"><span class="pill-dot seg-state" aria-hidden="true"></span>4.3% state</button> <span class="pill-plus" aria-hidden="true">+</span> <button type="button" class="component-pill" data-component="regional"><span class="pill-dot seg-regional" aria-hidden="true"></span>0.7% regional transportation</button> <span class="pill-plus" aria-hidden="true">+</span> <button type="button" class="component-pill" data-component="local"><span class="pill-dot seg-local" aria-hidden="true"></span>1.0% local</button></td>
         </tr>
         <tr>
           <td><span class="swatch swatch-63"></span>6.3%</td>
           <td>Charlotte, Gloucester, Halifax, Henry, Northampton, Patrick, and
               Pittsylvania Counties, and the City of Danville</td><td>8</td>
-          <td><button type="button" class="component-link" data-component="state">4.3% state</button> + <button type="button" class="component-link" data-component="local">1.0% local</button> + <button type="button" class="component-link" data-component="additional">1.0% additional local tax for school construction/renovation</button></td>
+          <td class="breakdown-pills"><button type="button" class="component-pill" data-component="state"><span class="pill-dot seg-state" aria-hidden="true"></span>4.3% state</button> <span class="pill-plus" aria-hidden="true">+</span> <button type="button" class="component-pill" data-component="local"><span class="pill-dot seg-local" aria-hidden="true"></span>1.0% local</button> <span class="pill-plus" aria-hidden="true">+</span> <button type="button" class="component-pill" data-component="additional"><span class="pill-dot seg-additional" aria-hidden="true"></span>1.0% additional local tax for school construction/renovation</button></td>
         </tr>
         <tr>
           <td><span class="swatch swatch-70"></span>7.0%</td>
           <td>Historic Triangle: James City County, York County, and the
               City of Williamsburg</td><td>3</td>
-          <td><button type="button" class="component-link" data-component="state">4.3% state</button> + <button type="button" class="component-link" data-component="regional">0.7% Hampton Roads regional</button> + <button type="button" class="component-link" data-component="historic">1.0% Historic Triangle</button> + <button type="button" class="component-link" data-component="local">1.0% local</button></td>
+          <td class="breakdown-pills"><button type="button" class="component-pill" data-component="state"><span class="pill-dot seg-state" aria-hidden="true"></span>4.3% state</button> <span class="pill-plus" aria-hidden="true">+</span> <button type="button" class="component-pill" data-component="regional"><span class="pill-dot seg-regional" aria-hidden="true"></span>0.7% Hampton Roads regional</button> <span class="pill-plus" aria-hidden="true">+</span> <button type="button" class="component-pill" data-component="historic"><span class="pill-dot seg-additional" aria-hidden="true"></span>1.0% Historic Triangle</button> <span class="pill-plus" aria-hidden="true">+</span> <button type="button" class="component-pill" data-component="local"><span class="pill-dot seg-local" aria-hidden="true"></span>1.0% local</button></td>
         </tr>
       </tbody>
     </table>
@@ -213,6 +189,10 @@
 
   <section class="panel" id="definitions" aria-labelledby="definitions-title">
     <h2 id="definitions-title">Definitions: what the tax covers, who runs it, where the money goes</h2>
+    <p class="accordion-controls">
+      <button type="button" id="accordion-expand-all">Expand all</button>
+      <button type="button" id="accordion-collapse-all">Collapse all</button>
+    </p>
     <div class="definitions">
       <p>The rates on this map are Virginia’s <strong>general retail sales &amp;
       use tax</strong>. “Combined rate” means the total a buyer pays at the
@@ -221,7 +201,9 @@
       example “Virginia 4.3%” plus a county 1%) instead of showing only the
       combined rate.</p>
 
-      <h3>What it applies to</h3>
+      <details class="accordion-item" id="definitions-what">
+      <summary><h3>What it applies to</h3></summary>
+      <div class="accordion-body">
       <p>Under <a href="https://law.lis.virginia.gov/vacode/58.1-603/" target="_blank" rel="noopener noreferrer">Va. Code
       §&nbsp;58.1-603</a>, the tax applies to the retail sale, lease, or rental
       of <strong>tangible personal property</strong> (physical goods) in or for
@@ -258,8 +240,11 @@
       use Virginia Tax’s official
       <a href="https://www.tax.virginia.gov/sales-tax-rate-and-locality-code-lookup" target="_blank" rel="noopener noreferrer">Sales
       Tax Rate and Locality Code Lookup</a>.</p>
-
-      <h3>Each component: who sets it and where the money goes</h3>
+      </div>
+      </details>
+      <details class="accordion-item" id="definitions-components">
+      <summary><h3>Each component: who sets it and where the money goes</h3></summary>
+      <div class="accordion-body">
       <p>For scale: in <strong>fiscal year 2025</strong> (July 1, 2024 –
       June 30, 2025) Virginia’s general retail sales and use tax collected
       <strong>$9.49 billion</strong> in net state + local revenue. The
@@ -408,8 +393,12 @@
       </table>
       </div>
 
+      </div>
+      </details>
+      <details class="accordion-item" id="definitions-state-split">
+      <summary><h3>Inside the state 4.3%</h3></summary>
+      <div class="accordion-body">
       <div data-component-extra="state">
-      <h3>Inside the state 4.3%</h3>
       <p>The state share is itself divided by law
       (<a href="https://law.lis.virginia.gov/vacode/58.1-638/" target="_blank" rel="noopener noreferrer">§&nbsp;58.1-638</a>).
       Of the 4.3 percentage points:</p>
@@ -527,8 +516,11 @@
       Protection Fund), so it is not a dollar-by-dollar account of every
       final program.</p>
       </div>
-
-      <h3>Who administers and enforces it</h3>
+      </div>
+      </details>
+      <details class="accordion-item" id="definitions-admin">
+      <summary><h3>Who administers and enforces it</h3></summary>
+      <div class="accordion-body">
       <ul>
         <li><strong>Rates are set</strong> by the General Assembly (state and
         regional components, and the authority for local ones), by local
@@ -560,15 +552,21 @@
       Sales and Use Tax</a>. A longer version of these definitions is in the
       project docs:
       <a href="https://github.com/enonymous1/virginia-sales-tax-map/blob/main/docs/definitions.md" target="_blank" rel="noopener noreferrer">docs/definitions.md</a>.</p>
-
-      <h3>Independent cities</h3>
+      </div>
+      </details>
+      <details class="accordion-item" id="definitions-cities">
+      <summary><h3>Independent cities</h3></summary>
+      <div class="accordion-body">
       <p>Virginia’s 38 independent cities are county-equivalents: they are not
       part of any surrounding county and levy their own 1% local tax. That is
       why, for example, Fairfax City and Fairfax County are separate shapes
       (and separate rows in the data). Bedford City reverted to a town in
       Bedford County in 2013, so it does not appear as its own locality.</p>
-
-      <h3>Rates may change during 2027</h3>
+      </div>
+      </details>
+      <details class="accordion-item" id="definitions-2027">
+      <summary><h3>Rates may change during 2027</h3></summary>
+      <div class="accordion-body">
       <p>2026 Virginia law expanded authority for every county and city to ask
       voters to approve an additional local sales tax of up to 1% for school
       construction/renovation (localities in Planning District 8 may also use
@@ -579,6 +577,8 @@
       below and does not guess referendum outcomes or future effective dates.
       Mecklenburg County, although previously authorized for the additional
       tax, is not in Virginia Tax’s current 6.3% list and remains at 5.3%.</p>
+      </div>
+      </details>
     </div>
   </section>
 
@@ -595,6 +595,9 @@
 
   <section class="panel" id="sources" aria-labelledby="sources-title">
     <h2 id="sources-title">Sources</h2>
+    <details class="accordion-item" id="sources-details">
+    <summary><h3>Sources &amp; datasets</h3></summary>
+    <div class="accordion-body">
     <ul>
       <li>Rates: Virginia Department of Taxation (Virginia Tax),
         <a href="https://www.tax.virginia.gov/retail-sales-and-use-tax" target="_blank" rel="noopener noreferrer">Retail Sales
@@ -619,6 +622,8 @@
         <a href="https://www.tax.virginia.gov/sales-tax-rate-and-locality-code-lookup" target="_blank" rel="noopener noreferrer">Sales
         Tax Rate and Locality Code Lookup</a>.</li>
     </ul>
+    </div>
+    </details>
     <p class="disclaimer">This is an unofficial reference visualization, not tax
     advice and not affiliated with the Virginia Department of Taxation or the
     U.S. Census Bureau. Verify the rate for a specific transaction with Virginia
@@ -640,6 +645,41 @@
     <div id="component-modal-body"></div>
     <p class="modal-footer"><a href="#definitions"
        id="component-modal-full">Full definitions</a></p>
+  </div>
+</div>
+
+
+<div class="modal-backdrop" id="history-modal-backdrop" hidden>
+  <div class="modal modal-history" role="dialog" aria-modal="true"
+       aria-labelledby="history-modal-title">
+    <button type="button" class="modal-close" id="history-modal-close"
+            aria-label="Close history">×</button>
+    <h2 id="history-modal-title">History &amp; how this works</h2>
+    <div class="received-details" id="history-modal-body">
+
+            <table class="received-history">
+              <thead><tr><th scope="col">Fiscal year</th>
+                <th scope="col">Education</th><th scope="col">Local</th>
+                <th scope="col">Total</th></tr></thead>
+              <tbody id="received-history"></tbody>
+              <tfoot><tr><th scope="row" id="received-five-year-label"></th>
+                <td id="received-five-year-education"></td>
+                <td id="received-five-year-local"></td>
+                <td id="received-five-year-total"></td></tr></tfoot>
+            </table>
+            <p>The <strong>education return</strong> is the state 1% share
+            distributed to every county and city by
+            <strong>school-age population</strong> for public schools — it is
+            not based on sales collected in this locality. The
+            <strong>local option</strong> is this locality’s own 1% tax on
+            sales sourced here, paid into its general fund. Amounts are
+            rounded to the nearest dollar; history is abbreviated, with
+            exact amounts in each cell’s tooltip.</p>
+            <p>Source: Virginia Tax Annual Report, Table 4.3
+            (<a href="https://www.tax.virginia.gov/annual-reports"
+                target="_blank" rel="noopener noreferrer">annual reports</a>).
+            Dataset: <a href="data/locality_distributions.csv">locality_distributions.csv</a>.</p>
+    </div>
   </div>
 </div>
 

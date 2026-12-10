@@ -8,6 +8,17 @@ this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- Layout pass: the locality FY2021–FY2024 received history moved from
+  an inline expanding section (which stretched the map card into a
+  tall empty box) into a dialog opened from the detail card; map and
+  detail cards now use natural heights with a sticky map card on
+  desktop. "How each rate is built" breakdown components are pill
+  buttons with stacked-bar color dots. Definitions and sources
+  sections are AdminLTE-FAQ-style accordions (native
+  `<details>`, rotating chevron, Expand all / Collapse all, hash
+  auto-open, print-expanded); the rate table and A–Z index stay
+  visible.
+
 - Pre-push polish: SEO/social meta (canonical, Open Graph + Twitter
   summary-large-image card with a rendered 1200x630 map preview,
   light/dark `theme-color`), `404.html` redirect preserving

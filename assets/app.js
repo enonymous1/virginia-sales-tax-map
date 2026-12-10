@@ -387,6 +387,8 @@ function renderReceived(loc) {
   const prior = years.slice(0, -1);
   document.getElementById("received-title").textContent =
     `What ${loc.locality} received`;
+  document.getElementById("history-modal-title").textContent =
+    `${loc.locality} — history & how this works`;
   document.getElementById("received-total").textContent = formatDollars(
     latest.education_return + latest.local_option
   );
@@ -776,31 +778,118 @@ async function init() {
   }
 }
 
+/* ---------- Accordions (AdminLTE FAQ pattern, native details) ----------
+   Definitions/sources sections collapse; "How each rate is built" and
+   the A-Z index stay visible. Hash targets and the modal's "Full
+   definitions" link auto-open the section they point at. */
+function openAccordionFor(target) {
+  if (!target) return;
+  const item = target.closest(".accordion-item");
+  if (item) item.open = true;
+  target.querySelectorAll?.(".accordion-item").forEach((el) => { el.open = true; });
+}
+(function initAccordions() {
+  const items = () => [...document.querySelectorAll(".accordion-item")];
+  document.getElementById("accordion-expand-all")
+    .addEventListener("click", () => items().forEach((el) => { el.open = true; }));
+  document.getElementById("accordion-collapse-all")
+    .addEventListener("click", () => items().forEach((el) => { el.open = false; }));
+  function openFromHash() {
+    if (!location.hash) return;
+    let target = null;
+    try { target = document.querySelector(location.hash); } catch { return; }
+    if (target) openAccordionFor(target);
+  }
+  window.addEventListener("hashchange", openFromHash);
+  openFromHash();
+  // Print with everything expanded, then restore the reader's state.
+  let printState = null;
+  window.addEventListener("beforeprint", () => {
+    printState = items().map((el) => el.open);
+    items().forEach((el) => { el.open = true; });
+  });
+  window.addEventListener("afterprint", () => {
+    if (printState) items().forEach((el, i) => { el.open = printState[i]; });
+    printState = null;
+  });
+})();
+
+/* Shared modal behavior: Escape/backdrop close, focus trap that skips
+   links hidden inside closed <details>, focus return to the opener. */
+function wireModal(backdrop, closeButton) {
+  let opener = null;
+  function close() {
+    backdrop.hidden = true;
+    if (opener) opener.focus();
+    opener = null;
+  }
+  function open(button) {
+    opener = button;
+    backdrop.hidden = false;
+    closeButton.focus();
+  }
+  closeButton.addEventListener("click", close);
+  backdrop.addEventListener("click", (event) => {
+    if (event.target === backdrop) close();
+  });
+  document.addEventListener("keydown", (event) => {
+    if (backdrop.hidden) return;
+    if (event.key === "Escape") { close(); return; }
+    if (event.key !== "Tab") return;
+    const focusable = Array.from(
+      backdrop.querySelectorAll(
+        'button, a[href], summary, [tabindex]:not([tabindex="-1"])'
+      )
+    ).filter((el) => el.getClientRects().length > 0);
+    if (!focusable.length) return;
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first.focus();
+    }
+  });
+  return { open, close };
+}
+
+/* ---------- Locality history modal ----------
+   FY2021-FY2024 received history + explanation live in a dialog so
+   expanding them never stretches the detail (or map) card. Content
+   is rendered by renderReceived on every selection. */
+(function initHistoryModal() {
+  const backdrop = document.getElementById("history-modal-backdrop");
+  const modal = wireModal(
+    backdrop, document.getElementById("history-modal-close"));
+  document.getElementById("received-history-button")
+    .addEventListener("click", (event) => modal.open(event.currentTarget));
+})();
+
 /* ---------- Component explanation modal ----------
-   Breakdown terms in "How each rate is built" open a modal whose
+   Breakdown pills in "How each rate is built" open a modal whose
    content is cloned from the definitions section's component table
    (data-component-row), so the explanation has a single source. */
 (function initComponentModal() {
   const backdrop = document.getElementById("component-modal-backdrop");
   const title = document.getElementById("component-modal-title");
   const body = document.getElementById("component-modal-body");
-  const closeButton = document.getElementById("component-modal-close");
   const fullLink = document.getElementById("component-modal-full");
-  let opener = null;
-
-  function closeModal() {
-    backdrop.hidden = true;
-    if (opener) opener.focus();
-    opener = null;
-  }
+  const modal = wireModal(
+    backdrop, document.getElementById("component-modal-close"));
+  let lastKey = null;
 
   function openModal(key, button) {
     const row = document.querySelector(`[data-component-row="${key}"]`);
     if (!row) return;
-    opener = button;
+    lastKey = key;
     const cells = row.querySelectorAll("td");
     // First cell is "Name<br>rate"; render as "Name — rate".
-    title.textContent = cells[0].innerText.replace(/\s*\n\s*/, " — ");
+    // textContent, not innerText: the row sits in a closed accordion.
+    title.textContent = cells[0].textContent
+      .replace(/\s+/g, " ").trim()
+      .replace(/\s*(\d+\.\d+%)$/, " — $1");
     const list = document.createElement("dl");
     [["Set by", cells[1]], ["Where the money goes", cells[2]]].forEach(
       ([label, cell]) => {
@@ -823,48 +912,25 @@ async function init() {
       link.target = "_blank";
       link.rel = "noopener noreferrer";
     });
-    backdrop.hidden = false;
-    closeButton.focus();
+    modal.open(button);
   }
 
-  document.querySelectorAll(".component-link").forEach((button) =>
+  document.querySelectorAll(".component-pill").forEach((button) =>
     button.addEventListener("click", () =>
       openModal(button.dataset.component, button)
     )
   );
-  closeButton.addEventListener("click", closeModal);
-  backdrop.addEventListener("click", (event) => {
-    if (event.target === backdrop) closeModal();
-  });
   fullLink.addEventListener("click", (event) => {
     event.preventDefault();
-    closeModal();
+    modal.close();
+    // Auto-open the accordion section(s) the explanation came from.
+    openAccordionFor(document.getElementById("definitions-components"));
+    if (lastKey === "state") {
+      openAccordionFor(document.getElementById("definitions-state-split"));
+    }
     document
       .getElementById("definitions")
       .scrollIntoView({ behavior: scrollBehavior(), block: "start" });
-  });
-  document.addEventListener("keydown", (event) => {
-    if (backdrop.hidden) return;
-    if (event.key === "Escape") {
-      closeModal();
-      return;
-    }
-    if (event.key !== "Tab") return;
-    // Visible only: links inside a closed <details> are not tabbable.
-    const focusable = Array.from(
-      backdrop.querySelectorAll(
-        'button, a[href], summary, [tabindex]:not([tabindex="-1"])'
-      )
-    ).filter((el) => el.getClientRects().length > 0);
-    const first = focusable[0];
-    const last = focusable[focusable.length - 1];
-    if (event.shiftKey && document.activeElement === first) {
-      event.preventDefault();
-      last.focus();
-    } else if (!event.shiftKey && document.activeElement === last) {
-      event.preventDefault();
-      first.focus();
-    }
   });
 })();
 

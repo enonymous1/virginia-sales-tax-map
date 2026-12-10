@@ -42,12 +42,14 @@ dataset published alongside it.
 - Detail panel with stacked component breakdown, tax on a $100 purchase,
   the 1% grocery/hygiene rate, shareable `?locality=spotsylvania-county`
   deep links, and a "What [locality] received" section: FY2025 education
-  return + local option with FY2021–FY2024 history (Virginia Tax annual
-  report Table 4.3).
-- Plain-language definitions — what the tax applies to, who sets and
-  enforces each component, and where the money goes (including the
-  split inside the state 4.3%) — plus scope notes, the 2027
-  voter-approved local-option caveat, and cited sources. Longer version:
+  return + local option, with FY2021–FY2024 history in a dialog
+  (Virginia Tax annual report Table 4.3).
+- Plain-language definitions in expandable accordion sections — what
+  the tax applies to, who sets and enforces each component, and where
+  the money goes (including the split inside the state 4.3%) — plus
+  scope notes, the 2027 voter-approved local-option caveat, and cited
+  sources. Rate-breakdown components are pill buttons opening an
+  explanation dialog. Longer version:
   [docs/definitions.md](docs/definitions.md).
 - Light/Dark/Auto theme picker (single icon button — sun/moon/half-circle — with icon + label dropdown) — Auto by
   default, follows the OS live;

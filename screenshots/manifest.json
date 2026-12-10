@@ -1,5 +1,5 @@
 {
-  "captured_at": "2026-12-09",
+  "captured_at": "2026-12-10",
   "tool": "Playwright Chromium headless, real local serve of the repo (tools/serve.py)",
   "screenshots": [
     {
@@ -7,16 +7,16 @@
       "viewport": "1440x900",
       "theme": "dark",
       "page": "/?locality=spotsylvania-county",
-      "sha256": "8f90cf563fe3a29900e696e608984e1ace73a72d326d89d171576c4140cb6c6d",
-      "bytes": 190325
+      "sha256": "2b0c37009ab2687734c21fbdd28f336fec54effa503fad32123663daca692f78",
+      "bytes": 208035
     },
     {
       "file": "desktop-light.png",
       "viewport": "1440x900",
       "theme": "light",
       "page": "/?locality=spotsylvania-county",
-      "sha256": "8ac00df6be1701be3a7a2388b799ca969931e74897d2b183710b0ecd2438bd0a",
-      "bytes": 181660
+      "sha256": "2cb20010cec8be8bc59e08b4b6c319f16b20a7ae4a3d996226ccabf121648e0c",
+      "bytes": 198839
     },
     {
       "file": "mobile-dark.png",
