@@ -1,6 +1,6 @@
 # Workflows
 
-Three GitHub Actions workflows live in `.github/workflows/`. Every action
+Five GitHub Actions workflows live in `.github/workflows/`. Every action
 below was verified against its real repository and current major version
 before shipping (checked 2026-12-09).
 
@@ -58,3 +58,22 @@ GitHub-hosted runners — no extra action needed) with findings and the
 manual verification checklist. Least-privilege permissions
 (`contents: read`, `issues: write`); it never edits data or opens a
 rate-changing PR. See [updating-rates.md](updating-rates.md).
+
+## Check for fiscal updates (`check-fiscal-updates.yml`)
+
+Monthly on the 3rd at 14:17 UTC in November–February (when Virginia
+Tax's annual report for the fiscal year ended June 30 has
+historically appeared) plus manual dispatch. Runs
+`tools/check_fiscal_updates.py` against the
+[annual-reports index](https://www.tax.virginia.gov/annual-reports)
+and compares the newest report with `data/fiscal_history.csv`. No new
+report: green run with a step summary. New report: downloads the
+Excel edition, parses Tables 4.1/4.3 with a stdlib-only xlsx reader,
+and opens or updates one tracking issue (stable title, searched first
+via the `gh` CLI preinstalled on GitHub-hosted runners — no extra
+action needed) with the proposed CSV row, year-over-year diff, and
+the manual verification checklist, including refreshing the
+spending-details sources. Parse/fetch failures take the same issue
+path. Least-privilege permissions (`contents: read`, `issues:
+write`); it never edits data or opens a figure-changing PR. See
+[updating-fiscal-data.md](updating-fiscal-data.md).

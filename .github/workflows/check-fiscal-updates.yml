@@ -1,0 +1,80 @@
+name: Check for fiscal updates
+
+# Monthly watcher (November-February, when Virginia Tax's annual
+# report for the fiscal year ended June 30 has historically appeared)
+# for a new annual report. The checker
+# (tools/check_fiscal_updates.py) compares the newest report on the
+# annual-reports index with data/fiscal_history.csv; on a new report
+# it downloads the Excel edition, parses Tables 4.1/4.3, and emits the
+# proposed CSV row + year-over-year diff + verification checklist.
+#
+# It never edits data. On no new report this run is green with a step
+# summary. On a new report, parse failure, or fetch failure it opens
+# or updates ONE tracking issue (stable title, searched first;
+# comments instead of duplicating). A human verifies the figures and
+# refreshes the spending-details sources before any data change — no
+# auto-PR changes money figures. See docs/updating-fiscal-data.md.
+#
+# Note: scheduled workflows only run on the default branch of a repo
+# with Actions enabled, so this starts working after the first push.
+
+on:
+  schedule:
+    - cron: "17 14 3 11,12,1,2 *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: check-fiscal-updates
+  cancel-in-progress: false
+
+jobs:
+  check:
+    name: Check Virginia Tax annual report
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Run fiscal update checker
+        id: checker
+        run: |
+          set +e
+          python3 tools/check_fiscal_updates.py --output-md findings.md
+          code=$?
+          echo "exit_code=$code" >> "$GITHUB_OUTPUT"
+          cat findings.md >> "$GITHUB_STEP_SUMMARY"
+          # 0 = no new report. 2/3/4 are handled by the issue step
+          # below; the automation itself succeeded, so do not fail
+          # the run.
+          exit 0
+
+      - name: Open or update tracking issue
+        if: steps.checker.outputs.exit_code != '0'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EXIT_CODE: ${{ steps.checker.outputs.exit_code }}
+        run: |
+          title="Virginia Tax annual report check: action needed"
+          existing="$(gh issue list --state open \
+            --search "in:title \"$title\"" \
+            --json number,title \
+            --jq "[.[] | select(.title == \"$title\")][0].number // empty")"
+          {
+            echo "Automated check run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+            echo "Checker exit code: $EXIT_CODE (2 = new report, 3 = fetch failure, 4 = parse failure)"
+            echo
+            cat findings.md
+          } > issue-body.md
+          if [ -n "$existing" ]; then
+            echo "Updating existing issue #$existing"
+            gh issue comment "$existing" --body-file issue-body.md
+          else
+            echo "Creating tracking issue"
+            gh issue create --title "$title" --body-file issue-body.md
+          fi

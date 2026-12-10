@@ -66,6 +66,13 @@ this project adheres to [Semantic Versioning](https://semver.org/).
   `data/locality_distributions.csv` (per-locality education return +
   local option, 133 localities × 5 years, sums validated against the
   report aggregates).
+- Fiscal update automation (`tools/check_fiscal_updates.py` +
+  `check-fiscal-updates.yml`): monthly November–February watcher for a
+  new Virginia Tax annual report; parses the Excel Tables 4.1/4.3
+  with a stdlib-only xlsx reader and opens one tracking issue with
+  the proposed `fiscal_history.csv` row, year-over-year diff, and
+  verification checklist (including spending-details source refresh).
+  Never edits data. Runbook: `docs/updating-fiscal-data.md`.
 
 ### Fixed
 

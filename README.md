@@ -110,7 +110,11 @@ A weekly GitHub Actions workflow watches Virginia Tax's published rate
 table for changes (especially the 2027 voter-approved local-option
 taxes) and opens a tracking issue if anything moves; it never edits
 rates itself. Updating rates is a data edit plus a test run — see
-[docs/updating-rates.md](docs/updating-rates.md).
+[docs/updating-rates.md](docs/updating-rates.md). A second workflow
+checks monthly (November–February) for a new Virginia Tax annual
+report, parses its Tables 4.1/4.3, and opens a tracking issue with
+the proposed fiscal-history row; it never edits figures itself — see
+[docs/updating-fiscal-data.md](docs/updating-fiscal-data.md).
 Workflows (CI, split validate/build/deploy Pages, tag releases) are
 documented in [docs/workflows.md](docs/workflows.md).
 
