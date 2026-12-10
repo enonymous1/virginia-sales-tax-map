@@ -35,3 +35,11 @@ this project adheres to [Semantic Versioning](https://semver.org/).
   boundary GeoJSON, stdlib-only build/validate/serve tools, pytest data
   integrity suite, CI, split validate/build/deploy Pages workflow, and
   tag-based releases with checksums.
+
+### Fixed
+
+- Region labels (Northern Virginia, Central Virginia, Hampton Roads,
+  Historic Triangle) now render in a dedicated layer above all locality
+  fills, highlights, and dimming. Selecting a locality previously
+  re-appended its path after the labels, so selected polygons covered
+  the label text.

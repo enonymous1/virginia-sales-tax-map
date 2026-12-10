@@ -141,6 +141,8 @@ const VIEW_H = 510;
 let localities = [];
 let bySlug = new Map();
 let pathsBySlug = new Map();
+let localityLayer = null; // <g> holding every locality path
+let labelLayer = null; // <g> holding region labels, always above paths
 let selectedSlug = null;
 let activeRegion = "all";
 let featuresByRegion = {};
@@ -248,6 +250,15 @@ function renderMap(features) {
   svg.dataset.transform = `${scale},${offsetX},${offsetY}`;
 
   const byFips = new Map(localities.map((loc) => [loc.fips, loc]));
+  // Dedicated layers, in paint order: locality fills/highlights first,
+  // region labels last so label text is never covered by a polygon.
+  // Selection raises a path only within localityLayer (see
+  // selectLocality), so it can never cross above the labels.
+  localityLayer = document.createElementNS(SVG_NS, "g");
+  localityLayer.classList.add("locality-layer");
+  labelLayer = document.createElementNS(SVG_NS, "g");
+  labelLayer.classList.add("region-label-layer");
+  labelLayer.setAttribute("aria-hidden", "true");
   const fragment = document.createDocumentFragment();
   for (const feature of features) {
     const loc = byFips.get(feature.properties.geoid);
@@ -285,7 +296,8 @@ function renderMap(features) {
     pathsBySlug.set(loc.slug, path);
     fragment.appendChild(path);
   }
-  svg.appendChild(fragment);
+  localityLayer.appendChild(fragment);
+  svg.appendChild(localityLayer);
 
   // Region labels at the centroid of each region's locality bbox centers.
   const labelRegions = ["northern-virginia", "central-virginia", "hampton-roads", "historic-triangle"];
@@ -302,8 +314,13 @@ function renderMap(features) {
     text.setAttribute("text-anchor", "middle");
     text.classList.add("region-label");
     text.textContent = REGION_LABELS[region];
-    svg.appendChild(text);
+    labelLayer.appendChild(text);
   }
+  // Labels paint above every locality fill, highlight, and dimming.
+  // (.region-label sets pointer-events: none, so they never block a
+  // click; the HTML tooltip is a sibling overlay with z-index, so it
+  // stays above the labels.)
+  svg.appendChild(labelLayer);
 
   fullView = { x: 0, y: 0, w: VIEW_W, h: VIEW_H };
   view = { ...fullView };
@@ -339,7 +356,11 @@ function selectLocality(slug, { scrollIfOffscreen = true } = {}) {
   const path = pathsBySlug.get(slug);
   if (path) {
     path.classList.add("is-selected");
-    svg.appendChild(path); // raise above neighbours
+    // Raise above neighbouring localities only — appending to the
+    // locality layer keeps the path below the region-label layer.
+    // (Appending to the <svg> here used to move selected paths after
+    // the labels, so their fills covered the label text.)
+    localityLayer.appendChild(path);
   }
 
   document.getElementById("detail-name").textContent = loc.locality;

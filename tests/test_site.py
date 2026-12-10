@@ -140,3 +140,22 @@ def test_selection_syncs_all_controls():
     assert "setRegion(loc.region, { zoom: false })" in APP_JS
     assert "history.replaceState" in APP_JS
     assert ".locality-index button.is-active" in STYLE
+
+
+def test_region_labels_render_above_locality_paths():
+    # Dedicated layers in paint order: locality paths first, region
+    # labels last, so label text is never covered by a polygon fill.
+    assert 'classList.add("locality-layer")' in APP_JS
+    assert 'classList.add("region-label-layer")' in APP_JS
+    assert APP_JS.index("svg.appendChild(localityLayer)") < APP_JS.index(
+        "svg.appendChild(labelLayer)"
+    )
+    assert "labelLayer.appendChild(text)" in APP_JS
+    # Selection raises a path only within the locality layer; appending
+    # it to the <svg> would move it after the labels and cover them.
+    assert "localityLayer.appendChild(path)" in APP_JS
+    assert "svg.appendChild(path)" not in APP_JS
+    # Labels never block clicks and carry a halo for legibility.
+    label_css = STYLE.split(".region-label {")[1].split("}")[0]
+    assert "pointer-events: none" in label_css
+    assert "paint-order: stroke" in label_css
