@@ -22,6 +22,20 @@ const RATE_CLASSES = { "5.3": "rate-53", "6.0": "rate-60", "6.3": "rate-63", "7.
 // Respect prefers-reduced-motion for programmatic scrolling.
 const scrollBehavior = () =>
   window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
+/* External links open in a new tab (so the map stays put); say so
+   for screen-reader users. Applied to static links on init and to
+   each modal's links when it opens (modal bodies are re-rendered). */
+function annotateExternalLinks(root = document) {
+  root.querySelectorAll('a[target="_blank"]').forEach((link) => {
+    if (link.dataset.newTabNoted) return;
+    link.dataset.newTabNoted = "true";
+    const note = document.createElement("span");
+    note.className = "sr-only";
+    note.textContent = " (opens in new tab)";
+    link.appendChild(note);
+  });
+}
+
 const COMPONENTS = [
   ["state_rate", "State tax", "seg-state"],
   ["local_rate", "Local tax", "seg-local"],
@@ -65,10 +79,26 @@ const COMPONENTS = [
   }
   apply(storedMode());
 
-  button.addEventListener("click", () => {
-    const open = menu.hidden;
-    menu.hidden = !open;
-    button.setAttribute("aria-expanded", String(open));
+  function openMenu(focusChecked) {
+    menu.hidden = false;
+    button.setAttribute("aria-expanded", "true");
+    if (focusChecked) {
+      (options.find((o) => o.getAttribute("aria-checked") === "true") ||
+        options[0]).focus();
+    }
+  }
+  function closeMenu() {
+    menu.hidden = true;
+    button.setAttribute("aria-expanded", "false");
+  }
+  button.addEventListener("click", (event) => {
+    if (menu.hidden) {
+      // Keyboard activation (Enter/Space, detail 0) moves focus into
+      // the menu like a native menu; a mouse click leaves focus put.
+      openMenu(event.detail === 0);
+    } else {
+      closeMenu();
+    }
   });
   options.forEach((option) =>
     option.addEventListener("click", () => {
@@ -77,21 +107,18 @@ const COMPONENTS = [
         localStorage.setItem(THEME_KEY, mode);
       } catch (e) { /* storage unavailable: apply for this visit only */ }
       apply(mode);
-      menu.hidden = true;
-      button.setAttribute("aria-expanded", "false");
+      closeMenu();
       button.focus();
     })
   );
   document.addEventListener("click", (event) => {
     if (!menu.hidden && !event.target.closest(".theme-picker")) {
-      menu.hidden = true;
-      button.setAttribute("aria-expanded", "false");
+      closeMenu();
     }
   });
   document.addEventListener("keydown", (event) => {
     if (event.key === "Escape" && !menu.hidden) {
-      menu.hidden = true;
-      button.setAttribute("aria-expanded", "false");
+      closeMenu();
       button.focus();
     }
   });
@@ -110,11 +137,16 @@ const COMPONENTS = [
     }
   });
   button.addEventListener("keydown", (event) => {
-    if (event.key === "ArrowDown" && menu.hidden) {
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
       event.preventDefault();
-      menu.hidden = false;
-      button.setAttribute("aria-expanded", "true");
-      (options.find((o) => o.getAttribute("aria-checked") === "true") || options[0]).focus();
+      // Opens the menu if closed; if already open (e.g. after Enter
+      // or a mouse click), moves focus in instead of doing nothing.
+      openMenu(true);
+      if (event.key === "ArrowUp") {
+        const checked = options.findIndex(
+          (o) => o.getAttribute("aria-checked") === "true");
+        options[(checked - 1 + options.length) % options.length].focus();
+      }
     }
   });
 })();
@@ -163,6 +195,17 @@ let closeLocalityList = () => {};
 // sync whenever selection/text changes outside the combobox.
 let syncComboboxClear = () => {};
 let featuresByRegion = {};
+let mapRovingSlug = null; // the one map path in the tab order
+function setMapRoving(slug) {
+  mapRovingSlug = slug;
+  for (const [pathSlug, path] of pathsBySlug) {
+    path.setAttribute("tabindex", pathSlug === slug ? "0" : "-1");
+  }
+}
+function sortedLocalities() {
+  return [...localities].sort((a, b) =>
+    a.locality.localeCompare(b.locality));
+}
 let fullView = null; // {x, y, w, h} in projected units
 let view = null;
 
@@ -292,7 +335,10 @@ function renderMap(features) {
     path.classList.add("locality");
     path.dataset.slug = loc.slug;
     path.dataset.region = loc.region;
-    path.setAttribute("tabindex", "0");
+    // Roving tabindex: one tab stop for the whole map, arrows move
+    // between localities (see keydown below). 133 tab stops would
+    // bury everything below the map for keyboard users.
+    path.setAttribute("tabindex", "-1");
     path.setAttribute("role", "button");
     path.setAttribute(
       "aria-label",
@@ -302,10 +348,32 @@ function renderMap(features) {
     title.textContent = `${loc.locality} — ${formatRate(loc.combined_rate)}`;
     path.appendChild(title);
     path.addEventListener("click", () => selectLocality(loc.slug));
+    path.addEventListener("focus", () => setMapRoving(loc.slug));
     path.addEventListener("keydown", (event) => {
+      const ordered = sortedLocalities();
+      const at = ordered.findIndex((l) => l.slug === loc.slug);
+      let next = null;
       if (event.key === "Enter" || event.key === " ") {
         event.preventDefault();
-        selectLocality(loc.slug);
+        selectLocality(loc.slug, { focusDetail: true });
+        return;
+      } else if (event.key === "ArrowRight" || event.key === "ArrowDown") {
+        next = ordered[(at + 1) % ordered.length];
+      } else if (event.key === "ArrowLeft" || event.key === "ArrowUp") {
+        next = ordered[(at - 1 + ordered.length) % ordered.length];
+      } else if (event.key === "PageDown") {
+        next = ordered[Math.min(at + 10, ordered.length - 1)];
+      } else if (event.key === "PageUp") {
+        next = ordered[Math.max(at - 10, 0)];
+      } else if (event.key === "Home") {
+        next = ordered[0];
+      } else if (event.key === "End") {
+        next = ordered[ordered.length - 1];
+      }
+      if (next) {
+        event.preventDefault();
+        setMapRoving(next.slug);
+        pathsBySlug.get(next.slug)?.focus();
       }
     });
     path.addEventListener("mousemove", (event) => showTooltip(event, loc));
@@ -338,6 +406,8 @@ function renderMap(features) {
   // click; the HTML tooltip is a sibling overlay with z-index, so it
   // stays above the labels.)
   svg.appendChild(labelLayer);
+  const firstLocality = sortedLocalities()[0];
+  if (firstLocality) setMapRoving(firstLocality.slug);
 
   fullView = { x: 0, y: 0, w: VIEW_W, h: VIEW_H };
   view = { ...fullView };
@@ -393,21 +463,25 @@ function renderReceived(loc) {
   }
   const years = [...entry.years].sort((a, b) => a.fiscal_year - b.fiscal_year);
   const latest = years[years.length - 1];
-  const prior = years.slice(0, -1);
   document.getElementById("received-title").textContent =
     `What ${loc.locality} received`;
   document.getElementById("history-modal-title").textContent =
     `${loc.locality} — history & how this works`;
-  document.getElementById("received-total").textContent = formatDollars(
-    latest.education_return + latest.local_option
-  );
+  // Headline aggregates abbreviated like every other layer
+  // ($61.4M, not $61,373,370 beside $777.2M); exact in title/label.
+  const setReceived = (id, value) => {
+    const el = document.getElementById(id);
+    el.textContent = formatDollarsShort(value);
+    el.title = formatDollarsExact(value);
+    el.setAttribute("aria-label", formatDollarsExact(value));
+  };
+  setReceived("received-total",
+    latest.education_return + latest.local_option);
   document.getElementById("received-total-label").textContent =
     `in FY${latest.fiscal_year}`;
-  document.getElementById("received-education").textContent =
-    formatDollars(latest.education_return);
-  document.getElementById("received-local").textContent =
-    formatDollars(latest.local_option);
-  document.getElementById("received-history").innerHTML = prior
+  setReceived("received-education", latest.education_return);
+  setReceived("received-local", latest.local_option);
+  document.getElementById("received-history").innerHTML = years
     .map(
       (year) =>
         `<tr><th scope="row">FY${year.fiscal_year}</th>` +
@@ -508,7 +582,7 @@ function renderSchools(loc) {
   }
   const d = entry.division;
   const parts = [`${formatCount(d.schools)} schools`];
-  if (d.adm) parts.push(`${formatCount(d.adm)} ADM`);
+  if (d.adm) parts.push(`${formatCount(d.adm)} students`);
   if (d.teachers_fte) parts.push(`${formatFte(d.teachers_fte)} teachers`);
   counters.textContent = parts.join(" · ");
   counters.hidden = false;
@@ -546,7 +620,7 @@ function renderSchoolModal(loc, entry) {
   if (entry.note) html += `<p class="school-note">${entry.note}</p>`;
   html += `<dl class="school-counters-grid">` +
     counter("Schools", formatCount(d.schools)) +
-    counter("Students (ADM)", d.adm ? formatCount(d.adm) : null) +
+    counter("Students (average daily membership)", d.adm ? formatCount(d.adm) : null) +
     counter("Teachers (FTE)", d.teachers_fte ? formatFte(d.teachers_fte) : null) +
     counter("Total staff positions", totalStaff ? formatFte(totalStaff) : null) +
     counter("Avg teacher salary",
@@ -696,7 +770,7 @@ function renderLocalGov(loc) {
   }
   if (entry.status !== "reported") {
     counters.textContent =
-      `FY${entry.fiscal_year}: not reported to the APA yet`;
+      `FY${entry.fiscal_year}: not reported to the state auditor yet`;
   } else {
     counters.textContent =
       `FY${entry.fiscal_year}: ` +
@@ -734,7 +808,7 @@ function renderLocalGovModal(loc, entry) {
       `Public Accounts as of the amended Comparative Report ` +
       `(October 5, 2026), so this layer has no revenue or spending ` +
       `figures for it. They are shown as unavailable rather than ` +
-      `estimated; the APA plans a further amended report once the ` +
+      `estimated; the Auditor of Public Accounts plans a further amended report once the ` +
       `delayed localities report.</p>` + sourceNote;
     return;
   }
@@ -901,8 +975,8 @@ function renderTransportation(loc) {
     return;
   }
   counters.textContent = entry.project_count === 0
-    ? `SYIP FY27–32: no projects assigned in the dataset`
-    : `SYIP FY27–32: ${formatCount(entry.project_count)} ` +
+    ? `Transportation plan FY27–32: no projects assigned in the dataset`
+    : `Transportation plan FY27–32: ${formatCount(entry.project_count)} ` +
       `projects · ${formatDollarsShort(entry.syip_allocations)} programmed`;
   counters.hidden = false;
   button.hidden = false;
@@ -1001,9 +1075,12 @@ function renderTransportationModal(loc, entry) {
           `<td>${escapeHtml(project.status)}</td></tr>`;
       }).join("") +
       `</tbody></table></div>` +
-      `<p class="school-note">Descriptions are VDOT's, truncated in ` +
-      `the source at 60 characters. “Allocations” is cumulative; the ` +
-      `FY27–32 line under it is the programmed slice of this SYIP.</p>`;
+      `<p class="school-note">Descriptions and statuses are VDOT's, ` +
+      `truncated in the source at 60 characters. UPC is VDOT's ` +
+      `project ID; phase/status shorthand includes PE (preliminary ` +
+      `engineering), RW (right of way), and CN (construction). ` +
+      `“Allocations” is cumulative; the FY27–32 line under it is the ` +
+      `programmed slice of this six-year plan (SYIP).</p>`;
   }
   html += planNote + sourceNote;
   body.innerHTML = html;
@@ -1116,7 +1193,7 @@ function flowModel(loc) {
     govMix || [{
       label: `${loc.locality} general fund (spending mix unavailable)`,
       amount: loc.local_rate,
-      basis: "Pooled in the general fund; locality had not reported FY2025 spending to the APA",
+      basis: "Pooled in the general fund; locality had not reported FY2025 spending to the state auditor",
     }]);
 
   if (loc.regional_rate > 0) {
@@ -1294,7 +1371,8 @@ function renderFlow(loc) {
    and deep links: every path syncs the detail panel, map highlight,
    search box, index active state, region chips, and the ?locality= URL
    identically. */
-function selectLocality(slug, { scrollIfOffscreen = true } = {}) {
+function selectLocality(slug,
+    { scrollIfOffscreen = true, focusDetail = false } = {}) {
   const loc = bySlug.get(slug);
   if (!loc) return;
   if (selectedSlug && pathsBySlug.has(selectedSlug)) {
@@ -1342,7 +1420,9 @@ function selectLocality(slug, { scrollIfOffscreen = true } = {}) {
     `$${loc.combined_rate.toFixed(2)}`;
   document.getElementById("detail-grocery").textContent = formatRate(loc.grocery_rate);
   const detailCode = document.getElementById("detail-fips");
-  detailCode.textContent = `Locality code ${loc.locality_code} · FIPS ${loc.fips}`;
+  detailCode.textContent =
+    `Virginia locality code ${loc.locality_code} · ` +
+    `Census FIPS code ${loc.fips}`;
   detailCode.hidden = false;
   renderReceived(loc);
   renderSchools(loc);
@@ -1374,11 +1454,19 @@ function selectLocality(slug, { scrollIfOffscreen = true } = {}) {
   }
   history.replaceState(null, "", `?locality=${loc.slug}`);
 
-  // Scroll the detail panel into view only when it is off-screen, so
-  // click, search, index, and keyboard all behave the same.
+  setMapRoving(loc.slug);
+  // Scroll the detail panel into view only when it is off-screen.
+  // Keyboard/search selection also moves focus to the detail
+  // heading: scrolling away from a focus point left on the search
+  // box (now off-screen) strands keyboard/screen-reader users.
   const detail = document.getElementById("detail");
   const rect = detail.getBoundingClientRect();
-  if (scrollIfOffscreen && (rect.bottom < 0 || rect.top > window.innerHeight)) {
+  if (focusDetail) {
+    document.getElementById("detail-name")
+      .focus({ preventScroll: true });
+  }
+  if ((scrollIfOffscreen || focusDetail) &&
+      (rect.bottom < 0 || rect.top > window.innerHeight)) {
     detail.scrollIntoView({ behavior: scrollBehavior(), block: "nearest" });
   }
 }
@@ -1410,7 +1498,7 @@ function clearSelection() {
   syncComboboxClear();
 }
 
-function setRegion(region, { zoom = true } = {}) {
+function setRegion(region, { zoom = true, announce = false } = {}) {
   activeRegion = region;
   document.querySelectorAll(".region-chips .chip").forEach((chip) => {
     const isActive = chip.dataset.region === region;
@@ -1423,6 +1511,15 @@ function setRegion(region, { zoom = true } = {}) {
       "is-dimmed",
       region !== "all" && loc.region !== region
     );
+  }
+  if (announce) {
+    const count = region === "all"
+      ? localities.length
+      : localities.filter((loc) => loc.region === region).length;
+    const label = region === "all" ? "All Virginia" : REGION_LABELS[region];
+    document.getElementById("region-status").textContent =
+      `${label}: ${count} ${count === 1 ? "locality" : "localities"} ` +
+      (region === "all" ? "shown." : "highlighted.");
   }
   if (!zoom) return;
   if (region === "all" || region === "general") {
@@ -1445,8 +1542,11 @@ function renderIndex() {
     )
     .join("");
   list.querySelectorAll("button[data-slug]").forEach((button) =>
-    button.addEventListener("click", () =>
-      selectLocality(button.dataset.slug)
+    button.addEventListener("click", (event) =>
+      // Keyboard activation (detail 0) moves focus to the detail;
+      // a mouse click keeps the reader's place in the index.
+      selectLocality(button.dataset.slug,
+        { focusDetail: event.detail === 0 })
     )
   );
 }
@@ -1656,7 +1756,7 @@ function initCombobox() {
   function choose(loc) {
     if (!loc) return;
     close();
-    selectLocality(loc.slug);
+    selectLocality(loc.slug, { focusDetail: true });
   }
 
   // Refocusing the input after clear/toggle-close must not reopen
@@ -1794,7 +1894,7 @@ async function init() {
     const loc = localities.find(
       (l) => l.locality.toLowerCase() === wanted || l.slug === wanted
     );
-    if (loc) selectLocality(loc.slug);
+    if (loc) selectLocality(loc.slug, { focusDetail: true });
   });
 
   const byFips = new Map(localities.map((loc) => [loc.fips, loc]));
@@ -1804,7 +1904,8 @@ async function init() {
     if (region) (featuresByRegion[region] ||= []).push(feature);
   }
   document.querySelectorAll(".region-chips .chip").forEach((chip) =>
-    chip.addEventListener("click", () => setRegion(chip.dataset.region))
+    chip.addEventListener("click", () =>
+      setRegion(chip.dataset.region, { announce: true }))
   );
 
   document.getElementById("zoom-in").addEventListener("click", () => zoomBy(0.6));
@@ -1912,16 +2013,30 @@ async function init() {
   svg.addEventListener("pointercancel", (event) => endPointer(event, true));
 
   const filter = document.getElementById("index-filter");
+  const filterStatus = document.getElementById("index-filter-status");
   filter.addEventListener("input", () => {
     const wanted = filter.value.trim().toLowerCase();
+    let shown = 0;
     document.querySelectorAll("#locality-index li").forEach((item) => {
       item.hidden = wanted !== "" && !item.textContent.toLowerCase().includes(wanted);
+      if (!item.hidden) shown += 1;
     });
+    filterStatus.textContent = shown === 0
+      ? `No localities match “${filter.value.trim()}”.`
+      : `${shown} ${shown === 1 ? "locality" : "localities"}`;
   });
 
+  annotateExternalLinks();
   const initial = new URLSearchParams(location.search).get("locality");
   if (initial && bySlug.has(initial)) {
     selectLocality(initial, { scrollIfOffscreen: false });
+  } else if (initial) {
+    const notice = document.getElementById("deep-link-notice");
+    notice.textContent =
+      `We couldn't find a locality called “${initial}” — ` +
+      `search above or pick from the map or A–Z index.`;
+    notice.hidden = false;
+    history.replaceState(null, "", window.location.pathname);
   }
 }
 
@@ -1972,6 +2087,7 @@ function wireModal(backdrop, closeButton) {
   }
   function open(button) {
     opener = button;
+    annotateExternalLinks(backdrop);
     backdrop.hidden = false;
     closeButton.focus();
   }

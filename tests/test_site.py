@@ -335,7 +335,8 @@ def test_horizontal_detail_strip_and_themed_scrollbars():
     layout_css = STYLE.split(".map-layout {")[1].split("}")[0]
     assert "grid-template-columns: minmax(0, 1fr);" in layout_css
     assert "20rem" not in layout_css
-    assert "position: sticky" not in STYLE
+    # Map card itself is not sticky (modal headers are, by design).
+    assert "position: sticky" not in STYLE.split(".map-card")[1].split("}")[0]
     assert "width: min(100%, 1050px)" in STYLE
     body_css = STYLE.split("#detail-body {")[1].split("}")[0]
     assert "display: grid" in body_css
@@ -585,7 +586,7 @@ def test_locality_received_panel():
     # History lives in a modal, not an inline expanding details in the
     # detail card (expansion stretched the map card).
     assert 'id="received-history-button"' in INDEX
-    assert ">FY21–24 history</button>" in INDEX
+    assert ">History FY21–25</button>" in INDEX
     assert "FY2021–FY2024 history &amp; how this works" not in INDEX
     assert 'id="history-modal-backdrop"' in INDEX
     assert 'aria-labelledby="history-modal-title"' in INDEX
@@ -640,7 +641,7 @@ def test_local_gov_layer():
     assert "pooled in the locality's general fund" in APP_JS
     assert "Education overlaps the school" in APP_JS
     assert "Do not" in APP_JS and "add the two layers together" in APP_JS
-    assert "not reported to the APA yet" in APP_JS
+    assert "not reported to the state auditor yet" in APP_JS
     assert "shown as unavailable rather than" in APP_JS
     assert 'href="data/local_government.csv"' in INDEX
     assert "comparative-reports/24854" in INDEX
@@ -843,3 +844,59 @@ def test_map_does_not_trap_page_scrolling():
     assert "const pointers = new Map();" in APP_JS
     assert 'addEventListener("pointercancel"' in APP_JS
     assert "Ctrl+scroll, pinch" in INDEX
+
+
+def test_review_accessibility_and_polish():
+    # Focus moves to the detail heading on search/keyboard select.
+    assert 'id="detail-name" tabindex="-1"' in INDEX
+    assert "focusDetail" in APP_JS
+    assert 'getElementById("detail-name")' in APP_JS
+    # Roving tabindex: one map tab stop, arrows/Home/End move.
+    assert 'path.setAttribute("tabindex", "-1")' in APP_JS
+    assert "setMapRoving" in APP_JS
+    for key in ("ArrowRight", "ArrowLeft", "Home", "End", "PageDown"):
+        assert key in APP_JS
+    # Skip links past the map.
+    assert 'class="skip-link" href="#detail"' in INDEX
+    assert 'class="skip-link" href="#definitions"' in INDEX
+    # Theme menu: keyboard open focuses the checked item.
+    assert "openMenu(event.detail === 0)" in APP_JS
+    assert "openMenu(true)" in APP_JS
+    # Jargon glossed at point of use.
+    assert "students`" in APP_JS
+    assert " ADM`" not in APP_JS
+    assert "Transportation plan FY27" in APP_JS
+    assert "Census FIPS code" in APP_JS
+    assert "UPC is VDOT" in APP_JS
+    # Freshness + disclaimer near the tagline, hint under chips.
+    assert 'class="freshness"' in INDEX
+    assert "Rates checked December 9, 2026" in INDEX
+    assert 'class="select-hint"' in INDEX
+    # Chip group renamed + live announcement.
+    assert 'aria-label="Highlight localities"' in INDEX
+    assert 'id="region-status" class="sr-only" aria-live="polite"' in INDEX
+    assert "localities highlighted" in APP_JS or "highlighted." in APP_JS
+    # Sticky modal headers (title + close stay while scrolling).
+    assert INDEX.count('class="modal-header"') == 6
+    assert ".modal-header {" in STYLE
+    assert "position: sticky;" in STYLE.split(".modal-header {")[1].split("}")[0]
+    # Touch targets >= 40px for index rows / combobox buttons.
+    assert "min-height: 2.5rem" in STYLE
+    # Bad deep link + index filter feedback.
+    assert 'id="deep-link-notice"' in INDEX
+    assert "couldn't find a locality" in APP_JS
+    assert 'id="index-filter-status"' in INDEX
+    assert "No localities match" in APP_JS
+    # External links announce the new tab to screen readers.
+    assert "annotateExternalLinks" in APP_JS
+    assert "(opens in new tab)" in APP_JS
+    # Duplicate headings deduped.
+    assert "<h3>Local government</h3>" not in INDEX
+    assert "<h3>Sources &amp; datasets</h3>" not in INDEX
+    # Mobile: action buttons above context counters.
+    mobile = STYLE.split("@media (max-width: 860px)")[1]
+    assert ".detail-actions { order: 3; }" in mobile
+    assert ".detail-context { order: 4; }" in mobile
+    # Cache-bust bumped with the markup/JS/CSS changes.
+    assert "style.css?v=20261210g" in INDEX
+    assert "app.js?v=20261210g" in INDEX

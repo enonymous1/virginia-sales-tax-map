@@ -8,6 +8,27 @@ this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- Accessibility/usability review pass: selecting via search or
+  keyboard now moves focus to the detail heading instead of
+  scrolling away from the search box; the map is one tab stop
+  (roving tabindex, arrows/Home/End/PageUp/PageDown move between
+  localities, Enter selects) with skip links past the map; the
+  theme menu focuses the checked item on keyboard open and arrows
+  work from the button. Detail-card jargon glossed (students, not
+  ADM; transportation plan, not SYIP; Census FIPS code), rates-
+  checked/not-tax-advice line moved up by the tagline, select hint
+  under the highlight chips (group renamed, selections announced
+  with counts), sticky modal headers, consistent abbreviated
+  dollar formats (history button now "History FY21–25" and the
+  table includes FY2025), 40px+ touch targets for index rows and
+  combobox buttons, bad `?locality=` links show a notice, index
+  filter announces its count, external links announce "(opens in
+  new tab)" to screen readers, duplicate headings deduped,
+  VDOT UPC/PE/RW/CN glossed, and mobile detail action buttons sit
+  above the context counters.
+
+### Fixed
+
 - Page scrolling no longer locks up over the map. The map's wheel
   handler used to `preventDefault` every wheel event (zooming
   instead), and `touch-action: none` trapped one-finger touch

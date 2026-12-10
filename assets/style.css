@@ -156,6 +156,7 @@ summary:focus-visible, path.locality:focus-visible {
 }
 h1 { margin: 0; font-size: 1.7rem; line-height: 1.2; }
 .tagline { margin: 0.25rem 0 0; color: var(--muted); max-width: 42rem; }
+.freshness { margin: 0.2rem 0 0; color: var(--muted); font-size: 0.88rem; }
 
 .sr-only {
   position: absolute;
@@ -265,7 +266,7 @@ main {
   display: block;
   width: 100%;
   min-width: 0;
-  padding-right: 5.2rem;
+  padding-right: 5.7rem;
 }
 /* Clear (×) and chevron are real buttons inside the field's right
    edge — the chevron used to be a pointer-events:none span, which
@@ -278,8 +279,8 @@ main {
   transform: translateY(-50%);
   display: grid;
   place-items: center;
-  width: 2.25rem;
-  height: 2.5rem;
+  width: 2.5rem;
+  height: 2.75rem;
   padding: 0;
   background: transparent;
   border: 0;
@@ -291,7 +292,7 @@ main {
   cursor: pointer;
 }
 .combobox-toggle { right: 0.25rem; }
-.combobox-clear { right: 2.55rem; font-size: 1.35rem; }
+.combobox-clear { right: 2.8rem; font-size: 1.35rem; }
 .combobox-clear[hidden] { display: none; }
 .combobox-clear:hover,
 .combobox-toggle:hover {
@@ -390,6 +391,15 @@ main {
   .combobox-region { display: none; }
 }
 .region-chips { display: flex; flex-wrap: wrap; gap: 0.45rem; }
+.select-hint {
+  flex-basis: 100%; margin: 0; color: var(--muted); font-size: 0.92rem;
+}
+.deep-link-notice {
+  flex-basis: 100%; margin: 0; padding: 0.6rem 0.9rem;
+  border: 1px solid var(--accent); border-radius: 0.5rem;
+  background: var(--surface); color: var(--text);
+}
+.deep-link-notice[hidden] { display: none; }
 .chip.is-active {
   background: var(--accent);
   border-color: var(--accent);
@@ -554,6 +564,10 @@ path.locality.is-dimmed { opacity: var(--dim-opacity); }
    or clearing does not shift the panels below. */
 .detail-card { padding: 0.9rem 1.1rem; min-height: 29.75rem; }
 .detail-card h2 { margin-top: 0; margin-bottom: 0.3rem; }
+#detail-name:focus-visible {
+  outline: 3px solid var(--focus); outline-offset: 3px;
+  border-radius: 0.3rem;
+}
 .detail-summary { color: var(--muted); margin: 0; }
 .detail-code { color: var(--muted); font-size: 0.82rem; margin: 0.15rem 0 0; }
 .detail-rate { font-size: 2.1rem; font-weight: 800; margin: 0.45rem 0 0.15rem; }
@@ -695,7 +709,8 @@ path.locality.is-dimmed { opacity: var(--dim-opacity); }
   font-weight: 600;
   font-size: 0.88rem;
   border-radius: 0.3rem;
-  padding: 0.35rem 0.15rem;
+  padding: 0.55rem 0.15rem;
+  min-height: 2.5rem;
 }
 .spending-details summary:hover { text-decoration: underline; }
 .spending-details summary:focus-visible {
@@ -711,6 +726,7 @@ path.locality.is-dimmed { opacity: var(--dim-opacity); }
 .state-split .spending-details { border-top: 1px solid var(--border); padding-top: 0.45rem; }
 
 .index-controls { margin-bottom: 0.8rem; }
+.index-filter-status { color: var(--muted); font-size: 0.9rem; margin: 0.35rem 0 0; }
 .locality-index {
   list-style: none;
   margin: 0;
@@ -722,8 +738,9 @@ path.locality.is-dimmed { opacity: var(--dim-opacity); }
 .locality-index button {
   background: none;
   border: 0;
-  padding: 0.3rem 0.2rem;
-  min-height: 2rem;
+  padding: 0.45rem 0.3rem;
+  min-height: 2.5rem;
+  width: 100%;
   font: inherit;
   color: var(--text);
   cursor: pointer;
@@ -908,17 +925,28 @@ path.locality.is-dimmed { opacity: var(--dim-opacity); }
   border: 1px solid var(--border);
   border-radius: 0.75rem;
   box-shadow: var(--shadow);
-  padding: 1.25rem 1.5rem;
+  padding: 0 1.5rem 1.25rem;
   width: 100%;
   max-width: min(92vw, 61.25rem);
   max-height: 85vh;
   overflow-y: auto;
 }
-.modal h2 { margin-top: 0; padding-right: 2rem; }
+.modal-header {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 1rem 0 0.75rem;
+  margin-bottom: 1rem;
+}
+.modal-header h2 { margin: 0; }
 .modal-close {
-  position: absolute;
-  top: 0.6rem;
-  right: 0.6rem;
+  flex: none;
   background: none;
   border: 0;
   border-radius: 0.4rem;
@@ -948,7 +976,9 @@ path.locality.is-dimmed { opacity: var(--dim-opacity); }
 @media (max-width: 860px) {
   /* Detail columns stack; placeholder footprint relaxes (a full
      selected-height empty card would dominate a phone screen). */
-  #detail-body { grid-template-columns: minmax(0, 1fr); }
+  #detail-body { display: flex; flex-direction: column; }
+  .detail-actions { order: 3; }
+  .detail-context { order: 4; }
   .detail-col + .detail-col {
     border-left: 0;
     padding-left: 0;
