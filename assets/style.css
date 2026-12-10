@@ -168,7 +168,7 @@ h1 { margin: 0; font-size: 1.7rem; line-height: 1.2; }
   background: none;
   border: 0;
   border-radius: 0.35rem;
-  padding: 0.45rem 0.6rem;
+  padding: 0.45rem 0.5rem;
   min-height: 2.75rem;
   font: inherit;
   color: var(--text);
@@ -360,20 +360,28 @@ path.locality.is-dimmed { opacity: var(--dim-opacity); }
   font-size: 1.4rem; font-weight: 800; font-variant-numeric: tabular-nums;
 }
 .received-total-label { color: var(--muted); font-weight: 600; font-size: 0.9rem; }
-.received-history-link { margin: 0.55rem 0 0; }
-#received-history-button {
+.received-history-link {
+  margin: 0.55rem 0 0; display: flex; flex-wrap: wrap; gap: 0.35rem;
+}
+.school-counters {
+  margin: 0.5rem 0 0; color: var(--muted); font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+}
+#received-history-button, #school-button {
   background: var(--surface);
   color: var(--accent);
   border: 1px solid var(--border-strong);
   border-radius: 0.5rem;
-  padding: 0.45rem 0.8rem;
+  padding: 0.45rem 0.5rem;
   min-height: 2.75rem;
   font: inherit;
+  font-size: 0.88rem;
   font-weight: 600;
+  white-space: nowrap;
   cursor: pointer;
   text-align: left;
 }
-#received-history-button:hover { background: var(--surface-muted); }
+#received-history-button:hover, #school-button:hover { background: var(--surface-muted); }
 .received-details p { font-size: 0.95rem; }
 .received-history {
   width: 100%; border-collapse: collapse; margin: 0.5rem 0;
@@ -590,6 +598,38 @@ path.locality.is-dimmed { opacity: var(--dim-opacity); }
 }
 .accordion-body { padding: 0.4rem 1.1rem 1rem; }
 .modal-history { max-width: 44rem; }
+.modal-school { max-width: 46rem; }
+.school-division-name { margin: 0 0 0.4rem; font-weight: 700; }
+.school-note { color: var(--muted); font-size: 0.92rem; }
+.school-counters-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
+  gap: 0.75rem; margin: 0.8rem 0;
+}
+.school-counters-grid dt { color: var(--muted); font-size: 0.85rem; }
+.school-counters-grid dd {
+  margin: 0.1rem 0 0; font-weight: 700; font-size: 1.05rem;
+  font-variant-numeric: tabular-nums;
+}
+.school-stack { margin: 0.4rem 0 0.6rem; }
+.school-spend, .school-staff {
+  width: 100%; border-collapse: collapse; font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+}
+.school-spend th, .school-spend td,
+.school-staff th, .school-staff td {
+  padding: 0.3rem 0.35rem; border-bottom: 1px solid var(--border);
+  text-align: right;
+}
+.school-spend th:first-child, .school-spend td:first-child,
+.school-staff td:first-child { text-align: left; }
+.school-spend thead th { color: var(--muted); font-weight: 600; }
+.school-spend tfoot th, .school-spend tfoot td {
+  border-bottom: none; font-weight: 700;
+}
+.school-spend .swatch {
+  display: inline-block; width: 0.7rem; height: 0.7rem;
+  border-radius: 0.2rem; margin-right: 0.45rem;
+}
 
 .modal-backdrop {
   position: fixed;

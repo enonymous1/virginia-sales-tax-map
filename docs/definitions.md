@@ -142,6 +142,24 @@ rounded to the nearest dollar). The full per-locality series is
 [`data/locality_distributions.json`](../data/locality_distributions.json)
 generated from it for the website.
 
+The detail card also shows school counters (schools, students,
+teachers) and a **Schools & spending** dialog for the division that
+serves the locality: sales tax per pupil and its share of per-pupil
+spending, the division's spending mix by function (instruction,
+transportation, food services, administration, …), staff positions,
+and free/reduced-price meal eligibility. The division actually
+receives the 1% education return **plus** a further 1/8% sales tax
+for Standards of Quality (Spotsylvania FY2025: $34,433,267, or $1,442
+per pupil — about 9.1% of its $15,867 per-pupil operating spending).
+The return is pooled in the division budget, so the dialog's
+allocation column is labeled **illustrative**: it spreads the
+locality's return in the division's actual spending proportions; no
+specific sales-tax dollar can be traced to a specific teacher, bus,
+or meal. Joint divisions (Fairfax County/City, Greensville/Emporia,
+Williamsburg/James City, Alleghany Highlands for Alleghany/Covington)
+show shared stats for both localities. Sources and datasets:
+[docs/data-sources.md](data-sources.md).
+
 That is the main statutory distribution; a few small capped earmarks
 also exist (for example a limited transfer to the Game Protection
 Fund), so it is not a dollar-by-dollar account of every final program.

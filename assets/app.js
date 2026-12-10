@@ -152,6 +152,7 @@ let localityLayer = null; // <g> holding every locality path
 let labelLayer = null; // <g> holding region labels, always above paths
 let selectedSlug = null;
 let distributionsBySlug = null; // slug -> {locality, years[]} once loaded
+let schoolsBySlug = null; // slug -> {relationship, note, division} once loaded
 let activeRegion = "all";
 let featuresByRegion = {};
 let fullView = null; // {x, y, w, h} in projected units
@@ -441,6 +442,207 @@ async function loadDistributions() {
   }
   if (selectedSlug && bySlug.has(selectedSlug)) {
     renderReceived(bySlug.get(selectedSlug));
+    // School modal's illustrative column needs the education return.
+    renderSchools(bySlug.get(selectedSlug));
+  }
+}
+
+
+/* ---------- School-division context (VDOE FY2025 + NCES CCD) ----------
+   Counters in the detail card; the full picture (spending mix,
+   illustrative allocation, staff, meal eligibility) in a modal so
+   the card stays compact. The education return is pooled in the
+   division budget: the allocation table spreads it in the division's
+   actual spending proportions and is labeled illustrative. */
+const SPEND_LABELS = [
+  ["spend_instruction", "Instruction"],
+  ["spend_operations_maintenance", "Operations & maintenance"],
+  ["spend_pupil_transportation", "Pupil transportation"],
+  ["spend_food_services", "School food services"],
+  ["spend_administration", "Administration"],
+  ["spend_attendance_health", "Attendance & health"],
+  ["spend_facilities", "Facilities (capital)"],
+  ["spend_debt_service", "Debt service & transfers"],
+  ["spend_prekindergarten", "Pre-kindergarten"],
+  ["spend_other_programs", "Other programs"],
+  ["spend_summer_school", "Summer school"],
+  ["spend_adult_education", "Adult education"],
+  ["spend_contingency", "Contingency reserve"],
+];
+const SPEND_COLORS = [
+  "#4e79a7", "#59a14f", "#f28e2b", "#e15759", "#b07aa1", "#76b7b2",
+  "#edc948", "#9c755f", "#ff9da7", "#bab0ac", "#86bcb6", "#d37295",
+  "#8cd17d",
+];
+
+function formatCount(value) {
+  return Math.round(value).toLocaleString("en-US");
+}
+
+function formatFte(value) {
+  return value.toLocaleString("en-US", { maximumFractionDigits: 0 });
+}
+
+function schoolEntry(loc) {
+  return schoolsBySlug && schoolsBySlug[loc.slug];
+}
+
+function renderSchools(loc) {
+  const counters = document.getElementById("school-counters");
+  const button = document.getElementById("school-button");
+  const entry = schoolEntry(loc);
+  if (!entry) {
+    counters.hidden = true;
+    button.hidden = true;
+    return;
+  }
+  const d = entry.division;
+  const parts = [`${formatCount(d.schools)} schools`];
+  if (d.adm) parts.push(`${formatCount(d.adm)} ADM`);
+  if (d.teachers_fte) parts.push(`${formatFte(d.teachers_fte)} teachers`);
+  counters.textContent = parts.join(" · ");
+  counters.hidden = false;
+  button.hidden = false;
+  renderSchoolModal(loc, entry);
+}
+
+function latestEducationReturn(loc) {
+  const entry = distributionsBySlug && distributionsBySlug[loc.slug];
+  if (!entry || !entry.years.length) return null;
+  const years = [...entry.years].sort((a, b) => a.fiscal_year - b.fiscal_year);
+  return years[years.length - 1];
+}
+
+function renderSchoolModal(loc, entry) {
+  const d = entry.division;
+  document.getElementById("school-modal-title").textContent =
+    `${loc.locality} — schools & spending`;
+  const body = document.getElementById("school-modal-body");
+  const education = latestEducationReturn(loc);
+  const share = d.sales_tax_per_pupil && d.total_operations_per_pupil
+    ? (100 * d.sales_tax_per_pupil / d.total_operations_per_pupil).toFixed(1)
+    : null;
+
+  const counter = (label, value) =>
+    value === null || value === undefined
+      ? ""
+      : `<div><dt>${label}</dt><dd>${value}</dd></div>`;
+  const totalStaff = d.total_instructional_positions && d.support_positions
+    ? d.total_instructional_positions + d.support_positions
+    : null;
+  let html = `<p class="school-division-name">${d.division_name}` +
+    (entry.relationship === "own" ? "" : " (shared division)") +
+    ` · FY${d.fiscal_year}</p>`;
+  if (entry.note) html += `<p class="school-note">${entry.note}</p>`;
+  html += `<dl class="school-counters-grid">` +
+    counter("Schools", formatCount(d.schools)) +
+    counter("Students (ADM)", d.adm ? formatCount(d.adm) : null) +
+    counter("Teachers (FTE)", d.teachers_fte ? formatFte(d.teachers_fte) : null) +
+    counter("Total staff positions", totalStaff ? formatFte(totalStaff) : null) +
+    counter("Avg teacher salary",
+      d.avg_teacher_salary ? formatDollars(d.avg_teacher_salary) : null) +
+    counter("Free/reduced-price meals",
+      d.free_reduced_pct !== null
+        ? `${d.free_reduced_pct.toFixed(1)}% eligible` : null) +
+    `</dl>`;
+
+  html += `<h3>Sales tax in the school budget</h3><p>` +
+    `The division received <strong>${formatDollars(d.sales_tax_receipts)}</strong> ` +
+    `from state sales tax in FY${d.fiscal_year} — the 1% education return ` +
+    `plus a further ⅛% for Standards of Quality — which is ` +
+    `<strong>${formatDollars(d.sales_tax_per_pupil)} per pupil</strong>` +
+    (share ? `, about <strong>${share}%</strong> of its ` +
+      `${formatDollars(d.total_operations_per_pupil)} per-pupil operating ` +
+      `spending` : "") +
+    `. The rest per pupil: local ${formatDollars(d.local_per_pupil)}, ` +
+    `state ${formatDollars(d.state_per_pupil)}, ` +
+    `federal ${formatDollars(d.federal_per_pupil)}.</p>`;
+
+  if (d.total_disbursements) {
+    const rows = SPEND_LABELS
+      .map(([field, label], i) => ({
+        label, color: SPEND_COLORS[i], amount: d[field] || 0,
+      }))
+      .filter((row) => row.amount > 0)
+      .sort((a, b) => b.amount - a.amount);
+    html += `<h3>Where the division's money went</h3>` +
+      `<div class="stack school-stack" aria-hidden="true">` +
+      rows.map((row) =>
+        `<span style="width:${(100 * row.amount / d.total_disbursements).toFixed(2)}%;background:${row.color}"></span>`
+      ).join("") + `</div>` +
+      `<div class="table-scroll" tabindex="0" role="region" aria-label="Division spending by function"><table class="breakdown school-spend">` +
+      `<thead><tr><th scope="col">Function</th><th scope="col">Spent</th>` +
+      `<th scope="col">Share</th>` +
+      (education
+        ? `<th scope="col">Illustrative share of the ` +
+          `${formatDollarsShort(education.education_return)} education return</th>`
+        : "") +
+      `</tr></thead><tbody>` +
+      rows.map((row) => {
+        const pct = 100 * row.amount / d.total_disbursements;
+        return `<tr><td><span class="swatch" style="background:${row.color}"></span>${row.label}</td>` +
+          `<td title="${formatDollarsExact(row.amount)}">${formatDollarsShort(row.amount)}</td>` +
+          `<td>${pct.toFixed(1)}%</td>` +
+          (education
+            ? `<td>${formatDollarsShort(education.education_return * pct / 100)}</td>`
+            : "") +
+          `</tr>`;
+      }).join("") +
+      `</tbody><tfoot><tr><th scope="row">Total disbursements</th>` +
+      `<td>${formatDollarsShort(d.total_disbursements)}</td><td>100%</td>` +
+      (education
+        ? `<td>${formatDollarsShort(education.education_return)}</td>` : "") +
+      `</tr></tfoot></table></div>` +
+      `<p class="school-note"><strong>Illustrative, not earmarked:</strong> ` +
+      `the education return is pooled in the division budget, so no ` +
+      `specific sales-tax dollar can be traced to a specific teacher, ` +
+      `bus, or meal. The last column simply spreads ` +
+      `${loc.locality}'s FY${education ? education.fiscal_year : d.fiscal_year} ` +
+      `education return in the same proportions the division actually spent.</p>`;
+  } else if (d.notes) {
+    html += `<p class="school-note">${d.notes}</p>`;
+  }
+
+  const staffRows = [
+    ["Teachers", d.teachers_fte],
+    ["Teacher aides", d.teacher_aides],
+    ["Principals & assistant principals", d.principals_assistant_principals],
+    ["Counselors & librarians", d.counselors_librarians],
+    ["Support positions (all functions)", d.support_positions],
+    ["Transportation trades (drivers, mechanics…)",
+      d.transportation_trades_positions],
+    ["Operations & maintenance trades", d.operations_trades_positions],
+  ].filter(([, value]) => value);
+  if (staffRows.length) {
+    html += `<h3>Who works there (positions, FTE)</h3>` +
+      `<table class="breakdown school-staff"><tbody>` +
+      staffRows.map(([label, value]) =>
+        `<tr><td>${label}</td><td>${formatFte(value)}</td></tr>`).join("") +
+      `</tbody></table>`;
+  }
+
+  html += `<p class="school-note">Sources: Virginia Department of ` +
+    `Education, <a href="https://www.doe.virginia.gov/data-policy-funding/data-reports/statistics-reports/superintendent-s-annual-report" target="_blank" rel="noopener noreferrer">Superintendent's Annual Report FY${d.fiscal_year}</a> ` +
+    `(Tables 1, 12, 13, 15, 17b, 18, 19); school count from NCES ` +
+    `Common Core of Data 2024–25; meal eligibility from VDOE School ` +
+    `Nutrition (October 31, 2024). Datasets: ` +
+    `<a href="data/school_divisions.csv">school_divisions.csv</a> · ` +
+    `<a href="data/locality_schools.csv">locality_schools.csv</a>.</p>`;
+  body.innerHTML = html;
+}
+
+async function loadSchools() {
+  try {
+    const response = await fetch("data/school_context.json");
+    if (!response.ok) return;
+    const payload = await response.json();
+    if (!payload.localities) return;
+    schoolsBySlug = payload.localities;
+  } catch {
+    return;
+  }
+  if (selectedSlug && bySlug.has(selectedSlug)) {
+    renderSchools(bySlug.get(selectedSlug));
   }
 }
 
@@ -499,6 +701,7 @@ function selectLocality(slug, { scrollIfOffscreen = true } = {}) {
   detailCode.textContent = `Locality code ${loc.locality_code} · FIPS ${loc.fips}`;
   detailCode.hidden = false;
   renderReceived(loc);
+  renderSchools(loc);
   document.getElementById("detail-body").hidden = false;
 
   // Sync every other control to this selection, whichever path chose it.
@@ -643,6 +846,7 @@ async function init() {
 
   renderFiscalHistory();
   loadDistributions();
+  loadSchools();
   renderLegend();
   renderMap(geojson.features);
   renderIndex();
@@ -828,6 +1032,15 @@ function wireModal(backdrop, closeButton) {
   const modal = wireModal(
     backdrop, document.getElementById("history-modal-close"));
   document.getElementById("received-history-button")
+    .addEventListener("click", (event) => modal.open(event.currentTarget));
+})();
+
+/* ---------- Schools & spending modal ---------- */
+(function initSchoolModal() {
+  const backdrop = document.getElementById("school-modal-backdrop");
+  const modal = wireModal(
+    backdrop, document.getElementById("school-modal-close"));
+  document.getElementById("school-button")
     .addEventListener("click", (event) => modal.open(event.currentTarget));
 })();
 

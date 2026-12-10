@@ -67,6 +67,9 @@ dataset published alongside it.
 | [`data/fiscal_history.json`](data/fiscal_history.json) | Generated from the fiscal CSV for the website's dollar cards (do not hand-edit) |
 | [`data/locality_distributions.csv`](data/locality_distributions.csv) | Per-locality education return + local option distributions, FY2021–FY2025 (133 localities/year) |
 | [`data/locality_distributions.json`](data/locality_distributions.json) | Generated from the distributions CSV for the detail panel's received section (do not hand-edit) |
+| [`data/school_divisions.csv`](data/school_divisions.csv) | FY2025 school-division context: counters, per-pupil funding sources, spending by function (VDOE Superintendent's Annual Report; NCES CCD school counts; VDOE meal eligibility) |
+| [`data/locality_schools.csv`](data/locality_schools.csv) | Crosswalk from all 133 localities to the school division serving them, joint divisions explicit |
+| [`data/school_context.json`](data/school_context.json) | Generated from the school CSVs for the detail panel's schools dialog (do not hand-edit) |
 | [`data/virginia-localities.geojson`](data/virginia-localities.geojson) | Simplified locality boundaries, joined to rates on FIPS/GEOID |
 
 Dollar figures are from Virginia Tax annual reports FY2021–FY2025

@@ -461,7 +461,7 @@ def test_locality_received_panel():
     # History lives in a modal, not an inline expanding details in the
     # detail card (expansion stretched the map card).
     assert 'id="received-history-button"' in INDEX
-    assert ">FY2021–FY2024 history</button>" in INDEX
+    assert ">FY21–24 history</button>" in INDEX
     assert "FY2021–FY2024 history &amp; how this works" not in INDEX
     assert 'id="history-modal-backdrop"' in INDEX
     assert 'aria-labelledby="history-modal-title"' in INDEX
@@ -471,6 +471,29 @@ def test_locality_received_panel():
     assert 'id="received-history"' not in detail
     assert "history-modal-title" in APP_JS
     assert "received-history-button" in APP_JS
+
+
+def test_school_layer():
+    # Compact counters + button in the detail card; full school
+    # context in a wider modal (card was just trimmed, don't bloat it).
+    assert 'id="school-counters"' in INDEX
+    assert 'id="school-button"' in INDEX
+    assert ">Schools &amp; spending</button>" in INDEX
+    assert 'id="school-modal-backdrop"' in INDEX
+    assert 'aria-labelledby="school-modal-title"' in INDEX
+    assert 'id="school-modal-close"' in INDEX
+    detail = INDEX.split('id="detail"')[1].split('id="how-rates-work"')[0]
+    assert 'id="school-modal-body"' not in detail
+    # JS loads generated JSON, renders on the selection path, and the
+    # illustrative allocation carries its honesty label.
+    assert "data/school_context.json" in APP_JS
+    assert "renderSchools(loc)" in APP_JS
+    assert "loadSchools()" in APP_JS
+    assert "Illustrative, not earmarked" in APP_JS
+    assert "pooled in the division budget" in APP_JS
+    assert "shared division" in APP_JS
+    assert 'href="data/school_divisions.csv"' in INDEX
+    assert 'href="data/locality_schools.csv"' in INDEX
 
 
 def test_bottom_accordions():

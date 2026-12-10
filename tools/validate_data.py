@@ -13,6 +13,10 @@ Checks (also covered by tests/test_data.py):
   * locality_distributions.csv has 133 localities per fiscal year,
     joins 1:1 to rates.csv slugs, and sums to the Table 4.3 aggregates;
     locality_distributions.json is in sync with the CSV
+  * locality_schools.csv crosswalk resolves all 133 localities to a
+    division in school_divisions.csv, joint-division relationships are
+    exactly the known exceptions, spending-by-function sums to total
+    disbursements, and school_context.json is in sync
 
 Exit code 0 means every check passed.
 """
@@ -35,6 +39,14 @@ from fiscal_data import (  # noqa: E402
     load_locality_rows,
     render_fiscal_json,
     render_locality_json,
+)
+from school_data import (  # noqa: E402
+    EXPECTED_RELATIONSHIPS,
+    SCHOOL_JSON_PATH,
+    SPEND_FIELDS,
+    load_crosswalk_rows,
+    load_division_rows,
+    render_school_json,
 )
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -89,6 +101,7 @@ def validate() -> list[str]:
         errors.append("data/rates.json is stale; run python3 tools/build_data.py")
 
     errors.extend(_validate_fiscal(rows))
+    errors.extend(_validate_schools(rows))
     return errors
 
 
@@ -160,6 +173,62 @@ def _validate_fiscal(rate_rows: list[dict]) -> list[str]:
     return errors
 
 
+def _validate_schools(rate_rows: list[dict]) -> list[str]:
+    errors: list[str] = []
+    divisions = load_division_rows()
+    crosswalk = load_crosswalk_rows()
+    if (
+        not SCHOOL_JSON_PATH.exists()
+        or SCHOOL_JSON_PATH.read_text(encoding="utf-8")
+        != render_school_json(divisions, crosswalk)
+    ):
+        errors.append("data/school_context.json is stale; run python3 tools/build_data.py")
+    codes = [row["division_code"] for row in divisions]
+    if len(set(codes)) != len(codes):
+        errors.append("school_divisions.csv has duplicate division codes")
+    by_code = {row["division_code"]: row for row in divisions}
+    slugs = {row["slug"] for row in rate_rows}
+    if len(crosswalk) != 133 or {row["slug"] for row in crosswalk} != slugs:
+        errors.append("locality_schools.csv does not resolve all 133 localities")
+    for entry in crosswalk:
+        expected = EXPECTED_RELATIONSHIPS.get(entry["slug"], "own")
+        if entry["relationship"] != expected:
+            errors.append(
+                f"{entry['locality']}: relationship {entry['relationship']!r} "
+                f"!= {expected!r}"
+            )
+        if entry["division_code"] not in by_code:
+            errors.append(f"{entry['locality']}: unknown division {entry['division_code']}")
+        elif by_code[entry["division_code"]]["division_name"] != entry["division_name"]:
+            errors.append(f"{entry['locality']}: crosswalk division name mismatch")
+    mapped = {entry["division_code"] for entry in crosswalk}
+    for row in divisions:
+        label = f"division {row['division_code']} {row['division_name']}"
+        if not row["adm"] or row["adm"] <= 0:
+            errors.append(f"{label}: ADM missing or non-positive")
+        if not row["schools"] or row["schools"] < 1:
+            errors.append(f"{label}: school count missing")
+        if row["sales_tax_receipts"] and row["adm"]:
+            implied = row["sales_tax_receipts"] / row["adm"]
+            if abs(implied - (row["sales_tax_per_pupil"] or 0)) > 2:
+                errors.append(f"{label}: sales tax per pupil inconsistent")
+        if row["total_disbursements"] is None:
+            # Only Northumberland County (66) did not submit FY2025
+            # disbursement/staffing tables; anything else is a data bug.
+            if row["division_code"] != 66:
+                errors.append(f"{label}: total disbursements missing")
+            continue
+        spend_sum = sum(row[field] or 0 for field in SPEND_FIELDS)
+        if abs(spend_sum - row["total_disbursements"]) > 2:
+            errors.append(
+                f"{label}: spending by function sums to {spend_sum}, "
+                f"total disbursements {row['total_disbursements']}"
+            )
+        if row["division_code"] in mapped and not row["teachers_fte"]:
+            errors.append(f"{label}: teachers FTE missing for a mapped division")
+    return errors
+
+
 def main() -> int:
     errors = validate()
     if errors:
@@ -171,7 +240,8 @@ def main() -> int:
         "Data validation passed: 133 localities (95 counties, 38 cities), "
         "tiers 94/28/8/3, components sum, boundary join 1:1, rates.json in sync; "
         f"fiscal history FY{fiscal[0]['fiscal_year']}-FY{fiscal[-1]['fiscal_year']} "
-        "contiguous, derived exact, locality distributions join and sum."
+        "contiguous, derived exact, locality distributions join and sum; "
+        "school crosswalk resolves 133 localities, spending sums check."
     )
     return 0
 

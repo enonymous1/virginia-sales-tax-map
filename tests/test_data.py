@@ -17,6 +17,13 @@ from fiscal_data import (  # noqa: E402
     render_fiscal_json,
     render_locality_json,
 )
+from school_data import (  # noqa: E402
+    EXPECTED_RELATIONSHIPS,
+    SPEND_FIELDS,
+    load_crosswalk_rows,
+    load_division_rows,
+    render_school_json,
+)
 from validate_data import validate  # noqa: E402
 
 ROWS = load_rows()
@@ -218,3 +225,55 @@ def test_locality_distributions_json_matches_csv():
     spotsylvania_2025 = payload["localities"]["spotsylvania-county"]["years"][-1]
     assert spotsylvania_2025["education_return"] == 30505220.42
     assert spotsylvania_2025["local_option"] == 30868149.80
+
+
+DIVISIONS = load_division_rows()
+CROSSWALK = load_crosswalk_rows()
+
+
+def test_school_crosswalk_resolves_all_localities():
+    assert len(CROSSWALK) == 133
+    assert {row["slug"] for row in CROSSWALK} == set(BY_SLUG)
+    codes = {row["division_code"] for row in DIVISIONS}
+    assert all(row["division_code"] in codes for row in CROSSWALK)
+    # 129 distinct divisions serve the 133 localities; the two town
+    # divisions (Colonial Beach, West Point) are in the dataset but
+    # not mapped to a county-equivalent.
+    assert len({row["division_code"] for row in CROSSWALK}) == 129
+    assert len(DIVISIONS) == 131
+    for row in CROSSWALK:
+        assert row["relationship"] == EXPECTED_RELATIONSHIPS.get(
+            row["slug"], "own"
+        )
+
+
+def test_school_spending_sums_and_known_values():
+    by_code = {row["division_code"]: row for row in DIVISIONS}
+    for row in DIVISIONS:
+        if row["total_disbursements"] is None:
+            assert row["division_code"] == 66  # Northumberland did not submit
+            continue
+        spend = sum(row[field] or 0 for field in SPEND_FIELDS)
+        assert abs(spend - row["total_disbursements"]) <= 2
+    spotsylvania = by_code[88]
+    assert spotsylvania["schools"] == 34
+    assert round(spotsylvania["adm"]) == 23875
+    assert spotsylvania["sales_tax_per_pupil"] == 1442
+    assert spotsylvania["total_operations_per_pupil"] == 15867
+    assert round(spotsylvania["teachers_fte"]) == 1673
+    # Joint divisions: both localities resolve to the fiscal agent.
+    xwalk = {row["slug"]: row for row in CROSSWALK}
+    assert xwalk["fairfax-city"]["division_code"] == 29
+    assert xwalk["emporia-city"]["division_code"] == 40
+    assert xwalk["james-city-county"]["division_code"] == 131
+    assert xwalk["covington-city"]["division_code"] == 3
+
+
+def test_school_json_matches_csvs():
+    current = (REPO_ROOT / "data" / "school_context.json").read_text(
+        encoding="utf-8"
+    )
+    assert current == render_school_json(DIVISIONS, CROSSWALK)
+    payload = json.loads(current)
+    assert set(payload["localities"]) == set(BY_SLUG)
+    assert payload["fiscal_year"] == 2025

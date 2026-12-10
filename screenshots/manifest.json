@@ -7,16 +7,16 @@
       "viewport": "1440x900",
       "theme": "dark",
       "page": "/?locality=spotsylvania-county",
-      "sha256": "abd1103884d912ab930cbd14802eaac1af96ec4ecdd05b2ea9bf7e081698dfaf",
-      "bytes": 205897
+      "sha256": "f394859cfabdccad0ed898f64c61575ce932a40f0b103114e5ed3729fbda2f16",
+      "bytes": 210799
     },
     {
       "file": "desktop-light.png",
       "viewport": "1440x900",
       "theme": "light",
       "page": "/?locality=spotsylvania-county",
-      "sha256": "57f76d4c5cfe6d44966127acaf197684857efce7afddf610b4e36db2032f14ed",
-      "bytes": 196560
+      "sha256": "1027525312b953dc19b544aa201ae8358d6d436c977cd8e2a3ed73489f499592",
+      "bytes": 201688
     },
     {
       "file": "mobile-dark.png",

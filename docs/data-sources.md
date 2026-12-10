@@ -124,6 +124,51 @@ Fund) are explicitly not traced to specific programs.
   fuels tax and interest; expenses $185.2M). Regional authorities
   also receive fuels/other taxes — the 0.7% sales tax is one stream.
 
+## Schools — VDOE Superintendent's Annual Report FY2025, NCES CCD
+
+- **Sources:** Virginia Department of Education,
+  [Superintendent's Annual Report](https://www.doe.virginia.gov/data-policy-funding/data-reports/statistics-reports/superintendent-s-annual-report)
+  2024-2025 tables (XLSX): Table 1 membership, Table 12 receipts,
+  Table 13 disbursements by function, Table 15 per-pupil sources,
+  Table 17b instructional positions, Table 18 support positions by
+  function, Table 19 positions/average salaries. School counts from
+  the NCES Common Core of Data 2024-25 school directory
+  (`ccd_sch_029_2425_w_1a_073025.zip`, open/new/reopened schools,
+  joined on the Virginia division code in `ST_LEAID`).
+  Free/reduced-price meal eligibility from VDOE School Nutrition,
+  LEA-level report as of October 31, 2024.
+- **Datasets:** [`data/school_divisions.csv`](../data/school_divisions.csv)
+  is canonical — one row per operating division (131 rows: 129 serving
+  the 133 county-equivalents, plus the Colonial Beach and West Point
+  town divisions). [`data/locality_schools.csv`](../data/locality_schools.csv)
+  is the explicit 133-locality crosswalk.
+  `data/school_context.json` is generated from both.
+- **Crosswalk exceptions:** Alleghany Highlands serves Alleghany
+  County + Covington City; Fairfax County/City, Greensville
+  County/Emporia City, and Williamsburg/James City County are jointly
+  operated and VDOE reports under the fiscal-agent division, so both
+  localities show the shared division's stats (labeled, never summed
+  across localities). Westmoreland and King William show their county
+  divisions; Colonial Beach and West Point towns run their own.
+- **Sales-tax receipts vs education return:** division sales-tax
+  receipts (Tables 12/15) are the 1% education return **plus** a
+  further 1/8% for Standards of Quality, so they run about 12.5%
+  above the Table 4.3 education return (Spotsylvania FY2025:
+  $34,433,267 receipts vs $30,505,220 return; $1,442 per pupil,
+  ~9.1% of $15,867 per-pupil operating spending).
+- **Gaps, stated not filled:** Northumberland County did not submit
+  FY2025 disbursement/staffing tables, so its spending mix and staff
+  counters are unavailable (counters from Tables 1/15, NCES, and
+  nutrition still show). Meals *served* by division is not published
+  as a clean downloadable table, so the site shows meal *eligibility*
+  plus food-service spending instead. Bus/driver/mileage detail is
+  collected by VDOE through a login-only system, so transportation
+  shows as spending (Table 13) and trades positions (Table 18).
+- **Honesty rule:** the education return is pooled in the division
+  budget. The site's illustrative allocation spreads a locality's
+  return in the division's actual spending proportions and labels it
+  illustrative — it is not a trace of specific dollars.
+
 ## Boundaries — U.S. Census Bureau
 
 - **Source:** Census Bureau Cartographic Boundary Files 2025,

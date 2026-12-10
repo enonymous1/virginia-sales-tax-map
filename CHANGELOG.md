@@ -8,13 +8,30 @@ this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- School layer: the detail card shows compact school counters
+  (schools, ADM, teachers) and a "Schools & spending" dialog with the
+  serving division's FY2025 counters, sales tax per pupil and share
+  of per-pupil spending (the 1% education return plus 1/8% SOQ),
+  spending mix by function with an illustrative allocation of the
+  locality's education return (labeled pooled/not earmarked), staff
+  positions by function, and free/reduced-price meal eligibility.
+  New canonical datasets `data/school_divisions.csv` (131 divisions,
+  VDOE Superintendent's Annual Report FY2025 + NCES CCD 2024-25
+  school counts + VDOE nutrition eligibility) and
+  `data/locality_schools.csv` (133-locality crosswalk, joint
+  divisions explicit), generated `data/school_context.json`, and
+  validation of the crosswalk join and spending sums. Northumberland
+  County's unsubmitted FY2025 disbursement/staffing tables are shown
+  as unavailable, not estimated. The history button label shortened
+  to "FY21–24 history" so both buttons share one row.
+
 - Detail-card trim: removed the "Copy link to this locality" button
   (the URL already tracks the selection, so the address bar is the
   shareable link) and the Region row that duplicated the subtitle;
   locality code is now a small muted line under the subtitle, tax on
   $100 and the grocery/hygiene rate share one compact two-stat row,
   received-stream labels no longer wrap, the history button reads
-  "FY2021–FY2024 history", and card spacing is tighter — the detail
+  "FY21–24 history", and card spacing is tighter — the detail
   card now sits close to the map card's height.
 
 - Layout pass: the locality FY2021–FY2024 received history moved from

@@ -136,7 +136,9 @@
                   <td id="received-local"></td></tr>
             </tbody>
           </table>
-          <p class="received-history-link"><button type="button" id="received-history-button" aria-haspopup="dialog">FY2021–FY2024 history</button></p>
+          <p class="school-counters" id="school-counters" hidden></p>
+          <p class="received-history-link"><button type="button" id="received-history-button" aria-haspopup="dialog">FY21–24 history</button>
+          <button type="button" id="school-button" aria-haspopup="dialog" hidden>Schools &amp; spending</button></p>
         </section>
       </div>
     </section>
@@ -610,6 +612,15 @@
         <a href="data/locality_distributions.csv">locality_distributions.csv</a> ·
         <a href="data/locality_distributions.json">locality_distributions.json</a>
         (per-locality education return + local option by fiscal year).</li>
+      <li>Schools: Virginia Department of Education,
+        <a href="https://www.doe.virginia.gov/data-policy-funding/data-reports/statistics-reports/superintendent-s-annual-report" target="_blank" rel="noopener noreferrer">Superintendent’s
+        Annual Report FY2025</a> (Tables 1, 12, 13, 15, 17b, 18, 19);
+        school counts from the NCES Common Core of Data 2024–25 school
+        directory; free/reduced-price meal eligibility from VDOE School
+        Nutrition (October 31, 2024). Datasets:
+        <a href="data/school_divisions.csv">school_divisions.csv</a> ·
+        <a href="data/locality_schools.csv">locality_schools.csv</a> ·
+        <a href="data/school_context.json">school_context.json</a>.</li>
       <li>Boundaries: U.S. Census Bureau, Cartographic Boundary Files 2025
         (<code>cb_2025_us_county_500k</code>), Virginia county-equivalents,
         simplified for web display. Census TIGER/Line products are not
@@ -678,6 +689,16 @@
                 target="_blank" rel="noopener noreferrer">annual reports</a>).
             Dataset: <a href="data/locality_distributions.csv">locality_distributions.csv</a>.</p>
     </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="school-modal-backdrop" hidden>
+  <div class="modal modal-school" role="dialog" aria-modal="true"
+       aria-labelledby="school-modal-title">
+    <button type="button" class="modal-close" id="school-modal-close"
+            aria-label="Close schools and spending">×</button>
+    <h2 id="school-modal-title">Schools &amp; spending</h2>
+    <div id="school-modal-body"></div>
   </div>
 </div>
 
