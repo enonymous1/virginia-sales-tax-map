@@ -11,14 +11,17 @@
   --text: #1c1a17;
   --muted: #5c564c;
   --border: #d8d2c4;
+  --border-strong: #7a7263; /* >=3:1 on bg/surface for control boundaries */
   --accent: #8f1d04;
   --focus: #1a5fb4;
-  --map-stroke: #ffffff;
+  --map-stroke: #b8ad94;
   --map-stroke-hover: #1c1a17;
   --selected-stroke: #1c1a17;
   --dim-opacity: 0.25;
-  /* Sequential heat ramp (ColorBrewer OrRd family): luminance steps keep
-     tiers distinguishable without relying on hue alone. */
+  /* Sequential heat ramp (ColorBrewer OrRd family): luminance steps
+     keep tiers distinguishable without relying on hue alone, in both
+     themes (dark ramp lightened so luminance falls monotonically as
+     the rate rises). Legend/index also give every rate in text. */
   --rate-53: #fee8c8;
   --rate-60: #fdbb84;
   --rate-63: #e34a33;
@@ -35,14 +38,15 @@
     --text: #f0ead9;
     --muted: #b3aa97;
     --border: #403a2e;
+    --border-strong: #8d8474;
     --accent: #f0a35e;
     --focus: #7ab3f0;
     --map-stroke: #16140f;
     --map-stroke-hover: #f0ead9;
     --selected-stroke: #ffffff;
-    --rate-53: #7a5a21;
-    --rate-60: #c47b33;
-    --rate-63: #d94f30;
+    --rate-53: #e8c476;
+    --rate-60: #d97b36;
+    --rate-63: #c94f30;
     --rate-70: #a31616;
     --shadow: 0 1px 3px rgb(0 0 0 / 0.5);
   }
@@ -56,14 +60,15 @@
   --text: #f0ead9;
   --muted: #b3aa97;
   --border: #403a2e;
+  --border-strong: #8d8474;
   --accent: #f0a35e;
   --focus: #7ab3f0;
   --map-stroke: #16140f;
   --map-stroke-hover: #f0ead9;
   --selected-stroke: #ffffff;
-  --rate-53: #7a5a21;
-  --rate-60: #c47b33;
-  --rate-63: #d94f30;
+  --rate-53: #e8c476;
+  --rate-60: #d97b36;
+  --rate-63: #c94f30;
   --rate-70: #a31616;
   --shadow: 0 1px 3px rgb(0 0 0 / 0.5);
 }
@@ -79,8 +84,21 @@ body {
 }
 
 a { color: var(--accent); }
+.skip-link {
+  position: absolute;
+  left: 1rem;
+  top: -4rem;
+  z-index: 60;
+  background: var(--surface);
+  color: var(--accent);
+  border: 2px solid var(--focus);
+  border-radius: 0.5rem;
+  padding: 0.6rem 1rem;
+  font-weight: 700;
+}
+.skip-link:focus-visible { top: 1rem; }
 a:focus-visible, button:focus-visible, input:focus-visible,
-path.locality:focus-visible {
+summary:focus-visible, path.locality:focus-visible {
   outline: 3px solid var(--focus);
   outline-offset: 2px;
 }
@@ -120,9 +138,10 @@ h1 { margin: 0; font-size: 1.7rem; line-height: 1.2; }
 .theme-picker > button, .chip, .zoom-controls button {
   background: var(--surface);
   color: var(--text);
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-strong);
   border-radius: 0.5rem;
   padding: 0.45rem 0.8rem;
+  min-height: 2.75rem;
   font: inherit;
   cursor: pointer;
 }
@@ -150,6 +169,7 @@ h1 { margin: 0; font-size: 1.7rem; line-height: 1.2; }
   border: 0;
   border-radius: 0.35rem;
   padding: 0.45rem 0.6rem;
+  min-height: 2.75rem;
   font: inherit;
   color: var(--text);
   cursor: pointer;
@@ -187,9 +207,10 @@ main {
   font: inherit;
   color: var(--text);
   background: var(--surface);
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-strong);
   border-radius: 0.5rem;
   padding: 0.55rem 0.8rem;
+  min-height: 2.75rem;
   min-width: min(20rem, 80vw);
 }
 .region-chips { display: flex; flex-wrap: wrap; gap: 0.45rem; }
@@ -244,7 +265,7 @@ main {
 .swatch-63 { background: var(--rate-63); }
 .swatch-70 { background: var(--rate-70); }
 .zoom-controls { display: flex; gap: 0.4rem; }
-.zoom-controls button { min-width: 2.4rem; }
+.zoom-controls button { min-width: 2.75rem; }
 
 .map-wrap { position: relative; }
 #map {
@@ -350,9 +371,10 @@ path.locality.is-dimmed { opacity: var(--dim-opacity); }
 #detail-copy-link {
   background: var(--surface);
   color: var(--text);
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-strong);
   border-radius: 0.5rem;
   padding: 0.45rem 0.8rem;
+  min-height: 2.75rem;
   font: inherit;
   font-weight: 600;
   cursor: pointer;
@@ -429,11 +451,11 @@ path.locality.is-dimmed { opacity: var(--dim-opacity); }
   font-weight: 600;
   font-size: 0.88rem;
   border-radius: 0.3rem;
-  padding: 0.1rem 0.15rem;
+  padding: 0.35rem 0.15rem;
 }
 .spending-details summary:hover { text-decoration: underline; }
 .spending-details summary:focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 3px solid var(--focus);
   outline-offset: 2px;
 }
 .spending-details p, .spending-details li {
@@ -456,7 +478,8 @@ path.locality.is-dimmed { opacity: var(--dim-opacity); }
 .locality-index button {
   background: none;
   border: 0;
-  padding: 0.15rem 0.2rem;
+  padding: 0.3rem 0.2rem;
+  min-height: 2rem;
   font: inherit;
   color: var(--text);
   cursor: pointer;
@@ -519,6 +542,8 @@ path.locality.is-dimmed { opacity: var(--dim-opacity); }
   font-size: 1.4rem;
   line-height: 1;
   padding: 0.3rem 0.55rem;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
   cursor: pointer;
 }
 .modal-close:hover { background: var(--surface-muted); }
@@ -560,3 +585,12 @@ path.locality.is-dimmed { opacity: var(--dim-opacity); }
    narrow viewports, or long chip/legend rows force horizontal overflow. */
 main > *, .controls > *, .map-layout > *, .map-toolbar > * { min-width: 0; }
 .region-chips, .legend { max-width: 100%; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

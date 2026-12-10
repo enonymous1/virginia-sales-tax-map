@@ -8,6 +8,20 @@ this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- Pre-push polish: SEO/social meta (canonical, Open Graph + Twitter
+  summary-large-image card with a rendered 1200x630 map preview,
+  light/dark `theme-color`), `404.html` redirect preserving
+  `?locality=` deep links, `robots.txt` + single-URL `sitemap.xml`
+  (all shipped by the Pages workflow). Accessibility pass (axe-core:
+  zero violations): skip link to the A–Z index, legend group role,
+  `aria-pressed` region chips, concise screen-reader announcement on
+  selection instead of the whole detail panel, scoped table headers,
+  44px-class control targets, stronger control borders (≥3:1),
+  visible focus on summaries, `prefers-reduced-motion` respected for
+  scrolling, and a dark-theme ramp whose luminance falls
+  monotonically as the rate rises (deuteranopia-simulation checked;
+  every rate is also given in text).
+
 - Interactive choropleth map of Virginia general retail sales and use tax
   rates for all 133 localities (95 counties + 38 independent cities):
   94 at 5.3%, 28 at 6.0%, 8 at 6.3%, 7.0% in the Historic Triangle (3).

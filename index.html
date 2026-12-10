@@ -4,8 +4,25 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<meta name="description" content="Interactive choropleth map of Virginia general retail sales and use tax rates for all 133 counties and independent cities, with rate-component breakdowns and definitions.">
-<title>Virginia Sales Tax Map</title>
+<meta name="description" content="Interactive choropleth map of Virginia general retail sales and use tax rates for all 133 counties and independent cities, with rate-component breakdowns, definitions, and fiscal-year dollar history.">
+<link rel="canonical" href="https://enonymous1.github.io/virginia-sales-tax-map/">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f6f4ef">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#16140f">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Virginia Sales Tax Map">
+<meta property="og:title" content="Virginia Sales Tax Map">
+<meta property="og:description" content="Sales tax rates for all 133 Virginia counties and independent cities — 94 at 5.3%, 28 at 6.0%, 8 at 6.3%, 3 at 7.0% — with breakdowns, definitions, and where the money goes.">
+<meta property="og:url" content="https://enonymous1.github.io/virginia-sales-tax-map/">
+<meta property="og:image" content="https://enonymous1.github.io/virginia-sales-tax-map/assets/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Choropleth map of Virginia colorized by combined sales tax rate, with legend: 5.3% (94 localities), 6.0% (28), 6.3% (8), 7.0% (3).">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Virginia Sales Tax Map">
+<meta name="twitter:description" content="Sales tax rates for all 133 Virginia counties and independent cities, with breakdowns, definitions, and where the money goes.">
+<meta name="twitter:image" content="https://enonymous1.github.io/virginia-sales-tax-map/assets/og-image.png">
+<meta name="twitter:image:alt" content="Choropleth map of Virginia colorized by combined sales tax rate, with legend: 5.3% (94 localities), 6.0% (28), 6.3% (8), 7.0% (3).">
+<title>Virginia Sales Tax Map — Rates for All 133 Localities</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='18' fill='%23b30000'/%3E%3Ctext x='50' y='66' font-size='52' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='bold'%3E%25%3C/text%3E%3C/svg%3E">
 <script>
   // Pre-paint theme: stored value is the MODE (light/dark/auto), never the
@@ -22,6 +39,7 @@
 <link rel="stylesheet" href="assets/style.css">
 </head>
 <body>
+<a class="skip-link" href="#index">Skip to A–Z index of localities</a>
 <header class="site-header">
   <div class="header-inner">
     <div>
@@ -56,20 +74,20 @@
       <datalist id="locality-list"></datalist>
     </div>
     <div class="region-chips" role="group" aria-label="Highlight a region">
-      <button type="button" data-region="all" class="chip is-active">All Virginia</button>
-      <button type="button" data-region="northern-virginia" class="chip">Northern Virginia</button>
-      <button type="button" data-region="central-virginia" class="chip">Central Virginia</button>
-      <button type="button" data-region="hampton-roads" class="chip">Hampton Roads</button>
-      <button type="button" data-region="historic-triangle" class="chip">Historic Triangle</button>
-      <button type="button" data-region="additional-local" class="chip">Additional local tax</button>
-      <button type="button" data-region="general" class="chip">General rate</button>
+      <button type="button" data-region="all" class="chip is-active" aria-pressed="true">All Virginia</button>
+      <button type="button" data-region="northern-virginia" class="chip" aria-pressed="false">Northern Virginia</button>
+      <button type="button" data-region="central-virginia" class="chip" aria-pressed="false">Central Virginia</button>
+      <button type="button" data-region="hampton-roads" class="chip" aria-pressed="false">Hampton Roads</button>
+      <button type="button" data-region="historic-triangle" class="chip" aria-pressed="false">Historic Triangle</button>
+      <button type="button" data-region="additional-local" class="chip" aria-pressed="false">Additional local tax</button>
+      <button type="button" data-region="general" class="chip" aria-pressed="false">General rate</button>
     </div>
   </section>
 
-  <section class="map-layout">
+  <section class="map-layout" aria-label="Map and locality details">
     <div class="map-card">
       <div class="map-toolbar">
-        <div class="legend" id="legend" aria-label="Legend: combined sales tax rate"></div>
+        <div class="legend" id="legend" role="group" aria-label="Legend: combined sales tax rate"></div>
         <div class="zoom-controls" role="group" aria-label="Map zoom">
           <button type="button" id="zoom-in" aria-label="Zoom in">+</button>
           <button type="button" id="zoom-out" aria-label="Zoom out">−</button>
@@ -88,7 +106,8 @@
       locality’s rate is also given in text, never by color alone.</p>
     </div>
 
-    <aside class="detail-card" id="detail" aria-live="polite">
+    <section class="detail-card" id="detail" aria-labelledby="detail-name">
+      <p id="detail-live" class="sr-only" aria-live="polite"></p>
       <h2 id="detail-name">Select a locality</h2>
       <p id="detail-summary" class="detail-summary">Click or tap a county or city on the
       map, search by name, or pick from the index below to see how its rate is built.</p>
@@ -146,11 +165,11 @@
         </section>
         <p class="detail-copy-link"><button type="button" id="detail-copy-link">Copy link to this locality</button></p>
       </div>
-    </aside>
+    </section>
   </section>
 
-  <section class="panel" id="how-rates-work">
-    <h2>How each rate is built</h2>
+  <section class="panel" id="how-rates-work" aria-labelledby="how-rates-title">
+    <h2 id="how-rates-title">How each rate is built</h2>
     <p>Every Virginia locality starts from the same base: a <strong>4.3% state</strong>
     tax plus a <strong>1.0% local</strong> tax. Regional and additional local levies
     stack on top of that base in some places, which is why the state has four
@@ -158,7 +177,7 @@
     <div class="table-scroll">
     <table class="rates-table">
       <thead>
-        <tr><th>Combined</th><th>Where</th><th>Localities</th><th>Breakdown</th></tr>
+        <tr><th scope="col">Combined</th><th scope="col">Where</th><th scope="col">Localities</th><th scope="col">Breakdown</th></tr>
       </thead>
       <tbody>
         <tr>
@@ -192,8 +211,8 @@
     add-on, in every locality on this map.</p>
   </section>
 
-  <section class="panel" id="definitions">
-    <h2>Definitions: what the tax covers, who runs it, where the money goes</h2>
+  <section class="panel" id="definitions" aria-labelledby="definitions-title">
+    <h2 id="definitions-title">Definitions: what the tax covers, who runs it, where the money goes</h2>
     <div class="definitions">
       <p>The rates on this map are Virginia’s <strong>general retail sales &amp;
       use tax</strong>. “Combined rate” means the total a buyer pays at the
@@ -253,7 +272,7 @@
       <div class="table-scroll">
       <table class="component-table">
         <thead>
-          <tr><th>Component</th><th>Set by</th><th>Where the money goes</th></tr>
+          <tr><th scope="col">Component</th><th scope="col">Set by</th><th scope="col">Where the money goes</th></tr>
         </thead>
         <tbody>
           <tr data-component-row="state">
@@ -563,8 +582,8 @@
     </div>
   </section>
 
-  <section class="panel" id="index">
-    <h2>A–Z index of localities</h2>
+  <section class="panel" id="index" aria-labelledby="index-title" tabindex="-1">
+    <h2 id="index-title">A–Z index of localities</h2>
     <p>All 133 localities with their combined general rate. Select a name to see
     its breakdown and highlight it on the map.</p>
     <div class="index-controls">
@@ -574,8 +593,8 @@
     <ul id="locality-index" class="locality-index"></ul>
   </section>
 
-  <section class="panel" id="sources">
-    <h2>Sources</h2>
+  <section class="panel" id="sources" aria-labelledby="sources-title">
+    <h2 id="sources-title">Sources</h2>
     <ul>
       <li>Rates: Virginia Department of Taxation (Virginia Tax),
         <a href="https://www.tax.virginia.gov/retail-sales-and-use-tax" target="_blank" rel="noopener noreferrer">Retail Sales

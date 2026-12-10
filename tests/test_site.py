@@ -39,7 +39,9 @@ def test_no_analytics_or_external_assets():
         assert "fonts.googleapis" not in text
     # Only outbound links to official sources; no external scripts/styles.
     assert not re.search(r'<script[^>]+src="https?://', INDEX)
-    assert not re.search(r'<link[^>]+href="https?://', INDEX)
+    # Canonical is the one absolute <link>; no external styles/fonts.
+    links = re.findall(r'<link[^>]+href="https?://[^"]+"[^>]*>', INDEX)
+    assert len(links) == 1 and 'rel="canonical"' in links[0]
 
 
 def test_external_links_open_in_new_tab():
@@ -433,3 +435,97 @@ def test_locality_received_panel():
     assert "renderReceived(loc)" in APP_JS
     assert "loadDistributions()" in APP_JS
     assert "What ${loc.locality} received" in APP_JS
+
+
+def test_seo_and_social_meta():
+    canonical = "https://enonymous1.github.io/virginia-sales-tax-map/"
+    assert f'<link rel="canonical" href="{canonical}">' in INDEX
+    assert '<meta name="description"' in INDEX
+    for prop in ("og:type", "og:title", "og:description", "og:url",
+                 "og:image", "og:image:width", "og:image:height",
+                 "og:image:alt"):
+        assert f'property="{prop}"' in INDEX, prop
+    assert f'property="og:url" content="{canonical}"' in INDEX
+    assert f'property="og:image" content="{canonical}assets/og-image.png"' in INDEX
+    assert 'name="twitter:card" content="summary_large_image"' in INDEX
+    assert 'name="twitter:image"' in INDEX
+    assert INDEX.count('name="theme-color"') == 2  # light + dark
+    assert "<title>Virginia Sales Tax Map" in INDEX
+    assert '<html lang="en">' in INDEX
+    assert 'rel="icon"' in INDEX
+    # OG image is a real 1200x630 PNG (IHDR dimensions).
+    import struct
+
+    png = (REPO_ROOT / "assets" / "og-image.png").read_bytes()
+    assert png[:8] == b"\x89PNG\r\n\x1a\n"
+    width, height = struct.unpack(">II", png[16:24])
+    assert (width, height) == (1200, 630)
+    # 404 preserves locality deep links; robots/sitemap point at the
+    # canonical URL; Pages build ships all three.
+    not_found = (REPO_ROOT / "404.html").read_text(encoding="utf-8")
+    assert "locality" in not_found and "/virginia-sales-tax-map/" in not_found
+    assert 'name="robots" content="noindex"' in not_found
+    robots = (REPO_ROOT / "robots.txt").read_text(encoding="utf-8")
+    assert f"Sitemap: {canonical}sitemap.xml" in robots
+    sitemap = (REPO_ROOT / "sitemap.xml").read_text(encoding="utf-8")
+    assert f"<loc>{canonical}</loc>" in sitemap
+    pages = (REPO_ROOT / ".github" / "workflows" / "pages.yml").read_text(
+        encoding="utf-8"
+    )
+    assert "cp index.html 404.html robots.txt sitemap.xml _site/" in pages
+
+
+def _css_vars(block):
+    return dict(re.findall(r"(--[\w-]+):\s*(#[0-9a-f]{6});", block))
+
+
+def _luminance(hex_color):
+    channels = [int(hex_color[i:i + 2], 16) / 255 for i in (1, 3, 5)]
+    linear = [
+        c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
+        for c in channels
+    ]
+    return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2]
+
+
+def _contrast(a, b):
+    hi, lo = sorted((_luminance(a), _luminance(b)), reverse=True)
+    return (hi + 0.05) / (lo + 0.05)
+
+
+def test_accessibility_guards():
+    # Skip link past the 133 focusable map paths to the A-Z index.
+    assert 'class="skip-link" href="#index"' in INDEX
+    assert ".skip-link:focus-visible" in STYLE
+    # Legend label needs a role to be exposed; chips expose state.
+    assert 'id="legend" role="group"' in INDEX
+    assert INDEX.count('aria-pressed="false"') == 6
+    assert 'aria-pressed="true"' in INDEX
+    assert 'setAttribute("aria-pressed"' in APP_JS
+    # Concise live announcement instead of the whole detail panel.
+    assert 'id="detail-live" class="sr-only" aria-live="polite"' in INDEX
+    assert 'id="detail" aria-live' not in INDEX
+    assert "combined general sales tax rate." in APP_JS
+    # Reduced motion respected in JS scrolling and CSS.
+    assert "prefers-reduced-motion: reduce" in APP_JS
+    assert "scrollBehavior()" in APP_JS
+    assert 'behavior: "smooth"' not in APP_JS
+    assert "@media (prefers-reduced-motion: reduce)" in STYLE
+    # 44px-class targets for primary controls.
+    assert STYLE.count("min-height: 2.75rem") >= 4
+    # Table headers scoped.
+    assert INDEX.count('scope="col"') >= 7
+    # Contrast: text/muted/accent/focus >= 4.5:1 on bg+surface in
+    # both themes; control borders >= 3:1; ramp luminance falls
+    # monotonically as the rate rises in both themes.
+    light = _css_vars(STYLE.split(":root {")[1].split("}")[0])
+    dark = _css_vars(STYLE.split(':root[data-theme="dark"] {')[1].split("}")[0])
+    for theme in (light, dark):
+        for fg in ("--text", "--muted", "--accent", "--focus"):
+            for bg in ("--bg", "--surface"):
+                assert _contrast(theme[fg], theme[bg]) >= 4.5, (fg, bg)
+        for bg in ("--bg", "--surface"):
+            assert _contrast(theme["--border-strong"], theme[bg]) >= 3.0
+        ramp = [_luminance(theme[f"--rate-{tier}"])
+                for tier in ("53", "60", "63", "70")]
+        assert ramp == sorted(ramp, reverse=True), ramp

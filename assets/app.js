@@ -19,6 +19,9 @@ const REGION_LABELS = {
   "additional-local": "Additional local tax localities",
 };
 const RATE_CLASSES = { "5.3": "rate-53", "6.0": "rate-60", "6.3": "rate-63", "7.0": "rate-70" };
+// Respect prefers-reduced-motion for programmatic scrolling.
+const scrollBehavior = () =>
+  window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
 const COMPONENTS = [
   ["state_rate", "State tax", "seg-state"],
   ["local_rate", "Local tax", "seg-local"],
@@ -237,7 +240,7 @@ function renderLegend() {
   document.getElementById("legend").innerHTML = Object.keys(RATE_CLASSES)
     .map(
       (rate) =>
-        `<span class="legend-item"><span class="swatch swatch-${rate.replace(".", "")}"></span>` +
+        `<span class="legend-item"><span class="swatch swatch-${rate.replace(".", "")}" aria-hidden="true"></span>` +
         `${rate}% (${counts[rate] || 0})</span>`
     )
     .join("");
@@ -461,6 +464,10 @@ function selectLocality(slug, { scrollIfOffscreen = true } = {}) {
   }
 
   document.getElementById("detail-name").textContent = loc.locality;
+  // Concise live announcement; the full panel is not a live region,
+  // so screen readers are not read the entire breakdown/history.
+  document.getElementById("detail-live").textContent =
+    `${loc.locality}: ${formatRate(loc.combined_rate)} combined general sales tax rate.`;
   document.getElementById("detail-summary").textContent =
     `${loc.locality_type === "city" ? "Independent city" : "County"} · ` +
     `${REGION_LABELS[loc.region]}`;
@@ -516,15 +523,17 @@ function selectLocality(slug, { scrollIfOffscreen = true } = {}) {
   const detail = document.getElementById("detail");
   const rect = detail.getBoundingClientRect();
   if (scrollIfOffscreen && (rect.bottom < 0 || rect.top > window.innerHeight)) {
-    detail.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    detail.scrollIntoView({ behavior: scrollBehavior(), block: "nearest" });
   }
 }
 
 function setRegion(region, { zoom = true } = {}) {
   activeRegion = region;
-  document.querySelectorAll(".region-chips .chip").forEach((chip) =>
-    chip.classList.toggle("is-active", chip.dataset.region === region)
-  );
+  document.querySelectorAll(".region-chips .chip").forEach((chip) => {
+    const isActive = chip.dataset.region === region;
+    chip.classList.toggle("is-active", isActive);
+    chip.setAttribute("aria-pressed", String(isActive));
+  });
   for (const [slug, path] of pathsBySlug) {
     const loc = bySlug.get(slug);
     path.classList.toggle(
@@ -547,7 +556,7 @@ function renderIndex() {
     .map(
       (loc) =>
         `<li><button type="button" data-slug="${loc.slug}">` +
-        `<span class="swatch swatch-${loc.combined_rate.toFixed(1).replace(".", "")}"></span>` +
+        `<span class="swatch swatch-${loc.combined_rate.toFixed(1).replace(".", "")}" aria-hidden="true"></span>` +
         `${loc.locality} <span class="index-rate">${formatRate(loc.combined_rate)}</span>` +
         `</button></li>`
     )
@@ -832,7 +841,7 @@ async function init() {
     closeModal();
     document
       .getElementById("definitions")
-      .scrollIntoView({ behavior: "smooth", block: "start" });
+      .scrollIntoView({ behavior: scrollBehavior(), block: "start" });
   });
   document.addEventListener("keydown", (event) => {
     if (backdrop.hidden) return;

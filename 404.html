@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="robots" content="noindex">
+<title>Page not found — Virginia Sales Tax Map</title>
+<script>
+  // GitHub Pages serves this for unknown paths. Send visitors to the
+  // map, preserving a ?locality= deep link if one was present.
+  (function () {
+    var params = new URLSearchParams(location.search);
+    var locality = params.get("locality");
+    var target = "/virginia-sales-tax-map/";
+    if (locality) {
+      target += "?locality=" + encodeURIComponent(locality);
+    }
+    location.replace(target);
+  })();
+</script>
+</head>
+<body>
+<p>Page not found. <a href="/virginia-sales-tax-map/">Go to the Virginia
+Sales Tax Map</a>.</p>
+</body>
+</html>
