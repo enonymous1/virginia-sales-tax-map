@@ -21,6 +21,13 @@ Checks (also covered by tests/test_data.py):
     division in school_divisions.csv, joint-division relationships are
     exactly the known exceptions, spending-by-function sums to total
     disbursements, and school_context.json is in sync
+  * transportation_projects.csv resolves all 133 localities, project
+    counts sum to the mapped SYIP universe (retrieved UPCs minus
+    canceled minus unmapped district-wide/multi/statewide), phase
+    estimates sum to the total estimate, the top-projects CSV is
+    capped at eight per locality in estimate order with jurisdiction
+    values mapping back to their slug, and
+    transportation_projects.json is in sync
 
 Exit code 0 means every check passed.
 """
@@ -62,6 +69,25 @@ from school_data import (  # noqa: E402
     load_crosswalk_rows,
     load_division_rows,
     render_school_json,
+)
+from transportation_data import (  # noqa: E402
+    CANCELED_EXCLUDED,
+    MAPPED_PROJECTS,
+    RETRIEVED_AT,
+    RETRIEVED_UNIQUE_UPCS,
+    SYIP_FIRST_YEAR,
+    SYIP_LAST_YEAR,
+    TOP_PROJECTS_PER_LOCALITY,
+    TOWN_PROJECTS,
+    TRANSPORTATION_JSON_PATH,
+    UNMAPPED_JURISDICTIONS,
+    load_top_project_rows,
+    load_transportation_rows,
+    render_transportation_json,
+    slug_for_jurisdiction,
+)
+from transportation_data import (  # noqa: E402
+    SOURCE_URL as TRANSPORTATION_SOURCE_URL,
 )
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -118,6 +144,7 @@ def validate() -> list[str]:
     errors.extend(_validate_fiscal(rows))
     errors.extend(_validate_local_gov(rows))
     errors.extend(_validate_schools(rows))
+    errors.extend(_validate_transportation(rows))
     return errors
 
 
@@ -306,6 +333,101 @@ def _validate_schools(rate_rows: list[dict]) -> list[str]:
     return errors
 
 
+def _validate_transportation(rate_rows: list[dict]) -> list[str]:
+    errors: list[str] = []
+    rows = load_transportation_rows()
+    top_rows = load_top_project_rows()
+    if (
+        not TRANSPORTATION_JSON_PATH.exists()
+        or TRANSPORTATION_JSON_PATH.read_text(encoding="utf-8")
+        != render_transportation_json(rows, top_rows)
+    ):
+        errors.append(
+            "data/transportation_projects.json is stale; "
+            "run python3 tools/build_data.py"
+        )
+    slugs = {row["slug"] for row in rate_rows}
+    if len(rows) != 133 or {row["slug"] for row in rows} != slugs:
+        errors.append("transportation_projects.csv does not resolve 133 localities")
+    by_slug = {row["slug"]: row for row in rate_rows}
+    # Universe accounting: every retrieved UPC is mapped, canceled,
+    # or listed unmapped -- nothing silently dropped.
+    unmapped = sum(UNMAPPED_JURISDICTIONS.values())
+    if MAPPED_PROJECTS + CANCELED_EXCLUDED + unmapped != RETRIEVED_UNIQUE_UPCS:
+        errors.append("SYIP universe accounting does not sum to retrieved UPCs")
+    if sum(row["project_count"] for row in rows) != MAPPED_PROJECTS:
+        errors.append("transportation project counts do not sum to mapped total")
+    if sum(row["canceled_excluded_count"] for row in rows) != CANCELED_EXCLUDED:
+        errors.append("canceled-excluded counts do not sum to the known total")
+    if sum(row["town_project_count"] for row in rows) != TOWN_PROJECTS:
+        errors.append("town project counts do not sum to the known total")
+    zero = {row["slug"] for row in rows if row["project_count"] == 0}
+    if zero != {"franklin-city"}:
+        errors.append(f"zero-project localities {sorted(zero)} != ['franklin-city']")
+    for row in rows:
+        label = row["locality"]
+        if by_slug[row["slug"]]["locality_code"] != row["locality_code"]:
+            errors.append(f"{label}: locality_code mismatch with rates.csv")
+        if (row["syip_first_year"], row["syip_last_year"]) != (
+            SYIP_FIRST_YEAR,
+            SYIP_LAST_YEAR,
+        ):
+            errors.append(f"{label}: SYIP years are not FY2027-FY2032")
+        if row["retrieved_at"] != RETRIEVED_AT:
+            errors.append(f"{label}: retrieved_at is not {RETRIEVED_AT}")
+        if row["source_url"] != TRANSPORTATION_SOURCE_URL:
+            errors.append(f"{label}: source_url is not the SYIP project list")
+        phases = row["estimate_pe"] + row["estimate_rw"] + row["estimate_cn"]
+        # Per-project rounding to whole dollars in the aggregate.
+        if abs(phases - row["total_estimate"]) > max(row["project_count"], 1):
+            errors.append(
+                f"{label}: phase estimates sum to {phases}, "
+                f"total estimate {row['total_estimate']}"
+            )
+        for field in (
+            "total_estimate",
+            "total_allocations",
+            "syip_allocations",
+            "total_expenditures",
+        ):
+            if row[field] < 0:
+                errors.append(f"{label}: negative {field}")
+        if row["town_project_count"] > row["project_count"]:
+            errors.append(f"{label}: town projects exceed project count")
+    locality_slugs = {row["locality"]: row["slug"] for row in rate_rows}
+    top_by_slug: dict[str, list[dict]] = {}
+    for item in top_rows:
+        top_by_slug.setdefault(item["slug"], []).append(item)
+        if slug_for_jurisdiction(item["jurisdiction_desc"], locality_slugs) != (
+            item["slug"]
+        ):
+            errors.append(
+                f"top project UPC {item['upc']}: jurisdiction "
+                f"{item['jurisdiction_desc']!r} does not map to {item['slug']}"
+            )
+        if item["status"] == "Canceled":
+            errors.append(f"top project UPC {item['upc']}: canceled project listed")
+    upcs = [item["upc"] for item in top_rows]
+    if len(set(upcs)) != len(upcs):
+        errors.append("transportation_top_projects.csv has duplicate UPCs")
+    counts = {row["slug"]: row["project_count"] for row in rows}
+    for slug, items in top_by_slug.items():
+        if slug not in slugs:
+            errors.append(f"top projects for unknown slug {slug}")
+            continue
+        if len(items) != min(TOP_PROJECTS_PER_LOCALITY, counts[slug]):
+            errors.append(f"{slug}: top-project count is not the capped count")
+        if [item["rank"] for item in items] != list(range(1, len(items) + 1)):
+            errors.append(f"{slug}: top-project ranks are not contiguous")
+        estimates = [item["estimate"] for item in items]
+        if estimates != sorted(estimates, reverse=True):
+            errors.append(f"{slug}: top projects are not in estimate order")
+    for slug in slugs - set(top_by_slug):
+        if counts.get(slug, 0) != 0:
+            errors.append(f"{slug}: projects counted but no top projects listed")
+    return errors
+
+
 def main() -> int:
     errors = validate()
     if errors:
@@ -320,7 +442,9 @@ def main() -> int:
         "contiguous, derived exact, locality distributions join and sum; "
         "local-government rows resolve 133 localities with the known "
         "not-reported set blank, revenue/spending sums check; "
-        "school crosswalk resolves 133 localities, spending sums check."
+        "school crosswalk resolves 133 localities, spending sums check; "
+        "transportation aggregates resolve 133 localities and sum to "
+        "the mapped SYIP universe, top projects capped and ordered."
     )
     return 0
 

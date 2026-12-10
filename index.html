@@ -138,9 +138,11 @@
           </table>
           <p class="school-counters" id="school-counters" hidden></p>
           <p class="school-counters" id="local-gov-counters" hidden></p>
+          <p class="school-counters" id="transportation-counters" hidden></p>
           <p class="received-history-link"><button type="button" id="received-history-button" aria-haspopup="dialog">FY21–24 history</button>
           <button type="button" id="school-button" aria-haspopup="dialog" hidden>Schools &amp; spending</button>
-          <button type="button" id="local-gov-button" aria-haspopup="dialog" hidden>Local government</button></p>
+          <button type="button" id="local-gov-button" aria-haspopup="dialog" hidden>Local government</button>
+          <button type="button" id="transportation-button" aria-haspopup="dialog" hidden>Transportation projects</button></p>
         </section>
       </div>
     </section>
@@ -631,6 +633,22 @@
         are shown as unavailable, not estimated. Datasets:
         <a href="data/local_government.csv">local_government.csv</a> ·
         <a href="data/local_government.json">local_government.json</a>.</li>
+      <li>Transportation projects: Virginia Department of Transportation,
+        <a href="https://syip.virginiadot.org/Pages/allProjects.aspx" target="_blank" rel="noopener noreferrer">Six-Year
+        Improvement Program (SYIP) FY2027–FY2032 approved projects</a>,
+        retrieved December 10, 2026 from the
+        <a href="https://data.virginia.gov/dataset/ste-vdot-syip-apprvd-sum" target="_blank" rel="noopener noreferrer">data.virginia.gov
+        SYIP approved-projects dataset</a> (point summary + line layers
+        deduplicated by UPC). The SYIP is a plan — programmed
+        allocations, not actuals — funded from pooled Commonwealth
+        Transportation Fund, federal, regional, and local sources, so
+        no project is paid by a locality’s sales tax. District-wide,
+        multi-jurisdictional, and statewide projects (125) are not
+        assigned to any locality, and canceled projects (36) are
+        excluded. Datasets:
+        <a href="data/transportation_projects.csv">transportation_projects.csv</a> ·
+        <a href="data/transportation_top_projects.csv">transportation_top_projects.csv</a> ·
+        <a href="data/transportation_projects.json">transportation_projects.json</a>.</li>
       <li>Boundaries: U.S. Census Bureau, Cartographic Boundary Files 2025
         (<code>cb_2025_us_county_500k</code>), Virginia county-equivalents,
         simplified for web display. Census TIGER/Line products are not
@@ -719,6 +737,16 @@
             aria-label="Close local government">×</button>
     <h2 id="local-gov-modal-title">Local government</h2>
     <div id="local-gov-modal-body"></div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="transportation-modal-backdrop" hidden>
+  <div class="modal modal-school" role="dialog" aria-modal="true"
+       aria-labelledby="transportation-modal-title">
+    <button type="button" class="modal-close" id="transportation-modal-close"
+            aria-label="Close transportation projects">×</button>
+    <h2 id="transportation-modal-title">Transportation projects</h2>
+    <div id="transportation-modal-body"></div>
   </div>
 </div>
 

@@ -522,6 +522,38 @@ def test_local_gov_layer():
     assert "comparative-reports/24854" in INDEX
 
 
+def test_transportation_layer():
+    # Compact line + button in the detail card; counters and the
+    # top-eight projects in a modal mirroring the other layers.
+    assert 'id="transportation-counters"' in INDEX
+    assert 'id="transportation-button"' in INDEX
+    assert ">Transportation projects</button>" in INDEX
+    assert 'id="transportation-modal-backdrop"' in INDEX
+    assert 'aria-labelledby="transportation-modal-title"' in INDEX
+    assert 'id="transportation-modal-close"' in INDEX
+    detail = INDEX.split('id="detail"')[1].split('id="how-rates-work"')[0]
+    assert 'id="transportation-modal-body"' not in detail
+    # JS loads generated JSON, renders on the selection path, escapes
+    # external project descriptions, and carries the honesty labels:
+    # plan not actuals, pooled funding, unassigned multi-locality
+    # projects, canceled excluded.
+    assert "data/transportation_projects.json" in APP_JS
+    assert "renderTransportation(loc)" in APP_JS
+    assert "loadTransportation()" in APP_JS
+    assert "escapeHtml(project.description)" in APP_JS
+    assert "A plan, not actuals" in APP_JS
+    assert "programmed allocations" in APP_JS
+    assert "pooled sources" in APP_JS
+    assert "paid by" in APP_JS and "sales tax" in APP_JS
+    assert "not in these totals" in APP_JS
+    assert "canceled projects are excluded" in APP_JS
+    assert "no projects assigned in the dataset" in APP_JS
+    assert 'href="data/transportation_projects.csv"' in INDEX
+    assert 'href="data/transportation_top_projects.csv"' in INDEX
+    assert "syip.virginiadot.org/Pages/allProjects.aspx" in INDEX
+    assert "data.virginia.gov/dataset/ste-vdot-syip-apprvd-sum" in INDEX
+
+
 def test_bottom_accordions():
     # Definitions/sources collapse AdminLTE-FAQ style (native details);
     # How each rate is built + A-Z index stay visible (not in accordions).

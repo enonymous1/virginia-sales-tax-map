@@ -231,6 +231,104 @@ Fund) are explicitly not traced to specific programs.
   spreads it in the locality's actual spending proportions and
   labels it illustrative — it is not a trace of specific dollars.
 
+## Transportation projects — VDOT SYIP FY2027–FY2032
+
+- **Source:** Virginia Department of Transportation (VDOT)
+  Six-Year Improvement Program (SYIP) approved projects for
+  FY2027–FY2032 (Commonwealth Transportation Board approved June
+  2026; the six fiscal years begin July 1, 2026), retrieved
+  **December 10, 2026** from the ArcGIS FeatureServer behind the
+  data.virginia.gov dataset
+  [ste-vdot-syip-apprvd-sum](https://data.virginia.gov/dataset/ste-vdot-syip-apprvd-sum)
+  (`SYIP_Approved_Projects`, service last edited October 14,
+  2026). Official project list:
+  [syip.virginiadot.org](https://syip.virginiadot.org/Pages/allProjects.aspx).
+  Fields used: `UPC`, `JURISDICTION_DESC`, `DESCRIPTION`
+  (truncated at 60 characters in the source), `RNS_ROUTE_COMMON_NM`
+  (cleaned to e.g. `I-95`, `US-1`, `SC-620`), `SCOPE_OF_WORK_DESC`,
+  `POOL_PRJ_STATUS_DSC`, `ADMINISTERED_BY_DESC` (VDOT / Locally /
+  DRPT / Rail / VPRA / Other), `DISTRICT_CODE_DESC`,
+  `CURRENT_PE/RW/CN_ESTIMATE`, `TOTAL_EST_CURRENT`,
+  `TOTAL_ALLOCATIONS_CURRENT`, `Y1_Y6_ALLOCATIONS`,
+  `TOTAL_EXPEND`, and PE/RW/CN phase dates. `CURRENT_YEAR` is
+  2027 and `CURRENT_SYP_DATE` July 1, 2026 on every summary row.
+- **Dedupe:** the point summary layer (2,736 projects) and the
+  line layer (2,583) overlap; deduplicated by UPC preferring the
+  summary layer gives **2,802 unique projects**, 66 of them
+  line-layer only (overlapping rows are field-identical).
+  63 projects carry negative placeholder UPCs (no project number
+  yet); they are kept. The full SYIP is a $28.5B FY2027–FY2032
+  program covering more than 4,300 projects including transit
+  operating assistance; this dataset is the project-level subset
+  VDOT publishes in GIS, and its $41.7B of current estimates is
+  total project cost (including prior years, years beyond the
+  window, and completed work), not six-year spending.
+- **Datasets:** [`data/transportation_projects.csv`](../data/transportation_projects.csv)
+  is canonical — one aggregate row per locality (133 rows):
+  project count, town/canceled tallies, current estimate by
+  phase (PE/RW/CN), cumulative allocations, FY2027–FY2032
+  programmed allocations, expenditures to date.
+  [`data/transportation_top_projects.csv`](../data/transportation_top_projects.csv)
+  holds the eight largest projects by current estimate per
+  locality (929 rows; fewer where a locality has fewer), with
+  scope, status, administering agency, district, money, and
+  phase dates. The raw 2,802 project rows are deliberately not
+  committed — aggregate + top-eight caps repo and payload size,
+  and the full dataset stays at the source.
+  `data/transportation_projects.json` is generated from both
+  CSVs. Money is rounded to whole dollars per project before
+  summing; blank allocations in the source (121 projects
+  cumulative, 41 for Y1–Y6) count as $0, so allocation totals
+  are a floor. Cumulative allocations can exceed the current
+  estimate after estimate revisions (Spotsylvania: $647.4M
+  allocated vs $627.0M estimated).
+- **Assignment:** by the published `JURISDICTION_DESC`, with two
+  documented translations in `tools/transportation_data.py`:
+  independent cities published bare ("Fairfax", "Richmond",
+  "Roanoke") map to the city, not the same-named county; and
+  225 projects published under an incorporated town map to the
+  containing county-equivalent (Christiansburg/Blacksburg →
+  Montgomery County, Herndon/Vienna → Fairfax County, Leesburg
+  and the other Loudoun towns → Loudoun County, …). Three
+  border towns (Belle Haven, Brodnax, Saint Paul; 5 projects)
+  are assigned to the first-listed county in Virginia Tax's
+  town table, so the other county is undercounted by those.
+  A project that physically crosses a locality line but is
+  published under one jurisdiction counts only there.
+- **Unmapped, listed not dropped:** 125 projects cannot be
+  assigned to one locality and are excluded from every locality
+  total — district-wide (89: Richmond 38, Lynchburg 14,
+  Fredericksburg 10, Northern Virginia 10, Hampton Roads 7,
+  Staunton 4, Culpeper 3, Bristol 2, Salem 1),
+  multi-jurisdictional MPO (28: Hampton Roads 10, Fredericksburg
+  4, Charlottesville 3, Northern Virginia 3, Richmond 3, and
+  one each Bristol/Danville/Kingsport/Lynchburg/Tri-Cities),
+  statewide (4), and HRT/WAT-DRPT transit (4). Their estimates
+  total $7.19B — including the dataset's two largest projects,
+  Transform66 Outside the Beltway ($3.03B, Northern Virginia
+  district-wide) and the I-64 HRBT expansion ($3.00B,
+  multi-jurisdictional Hampton Roads) — so locality totals
+  materially undercount regional work, especially in Northern
+  Virginia and Hampton Roads. Canceled projects (36) are also
+  excluded from counts and totals, tallied per locality.
+  Mapped: 2,641 projects, $34.43B estimated, $31.24B cumulative
+  allocations, $8.45B programmed FY2027–FY2032, $10.01B
+  expended to date. Franklin City is the only locality with no
+  assigned projects.
+- **Regional authorities:** NVTA/HRTAC/CVTA funding is not a
+  field in the dataset — the authorities are named in only a
+  handful of project descriptions (NVTA 2, HRTAC 3, CVTA 1) —
+  so authority-funded projects cannot be separated from
+  state/federal/local funding here.
+- **Honesty rule:** the SYIP is a plan — programmed allocations,
+  not actuals or money spent (expenditures to date are carried
+  separately, and statuses range from "No Dates Set Yet" to
+  "Construction Completed"). Projects are funded from pooled
+  Commonwealth Transportation Fund (including the 0.9% state
+  sales-tax share), federal, regional, and local sources, so
+  no project is "paid by" a locality's sales tax and locality
+  totals are not a return on it.
+
 ## Boundaries — U.S. Census Bureau
 
 - **Source:** Census Bureau Cartographic Boundary Files 2025,

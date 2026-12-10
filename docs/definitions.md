@@ -184,6 +184,31 @@ Example: Spotsylvania County FY2025 revenue was $705,168,576
 resident), of which education operations were $385,980,137
 (49.7%).
 
+The detail card also shows a transportation line and a
+**Transportation projects** dialog from VDOT's Six-Year
+Improvement Program (SYIP) FY2027–FY2032 approved projects
+(retrieved December 10, 2026): projects assigned to the
+locality, dollars programmed for FY2027–FY2032, total current
+estimate by phase, cumulative allocations, expenditures to
+date, and the eight largest projects with route, estimate,
+allocations, and status. The SYIP is a **plan, not actuals** —
+programmed allocations revised every year — and projects are
+funded from pooled Commonwealth Transportation Fund (which
+includes the 0.9% state sales-tax share), federal, regional,
+and local sources, so no project is "paid by" a locality's
+sales tax and the totals are not a return on it. Projects are
+assigned by VDOT's published jurisdiction (town projects count
+toward their containing locality); district-wide,
+multi-jurisdictional, and statewide projects (125, including
+Transform66 and the HRBT expansion) belong to no single
+locality and are not in any locality's totals, and canceled
+projects are excluded. Example: Spotsylvania County has 54
+assigned projects, $627.0M in current estimates, $136.5M
+programmed for FY2027–FY2032, and $159.3M expended to date;
+its largest is the Route 1/Southpoint quadrant-road
+intersection ($68.7M estimate). Sources and datasets:
+[docs/data-sources.md](data-sources.md).
+
 That is the main statutory distribution; a few small capped earmarks
 also exist (for example a limited transfer to the Game Protection
 Fund), so it is not a dollar-by-dollar account of every final program.

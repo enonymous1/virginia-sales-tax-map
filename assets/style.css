@@ -367,7 +367,8 @@ path.locality.is-dimmed { opacity: var(--dim-opacity); }
   margin: 0.5rem 0 0; color: var(--muted); font-size: 0.9rem;
   font-variant-numeric: tabular-nums;
 }
-#received-history-button, #school-button, #local-gov-button {
+#received-history-button, #school-button, #local-gov-button,
+#transportation-button {
   background: var(--surface);
   color: var(--accent);
   border: 1px solid var(--border-strong);
@@ -382,7 +383,11 @@ path.locality.is-dimmed { opacity: var(--dim-opacity); }
   text-align: left;
 }
 #received-history-button:hover, #school-button:hover,
-#local-gov-button:hover { background: var(--surface-muted); }
+#local-gov-button:hover,
+#transportation-button:hover { background: var(--surface-muted); }
+.transportation-project-meta {
+  display: block; color: var(--muted); font-size: 0.82rem;
+}
 .received-details p { font-size: 0.95rem; }
 .received-history {
   width: 100%; border-collapse: collapse; margin: 0.5rem 0;

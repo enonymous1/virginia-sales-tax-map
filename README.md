@@ -44,11 +44,16 @@ dataset published alongside it.
   deep links, and a "What [locality] received" section: FY2025 education
   return + local option, with FY2021–FY2024 history in a dialog
   (Virginia Tax annual report Table 4.3), school counters with a
-  "Schools & spending" dialog (VDOE FY2025), and a local-government
+  "Schools & spending" dialog (VDOE FY2025), a local-government
   line with a "Local government" dialog (APA Comparative Report
   FY2025 amended: revenue by source, spending mix by function, and
   an illustrative, pooled-not-earmarked allocation of the
-  local-option 1%).
+  local-option 1%), and a transportation line with a
+  "Transportation projects" dialog (VDOT Six-Year Improvement
+  Program FY2027–FY2032: projects assigned to the locality,
+  programmed allocations, and the eight largest projects — a
+  plan funded from pooled sources, not actuals and not paid by
+  the locality's sales tax).
 - Plain-language definitions in expandable accordion sections — what
   the tax applies to, who sets and enforces each component, and where
   the money goes (including the split inside the state 4.3%) — plus
@@ -77,6 +82,9 @@ dataset published alongside it.
 | [`data/school_context.json`](data/school_context.json) | Generated from the school CSVs for the detail panel's schools dialog (do not hand-edit) |
 | [`data/local_government.csv`](data/local_government.csv) | FY2025 local-government context for all 133 localities: revenue by source and spending by function incl. capital projects and debt service (APA Comparative Report, FY2025 amended; 10 not-yet-reported localities blank, never estimated) |
 | [`data/local_government.json`](data/local_government.json) | Generated from the local-government CSV for the detail panel's local-government dialog (do not hand-edit) |
+| [`data/transportation_projects.csv`](data/transportation_projects.csv) | SYIP FY2027–FY2032 transportation aggregates for all 133 localities: project count, estimate by phase, cumulative + FY27–32 programmed allocations, expenditures (VDOT approved-projects dataset, retrieved 2026-12-10; district-wide/multi/statewide projects unassigned, canceled excluded) |
+| [`data/transportation_top_projects.csv`](data/transportation_top_projects.csv) | Eight largest SYIP projects by current estimate per locality (929 rows; raw 2,802 project rows not committed) |
+| [`data/transportation_projects.json`](data/transportation_projects.json) | Generated from the transportation CSVs for the detail panel's transportation dialog (do not hand-edit) |
 | [`data/virginia-localities.geojson`](data/virginia-localities.geojson) | Simplified locality boundaries, joined to rates on FIPS/GEOID |
 
 Dollar figures are from Virginia Tax annual reports FY2021–FY2025

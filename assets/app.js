@@ -154,6 +154,7 @@ let selectedSlug = null;
 let distributionsBySlug = null; // slug -> {locality, years[]} once loaded
 let schoolsBySlug = null; // slug -> {relationship, note, division} once loaded
 let localGovBySlug = null; // slug -> APA FY2025 row once loaded
+let transportationBySlug = null; // slug -> SYIP aggregate + top projects
 let activeRegion = "all";
 let featuresByRegion = {};
 let fullView = null; // {x, y, w, h} in projected units
@@ -860,6 +861,161 @@ async function loadLocalGov() {
   }
 }
 
+/* ---------- Transportation projects (VDOT SYIP FY2027-FY2032) ----------
+   Compact line in the detail card; counters and the eight largest
+   projects in a modal, mirroring the school/local-government
+   layers. The SYIP is a plan: programmed allocations, not
+   actuals, funded from pooled Commonwealth Transportation Fund,
+   federal, regional, and local sources -- no project is paid by
+   this locality's sales tax, and the modal says so. Assignment
+   is by the published jurisdiction (towns count toward their
+   containing locality); district-wide, multi-jurisdictional, and
+   statewide projects belong to no single locality and are not in
+   these totals. Project descriptions are external data, so they
+   are escaped before going into innerHTML. */
+function escapeHtml(value) {
+  return String(value).replace(/[&<>"']/g, (ch) => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
+  }[ch]));
+}
+
+function transportationEntry(loc) {
+  return transportationBySlug && transportationBySlug[loc.slug];
+}
+
+function renderTransportation(loc) {
+  const counters = document.getElementById("transportation-counters");
+  const button = document.getElementById("transportation-button");
+  const entry = transportationEntry(loc);
+  if (!entry) {
+    counters.hidden = true;
+    button.hidden = true;
+    return;
+  }
+  counters.textContent = entry.project_count === 0
+    ? `Transportation SYIP FY27–32: no projects assigned in the dataset`
+    : `Transportation SYIP FY27–32: ${formatCount(entry.project_count)} ` +
+      `projects · ${formatDollarsShort(entry.syip_allocations)} programmed`;
+  counters.hidden = false;
+  button.hidden = false;
+  renderTransportationModal(loc, entry);
+}
+
+function renderTransportationModal(loc, entry) {
+  document.getElementById("transportation-modal-title").textContent =
+    `${loc.locality} — transportation projects`;
+  const body = document.getElementById("transportation-modal-body");
+  const sourceNote =
+    `<p class="school-note">Source: Virginia Department of ` +
+    `Transportation, <a href="https://syip.virginiadot.org/Pages/allProjects.aspx" target="_blank" rel="noopener noreferrer">Six-Year ` +
+    `Improvement Program FY2027–FY2032 approved projects</a>, ` +
+    `retrieved December 10, 2026 from the ` +
+    `<a href="https://data.virginia.gov/dataset/ste-vdot-syip-apprvd-sum" target="_blank" rel="noopener noreferrer">data.virginia.gov ` +
+    `SYIP approved-projects dataset</a> (point summary + line layers ` +
+    `deduplicated by UPC). Datasets: ` +
+    `<a href="data/transportation_projects.csv">transportation_projects.csv</a> · ` +
+    `<a href="data/transportation_top_projects.csv">transportation_top_projects.csv</a>.</p>`;
+  const planNote =
+    `<p class="school-note"><strong>A plan, not actuals:</strong> the ` +
+    `SYIP is programmed allocations for FY2027–FY2032, revised every ` +
+    `year — estimates, schedules, and allocations change, and ` +
+    `expenditures to date are the only money already spent. Projects ` +
+    `are funded from pooled sources — the Commonwealth Transportation ` +
+    `Fund (which includes the 0.9% state sales-tax share), federal ` +
+    `funds, regional-authority revenue where applicable, and local ` +
+    `matches — so no project here is “paid by” ${loc.locality}'s ` +
+    `sales tax, and these totals are not a return on it.</p>` +
+    `<p class="school-note">Projects are assigned by the jurisdiction ` +
+    `VDOT publishes (town projects count toward their containing ` +
+    `locality). District-wide, multi-jurisdictional, and statewide ` +
+    `projects (125 statewide) belong to no single locality and are ` +
+    `not in these totals, so work spanning localities is ` +
+    `undercounted here; canceled projects are excluded.</p>`;
+  if (entry.project_count === 0) {
+    body.innerHTML =
+      `<p class="school-division-name">SYIP FY2027–FY2032 — no ` +
+      `assigned projects</p>` +
+      `<p>No projects in the retrieved SYIP approved-projects dataset ` +
+      `are assigned to ${loc.locality}. That is not proof no ` +
+      `transportation work is planned here: district-wide and ` +
+      `multi-jurisdictional projects are not assigned to any single ` +
+      `locality, and maintenance and locally funded work outside the ` +
+      `SYIP are not in this dataset.</p>` + planNote + sourceNote;
+    return;
+  }
+  const counter = (label, value) =>
+    `<div><dt>${label}</dt><dd>${value}</dd></div>`;
+  let html = `<p class="school-division-name">Six-Year Improvement ` +
+    `Program · FY2027–FY2032</p>` +
+    `<dl class="school-counters-grid">` +
+    counter("Projects assigned", formatCount(entry.project_count)) +
+    counter("Programmed FY27–32",
+      formatDollarsShort(entry.syip_allocations)) +
+    counter("Total current estimate",
+      formatDollarsShort(entry.total_estimate)) +
+    counter("Cumulative allocations",
+      formatDollarsShort(entry.total_allocations)) +
+    counter("Expended to date",
+      formatDollarsShort(entry.total_expenditures)) +
+    `</dl>` +
+    `<p class="school-note">Estimate by phase: preliminary ` +
+    `engineering ${formatDollarsShort(entry.estimate_pe)} · right of ` +
+    `way ${formatDollarsShort(entry.estimate_rw)} · construction ` +
+    `${formatDollarsShort(entry.estimate_cn)}. Cumulative allocations ` +
+    `include prior years and can exceed the current estimate after ` +
+    `estimate revisions; blank allocations in the source count as $0, ` +
+    `so allocation totals are a floor.</p>`;
+  if (entry.notes) {
+    html += `<p class="school-note">${escapeHtml(entry.notes)}</p>`;
+  }
+  const top = entry.top_projects || [];
+  if (top.length) {
+    html += `<h3>Largest projects by current estimate` +
+      (entry.project_count > top.length
+        ? ` (top ${top.length} of ${formatCount(entry.project_count)})`
+        : "") +
+      `</h3>` +
+      `<div class="table-scroll" tabindex="0" role="region" aria-label="Largest transportation projects"><table class="breakdown school-spend">` +
+      `<thead><tr><th scope="col">Project</th><th scope="col">Estimate</th>` +
+      `<th scope="col">Allocations</th><th scope="col">Status</th></tr></thead><tbody>` +
+      top.map((project) => {
+        const meta = [
+          project.route,
+          `UPC ${project.upc}`,
+          project.jurisdiction_desc !== loc.locality
+            ? project.jurisdiction_desc : "",
+        ].filter(Boolean).join(" · ");
+        return `<tr><td>${escapeHtml(project.description)}` +
+          `<span class="transportation-project-meta">${escapeHtml(meta)}</span></td>` +
+          `<td title="${formatDollarsExact(project.estimate)}">${formatDollarsShort(project.estimate)}</td>` +
+          `<td title="Cumulative ${formatDollarsExact(project.allocations)}; FY27–32 ${formatDollarsExact(project.syip_allocations)}">${formatDollarsShort(project.allocations)}` +
+          `<span class="transportation-project-meta">${formatDollarsShort(project.syip_allocations)} FY27–32</span></td>` +
+          `<td>${escapeHtml(project.status)}</td></tr>`;
+      }).join("") +
+      `</tbody></table></div>` +
+      `<p class="school-note">Descriptions are VDOT's, truncated in ` +
+      `the source at 60 characters. “Allocations” is cumulative; the ` +
+      `FY27–32 line under it is the programmed slice of this SYIP.</p>`;
+  }
+  html += planNote + sourceNote;
+  body.innerHTML = html;
+}
+
+async function loadTransportation() {
+  try {
+    const response = await fetch("data/transportation_projects.json");
+    if (!response.ok) return;
+    const payload = await response.json();
+    if (!payload.localities) return;
+    transportationBySlug = payload.localities;
+  } catch {
+    return;
+  }
+  if (selectedSlug && bySlug.has(selectedSlug)) {
+    renderTransportation(bySlug.get(selectedSlug));
+  }
+}
+
 /* Single selection path for map click/tap, keyboard, search, A-Z index,
    and deep links: every path syncs the detail panel, map highlight,
    search box, index active state, region chips, and the ?locality= URL
@@ -917,6 +1073,7 @@ function selectLocality(slug, { scrollIfOffscreen = true } = {}) {
   renderReceived(loc);
   renderSchools(loc);
   renderLocalGov(loc);
+  renderTransportation(loc);
   document.getElementById("detail-body").hidden = false;
 
   // Sync every other control to this selection, whichever path chose it.
@@ -1063,6 +1220,7 @@ async function init() {
   loadDistributions();
   loadSchools();
   loadLocalGov();
+  loadTransportation();
   renderLegend();
   renderMap(geojson.features);
   renderIndex();
@@ -1266,6 +1424,15 @@ function wireModal(backdrop, closeButton) {
   const modal = wireModal(
     backdrop, document.getElementById("local-gov-modal-close"));
   document.getElementById("local-gov-button")
+    .addEventListener("click", (event) => modal.open(event.currentTarget));
+})();
+
+/* ---------- Transportation projects modal ---------- */
+(function initTransportationModal() {
+  const backdrop = document.getElementById("transportation-modal-backdrop");
+  const modal = wireModal(
+    backdrop, document.getElementById("transportation-modal-close"));
+  document.getElementById("transportation-button")
     .addEventListener("click", (event) => modal.open(event.currentTarget));
 })();
 

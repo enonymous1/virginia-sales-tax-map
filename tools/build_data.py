@@ -39,6 +39,12 @@ from school_data import (  # noqa: E402
     load_division_rows,
     render_school_json,
 )
+from transportation_data import (  # noqa: E402
+    TRANSPORTATION_JSON_PATH,
+    load_top_project_rows,
+    load_transportation_rows,
+    render_transportation_json,
+)
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 CSV_PATH = REPO_ROOT / "data" / "rates.csv"
@@ -104,6 +110,14 @@ def main(argv: list[str] | None = None) -> int:
             SCHOOL_JSON_PATH,
             render_school_json(load_division_rows(), load_crosswalk_rows()),
             "data/school_divisions.csv + data/locality_schools.csv",
+        ),
+        (
+            TRANSPORTATION_JSON_PATH,
+            render_transportation_json(
+                load_transportation_rows(), load_top_project_rows()
+            ),
+            "data/transportation_projects.csv + "
+            "data/transportation_top_projects.csv",
         ),
     ]
     if args.check:

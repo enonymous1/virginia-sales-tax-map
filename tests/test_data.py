@@ -33,6 +33,18 @@ from school_data import (  # noqa: E402
     load_division_rows,
     render_school_json,
 )
+from transportation_data import (  # noqa: E402
+    CANCELED_EXCLUDED,
+    MAPPED_PROJECTS,
+    RETRIEVED_UNIQUE_UPCS,
+    TOP_PROJECTS_PER_LOCALITY,
+    TOWN_PROJECTS,
+    UNMAPPED_JURISDICTIONS,
+    load_top_project_rows,
+    load_transportation_rows,
+    render_transportation_json,
+    slug_for_jurisdiction,
+)
 from validate_data import validate  # noqa: E402
 
 ROWS = load_rows()
@@ -345,3 +357,126 @@ def test_local_gov_json_matches_csv():
     payload = json.loads(current)
     assert set(payload["localities"]) == set(BY_SLUG)
     assert payload["fiscal_year"] == 2025
+
+
+TRANSPORTATION = load_transportation_rows()
+TRANSPORTATION_TOP = load_top_project_rows()
+
+
+def test_transportation_resolves_all_localities():
+    assert len(TRANSPORTATION) == 133
+    assert {row["slug"] for row in TRANSPORTATION} == set(BY_SLUG)
+    for row in TRANSPORTATION:
+        assert BY_SLUG[row["slug"]]["locality_code"] == row["locality_code"]
+        assert (row["syip_first_year"], row["syip_last_year"]) == (2027, 2032)
+        assert row["retrieved_at"] == "2026-12-10"
+        assert row["source_url"] == (
+            "https://syip.virginiadot.org/Pages/allProjects.aspx"
+        )
+
+
+def test_transportation_universe_accounting():
+    # Every retrieved UPC is mapped, canceled, or listed unmapped;
+    # district-wide/multi/statewide projects are never dropped
+    # silently, and canceled projects never count as programmed.
+    unmapped = sum(UNMAPPED_JURISDICTIONS.values())
+    assert unmapped == 125
+    assert MAPPED_PROJECTS + CANCELED_EXCLUDED + unmapped == (
+        RETRIEVED_UNIQUE_UPCS
+    )
+    assert sum(r["project_count"] for r in TRANSPORTATION) == MAPPED_PROJECTS
+    assert sum(r["canceled_excluded_count"] for r in TRANSPORTATION) == (
+        CANCELED_EXCLUDED
+    )
+    assert sum(r["town_project_count"] for r in TRANSPORTATION) == TOWN_PROJECTS
+    assert "Richmond District-wide" in UNMAPPED_JURISDICTIONS
+    assert "Statewide" in UNMAPPED_JURISDICTIONS
+    zero = {r["slug"] for r in TRANSPORTATION if r["project_count"] == 0}
+    assert zero == {"franklin-city"}
+
+
+def test_transportation_jurisdiction_mapping():
+    locality_slugs = {row["locality"]: row["slug"] for row in ROWS}
+    # Bare independent-city names map to the city, not the county.
+    assert slug_for_jurisdiction("Fairfax", locality_slugs) == "fairfax-city"
+    assert slug_for_jurisdiction("Richmond", locality_slugs) == "richmond-city"
+    assert slug_for_jurisdiction("Roanoke", locality_slugs) == "roanoke-city"
+    assert slug_for_jurisdiction("Fairfax County", locality_slugs) == (
+        "fairfax-county"
+    )
+    # Towns map to their containing county-equivalent.
+    assert slug_for_jurisdiction("Christiansburg", locality_slugs) == (
+        "montgomery-county"
+    )
+    assert slug_for_jurisdiction("Herndon", locality_slugs) == "fairfax-county"
+    assert slug_for_jurisdiction("Leesburg", locality_slugs) == "loudoun-county"
+    assert slug_for_jurisdiction("King & Queen County", locality_slugs) == (
+        "king-and-queen-county"
+    )
+    # Unassignable values stay unmapped, listed not dropped.
+    for jurisdiction in UNMAPPED_JURISDICTIONS:
+        assert slug_for_jurisdiction(jurisdiction, locality_slugs) is None
+
+
+def test_transportation_sums_and_known_values():
+    for row in TRANSPORTATION:
+        phases = row["estimate_pe"] + row["estimate_rw"] + row["estimate_cn"]
+        assert abs(phases - row["total_estimate"]) <= max(
+            row["project_count"], 1
+        ), row["locality"]
+        assert row["town_project_count"] <= row["project_count"]
+    by_slug = {row["slug"]: row for row in TRANSPORTATION}
+    spotsylvania = by_slug["spotsylvania-county"]
+    assert spotsylvania["project_count"] == 54
+    assert spotsylvania["total_estimate"] == 626957280
+    assert spotsylvania["total_allocations"] == 647355272
+    assert spotsylvania["syip_allocations"] == 136480848
+    assert by_slug["fairfax-county"]["project_count"] == 92
+    assert by_slug["fairfax-city"]["project_count"] == 23
+    assert by_slug["york-county"]["project_count"] == 26
+    assert by_slug["highland-county"]["project_count"] == 3
+    assert by_slug["norton-city"]["project_count"] == 16
+    assert by_slug["norfolk-city"]["syip_allocations"] == 400758447
+    assert by_slug["franklin-city"]["total_estimate"] == 0
+
+
+def test_transportation_top_projects_capped_and_ordered():
+    locality_slugs = {row["locality"]: row["slug"] for row in ROWS}
+    counts = {row["slug"]: row["project_count"] for row in TRANSPORTATION}
+    by_slug = {}
+    for item in TRANSPORTATION_TOP:
+        by_slug.setdefault(item["slug"], []).append(item)
+        assert slug_for_jurisdiction(
+            item["jurisdiction_desc"], locality_slugs
+        ) == item["slug"]
+        assert item["status"] != "Canceled"
+    assert len({item["upc"] for item in TRANSPORTATION_TOP}) == len(
+        TRANSPORTATION_TOP
+    )
+    for slug, items in by_slug.items():
+        assert len(items) == min(TOP_PROJECTS_PER_LOCALITY, counts[slug])
+        assert [i["rank"] for i in items] == list(range(1, len(items) + 1))
+        estimates = [i["estimate"] for i in items]
+        assert estimates == sorted(estimates, reverse=True)
+    spot_top = by_slug["spotsylvania-county"]
+    assert spot_top[0]["upc"] == 123909
+    assert spot_top[0]["estimate"] == 68659081
+    assert "franklin-city" not in by_slug
+
+
+def test_transportation_json_matches_csvs():
+    current = (REPO_ROOT / "data" / "transportation_projects.json").read_text(
+        encoding="utf-8"
+    )
+    assert current == render_transportation_json(
+        TRANSPORTATION, TRANSPORTATION_TOP
+    )
+    payload = json.loads(current)
+    assert set(payload["localities"]) == set(BY_SLUG)
+    assert (payload["syip_first_year"], payload["syip_last_year"]) == (
+        2027,
+        2032,
+    )
+    assert payload["mapped_projects"] == MAPPED_PROJECTS
+    assert payload["unmapped_jurisdictions"] == UNMAPPED_JURISDICTIONS
+    assert len(payload["localities"]["spotsylvania-county"]["top_projects"]) == 8

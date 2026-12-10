@@ -8,6 +8,34 @@ this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- Transportation-projects layer: the detail card shows a compact
+  SYIP FY27–32 line (projects assigned, dollars programmed) and a
+  "Transportation projects" dialog with counters (projects,
+  programmed FY2027–FY2032 allocations, total current estimate
+  by phase, cumulative allocations, expenditures to date) and
+  the eight largest projects by estimate (description, route,
+  UPC, estimate, cumulative + FY27–32 allocations, status).
+  Source: VDOT Six-Year Improvement Program FY2027–FY2032
+  approved projects, retrieved December 10, 2026 from the
+  data.virginia.gov SYIP approved-projects dataset (point
+  summary + line layers deduplicated by UPC: 2,802 unique
+  projects). New canonical datasets
+  `data/transportation_projects.csv` (133-locality aggregates)
+  and `data/transportation_top_projects.csv` (top eight per
+  locality, 929 rows — the raw project rows are not committed),
+  generated `data/transportation_projects.json`, and validation
+  of the 133-locality join, universe accounting, phase-estimate
+  sums, and the top-eight cap/order. Assignment is by VDOT's
+  published jurisdiction: bare independent-city names map to
+  the city, 225 town projects map to their containing locality,
+  and 125 district-wide/multi-jurisdictional/statewide projects
+  (including Transform66 and the HRBT expansion) are listed as
+  unmapped rather than dropped; 36 canceled projects are
+  excluded. The dialog and docs label the SYIP a plan
+  (programmed allocations, not actuals) funded from pooled
+  Commonwealth Transportation Fund, federal, regional, and
+  local sources — no project is paid by a locality's sales tax.
+
 - Local-government layer: the detail card shows a compact FY2025
   local-government line (total spending and spending per resident)
   and a "Local government" dialog with the locality's
