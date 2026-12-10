@@ -88,6 +88,28 @@ const COMPONENTS = [
       button.focus();
     }
   });
+  // Arrow-key navigation within the menu (jpl-dev pattern): Down/Up move
+  // between options, Home/End jump to first/last.
+  menu.addEventListener("keydown", (event) => {
+    const index = options.indexOf(document.activeElement);
+    let next = null;
+    if (event.key === "ArrowDown") next = options[(index + 1) % options.length];
+    else if (event.key === "ArrowUp") next = options[(index - 1 + options.length) % options.length];
+    else if (event.key === "Home") next = options[0];
+    else if (event.key === "End") next = options[options.length - 1];
+    if (next) {
+      event.preventDefault();
+      next.focus();
+    }
+  });
+  button.addEventListener("keydown", (event) => {
+    if (event.key === "ArrowDown" && menu.hidden) {
+      event.preventDefault();
+      menu.hidden = false;
+      button.setAttribute("aria-expanded", "true");
+      (options.find((o) => o.getAttribute("aria-checked") === "true") || options[0]).focus();
+    }
+  });
 })();
 
 /* ---------- Albers equal-area projection (Virginia-tuned) ---------- */

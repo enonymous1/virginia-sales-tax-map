@@ -12,14 +12,20 @@ STYLE = (REPO_ROOT / "assets" / "style.css").read_text(encoding="utf-8")
 def test_theme_picker_light_dark_auto():
     for mode in ("light", "dark", "auto"):
         assert f'data-theme-mode="{mode}"' in INDEX
-    # Auto is the default and the stored value is the mode. Options are
-    # icons (sun/moon/monitor) with aria-labels, titles, and sr-only text.
-    assert 'data-theme-mode="auto" aria-checked="true" aria-label="Auto" title="Auto"' in INDEX
+    # Auto is the default and the stored value is the mode. Standard
+    # picker: single top-bar icon button (sun/moon/half-circle, no
+    # visible text), dropdown items are icon + visible text label.
+    assert 'data-theme-mode="auto" aria-checked="true"' in INDEX
     for label in ("Light", "Dark", "Auto"):
-        assert f'aria-label="{label}" title="{label}"' in INDEX
-        assert f'<span class="sr-only">{label}</span>' in INDEX
+        assert f"<span>{label}</span>" in INDEX
     assert INDEX.count('class="theme-icon"') == 6  # button + menu, 3 modes each
     assert 'data-theme-icon="auto"' in INDEX
+    # Auto is the half-circle, never the monitor icon.
+    assert INDEX.count('d="M12 3a9 9 0 0 1 0 18z"') == 2
+    assert '<rect x="3" y="4" width="18" height="12"' not in INDEX
+    assert 'aria-label="Theme: Auto" title="Theme: Auto"' in INDEX
+    assert 'role="menuitemradio"' in INDEX
+    assert "ArrowDown" in APP_JS and "ArrowUp" in APP_JS
     assert "virginia-sales-tax-map-theme" in INDEX
     assert "virginia-sales-tax-map-theme" in APP_JS
     assert "prefers-color-scheme" in STYLE

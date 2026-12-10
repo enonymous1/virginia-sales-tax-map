@@ -47,7 +47,7 @@ dataset published alongside it.
   split inside the state 4.3%) — plus scope notes, the 2027
   voter-approved local-option caveat, and cited sources. Longer version:
   [docs/definitions.md](docs/definitions.md).
-- Light/Dark/Auto icon theme picker (sun/moon/monitor) — Auto by
+- Light/Dark/Auto theme picker (single icon button — sun/moon/half-circle — with icon + label dropdown) — Auto by
   default, follows the OS live;
   the stored value is the mode, not the resolved theme.
 - No analytics, no tracking, no external requests beyond the site's own

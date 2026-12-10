@@ -26,7 +26,7 @@ this project adheres to [Semantic Versioning](https://semver.org/).
 - Selection sync: map click/tap, keyboard, search, A–Z index, and deep
   links all update the detail panel, highlight, search box, index
   active state, region chips, and `?locality=` URL identically.
-- Light/Dark/Auto icon theme picker (sun/moon/monitor; Auto default,
+- Light/Dark/Auto theme picker (single icon button sun/moon/half-circle, icon + label dropdown; Auto default,
   follows the OS live; aria-labels and checkmark on the active mode).
 - Weekly automated update checker (`tools/check_for_updates.py` +
   `check-updates.yml`): watches Virginia Tax's rate table, opens one
