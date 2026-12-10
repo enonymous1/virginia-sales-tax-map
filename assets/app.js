@@ -1813,7 +1813,11 @@ async function init() {
     view = { ...fullView };
     applyView();
   });
+  // Plain wheel scrolls the page (the full-width map must not trap
+  // scrolling); Ctrl/Cmd+wheel zooms the map. Trackpad pinch arrives
+  // as Ctrl+wheel in Chrome/Firefox, so pinch zooms too.
   svg.addEventListener("wheel", (event) => {
+    if (!event.ctrlKey && !event.metaKey) return;
     event.preventDefault();
     const rect = svg.getBoundingClientRect();
     const cx = view.x + ((event.clientX - rect.left) / rect.width) * view.w;
@@ -1821,48 +1825,91 @@ async function init() {
     zoomBy(event.deltaY < 0 ? 0.8 : 1.25, cx, cy);
   }, { passive: false });
 
-  // Drag to pan (pointer events cover mouse + touch).
+  // Mouse/pen drag pans; one-finger touch scrolls the page
+  // (touch-action: pan-y) and tap still selects; two-finger touch
+  // pans + pinch-zooms the map.
+  const pointers = new Map();
   let drag = null;
+  let pinch = null;
+  const suppressNextClick = () => {
+    svg.addEventListener("click", (clickEvent) => {
+      clickEvent.stopPropagation();
+      clickEvent.preventDefault();
+    }, { capture: true, once: true });
+  };
   svg.addEventListener("pointerdown", (event) => {
-    drag = {
-      x: event.clientX,
-      y: event.clientY,
-      view: { ...view },
-      moved: false,
-      // Pointer capture retargets the eventual click to the <svg>, so the
-      // locality path's own click handler never fires for mouse/touch.
-      // Remember which locality was pressed and select it on pointerup
-      // if the press turns out to be a tap/click rather than a pan drag.
-      slug: event.target.dataset?.slug ?? null,
-    };
-    svg.setPointerCapture(event.pointerId);
+    pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+    try { svg.setPointerCapture(event.pointerId); } catch (e) { /* noop */ }
+    if (pointers.size === 2) {
+      const [a, b] = [...pointers.values()];
+      pinch = {
+        dist: Math.hypot(a.x - b.x, a.y - b.y),
+        midX: (a.x + b.x) / 2,
+        midY: (a.y + b.y) / 2,
+      };
+      drag = null;
+    } else if (pointers.size === 1) {
+      drag = {
+        x: event.clientX,
+        y: event.clientY,
+        view: { ...view },
+        moved: false,
+        type: event.pointerType,
+        // Pointer capture retargets the eventual click to the <svg>, so
+        // the locality path's own click handler never fires. Remember
+        // which locality was pressed; select on pointerup if the press
+        // turns out to be a tap/click rather than a drag/scroll.
+        slug: event.target.dataset?.slug ?? null,
+      };
+    }
   });
   svg.addEventListener("pointermove", (event) => {
-    if (!drag) return;
+    if (!pointers.has(event.pointerId)) return;
+    pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
     const rect = svg.getBoundingClientRect();
-    const dx = ((event.clientX - drag.x) / rect.width) * drag.view.w;
-    const dy = ((event.clientY - drag.y) / rect.height) * drag.view.h;
+    if (pinch && pointers.size >= 2) {
+      const [a, b] = [...pointers.values()];
+      const dist = Math.hypot(a.x - b.x, a.y - b.y);
+      const midX = (a.x + b.x) / 2;
+      const midY = (a.y + b.y) / 2;
+      if (dist > 0 && pinch.dist > 0) {
+        const cx = view.x + ((midX - rect.left) / rect.width) * view.w;
+        const cy = view.y + ((midY - rect.top) / rect.height) * view.h;
+        zoomBy(pinch.dist / dist, cx, cy);
+      }
+      view = {
+        ...view,
+        x: view.x - ((midX - pinch.midX) / rect.width) * view.w,
+        y: view.y - ((midY - pinch.midY) / rect.height) * view.h,
+      };
+      applyView();
+      pinch = { dist, midX, midY };
+      return;
+    }
+    if (!drag) return;
     if (Math.abs(event.clientX - drag.x) + Math.abs(event.clientY - drag.y) > 4) {
       drag.moved = true;
     }
+    if (drag.type === "touch") return; // one finger: page scroll / tap only
+    const dx = ((event.clientX - drag.x) / rect.width) * drag.view.w;
+    const dy = ((event.clientY - drag.y) / rect.height) * drag.view.h;
     view = { ...drag.view, x: drag.view.x - dx, y: drag.view.y - dy };
     applyView();
   });
-  svg.addEventListener("pointerup", (event) => {
-    if (drag && !drag.moved && drag.slug) {
+  const endPointer = (event, cancelled) => {
+    const wasPinch = pinch !== null;
+    pointers.delete(event.pointerId);
+    if (pointers.size < 2) pinch = null;
+    if (!cancelled && !wasPinch && drag && !drag.moved && drag.slug) {
       selectLocality(drag.slug);
+    } else if (drag?.moved || wasPinch) {
+      suppressNextClick();
     }
-    // A drag that ends on a locality should not also select it.
-    if (drag?.moved) {
-      const suppress = (clickEvent) => {
-        clickEvent.stopPropagation();
-        clickEvent.preventDefault();
-      };
-      svg.addEventListener("click", suppress, { capture: true, once: true });
-    }
-    drag = null;
+    if (pointers.size === 0) drag = null;
     try { svg.releasePointerCapture(event.pointerId); } catch (e) { /* already released */ }
-  });
+  };
+  svg.addEventListener("pointerup", (event) => endPointer(event, false));
+  svg.addEventListener("pointercancel", (event) => endPointer(event, true));
 
   const filter = document.getElementById("index-filter");
   filter.addEventListener("input", () => {

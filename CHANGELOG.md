@@ -6,6 +6,16 @@ this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## 1.1.0 - 2026-12-10
 
+### Fixed
+
+- Page scrolling no longer locks up over the map. The map's wheel
+  handler used to `preventDefault` every wheel event (zooming
+  instead), and `touch-action: none` trapped one-finger touch
+  drags — with the map now full width that felt like the page
+  freezing. Plain wheel and one-finger touch scroll the page;
+  Ctrl/Cmd+wheel, trackpad/touch pinch, two-finger pan, drag
+  (mouse/pen), and the +/− buttons zoom/pan the map.
+
 ### Changed
 
 - Map card is full width (map capped at 1050px) and the locality

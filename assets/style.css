@@ -504,7 +504,9 @@ main {
   margin-inline: auto;
   height: auto;
   aspect-ratio: 960 / 510;
-  touch-action: none;
+  /* One-finger vertical touch scrolls the page; pinch and horizontal
+     gestures are delivered as pointer events for map pan/zoom. */
+  touch-action: pan-y;
   cursor: grab;
 }
 #map:active { cursor: grabbing; }

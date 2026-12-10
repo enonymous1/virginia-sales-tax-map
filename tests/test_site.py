@@ -822,3 +822,17 @@ def test_accessibility_guards():
         ramp = [_luminance(theme[f"--rate-{tier}"])
                 for tier in ("53", "60", "63", "70")]
         assert ramp == sorted(ramp, reverse=True), ramp
+
+
+def test_map_does_not_trap_page_scrolling():
+    # Plain wheel must scroll the page; only Ctrl/Cmd+wheel (incl.
+    # trackpad pinch) zooms the map. One-finger touch scrolls the
+    # page (pan-y), two-finger pinch/pan is handled in pointer events.
+    wheel = APP_JS.split('svg.addEventListener("wheel"')[1].split("});")[0]
+    assert "if (!event.ctrlKey && !event.metaKey) return;" in wheel
+    assert wheel.index("ctrlKey") < wheel.index("preventDefault")
+    assert "touch-action: pan-y;" in STYLE
+    assert "touch-action: none" not in STYLE
+    assert "const pointers = new Map();" in APP_JS
+    assert 'addEventListener("pointercancel"' in APP_JS
+    assert "Ctrl+scroll, pinch" in INDEX
