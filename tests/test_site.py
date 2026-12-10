@@ -159,3 +159,66 @@ def test_region_labels_render_above_locality_paths():
     label_css = STYLE.split(".region-label {")[1].split("}")[0]
     assert "pointer-events: none" in label_css
     assert "paint-order: stroke" in label_css
+
+
+def test_map_and_detail_cards_equal_height_and_copy_link():
+    # Side-by-side cards stretch to a shared row height; the detail
+    # body is a flex column so the copy-link button anchors to the
+    # card bottom instead of floating under the facts.
+    layout_css = STYLE.split(".map-layout {")[1].split("}")[0]
+    assert "align-items: start" not in layout_css
+    assert ".map-card, .detail-card { display: flex; flex-direction: column; }" in STYLE
+    assert "#detail-body { display: flex; flex-direction: column; flex: 1; }" in STYLE
+    assert "#detail-body[hidden] { display: none; }" in STYLE
+    copy_css = STYLE.split(".detail-copy-link {")[1].split("}")[0]
+    assert "margin-top: auto" in copy_css
+    # The old permalink anchor is gone: the URL already tracks the
+    # selection, so the control copies it instead of linking to it.
+    assert "Link to this locality" not in INDEX
+    assert "detail-permalink" not in INDEX
+    assert "detail-permalink" not in APP_JS
+    assert (
+        '<button type="button" id="detail-copy-link">'
+        "Copy link to this locality</button>"
+    ) in INDEX
+    assert "navigator.clipboard.writeText(url)" in APP_JS
+    assert 'copyLink.textContent = "Copied!"' in APP_JS
+    assert 'window.prompt("Copy this link:", url)' in APP_JS
+
+
+def test_component_terms_open_explanation_modal():
+    # Every breakdown term is a button wired to a definitions row;
+    # the modal clones that row (single source, no duplicated copy).
+    for key, term in [
+        ("state", "4.3% state"),
+        ("local", "1.0% local"),
+        ("regional", "0.7% regional transportation"),
+        ("regional", "0.7% Hampton Roads regional"),
+        ("additional", "1.0% additional local tax for school"),
+        ("historic", "1.0% Historic Triangle"),
+    ]:
+        assert (
+            f'<button type="button" class="component-link" '
+            f'data-component="{key}">{term}'
+        ) in INDEX, term
+    for key in ("state", "local", "regional", "additional", "historic"):
+        assert f'data-component-row="{key}"' in INDEX, key
+    assert 'data-component-extra="state"' in INDEX
+    # Accessible modal markup.
+    assert 'role="dialog"' in INDEX
+    assert 'aria-modal="true"' in INDEX
+    assert 'aria-labelledby="component-modal-title"' in INDEX
+    assert 'id="component-modal-close"' in INDEX
+    assert 'aria-label="Close explanation"' in INDEX
+    assert 'id="component-modal-full"' in INDEX
+    assert "Full definitions" in INDEX
+    # Handlers: clone from definitions, new-tab source links,
+    # Escape/backdrop close, focus trap + return to opener.
+    assert "data-component-row" in APP_JS
+    assert "cloneNode(true)" in APP_JS
+    assert 'link.target = "_blank"' in APP_JS
+    assert 'link.rel = "noopener"' in APP_JS
+    assert 'event.key === "Escape"' in APP_JS
+    assert "event.target === backdrop" in APP_JS
+    assert "opener.focus()" in APP_JS
+    assert 'event.key !== "Tab"' in APP_JS

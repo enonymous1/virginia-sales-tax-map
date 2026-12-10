@@ -105,7 +105,7 @@
           <div><dt>Region</dt><dd id="detail-region"></dd></div>
           <div><dt>Locality code (FIPS)</dt><dd id="detail-fips"></dd></div>
         </dl>
-        <p class="detail-link"><a id="detail-permalink" href="#">Link to this locality</a></p>
+        <p class="detail-copy-link"><button type="button" id="detail-copy-link">Copy link to this locality</button></p>
       </div>
     </aside>
   </section>
@@ -125,27 +125,25 @@
         <tr>
           <td><span class="swatch swatch-53"></span>5.3%</td>
           <td>Everywhere else in Virginia (the general rate)</td><td>94</td>
-          <td>4.3% state + 1.0% local</td>
+          <td><button type="button" class="component-link" data-component="state">4.3% state</button> + <button type="button" class="component-link" data-component="local">1.0% local</button></td>
         </tr>
         <tr>
           <td><span class="swatch swatch-60"></span>6.0%</td>
           <td>Northern Virginia, Hampton Roads, and Central Virginia
               transportation regions</td><td>28</td>
-          <td>4.3% state + 0.7% regional transportation + 1.0% local</td>
+          <td><button type="button" class="component-link" data-component="state">4.3% state</button> + <button type="button" class="component-link" data-component="regional">0.7% regional transportation</button> + <button type="button" class="component-link" data-component="local">1.0% local</button></td>
         </tr>
         <tr>
           <td><span class="swatch swatch-63"></span>6.3%</td>
           <td>Charlotte, Gloucester, Halifax, Henry, Northampton, Patrick, and
               Pittsylvania Counties, and the City of Danville</td><td>8</td>
-          <td>4.3% state + 1.0% local + 1.0% additional local tax for school
-              construction/renovation</td>
+          <td><button type="button" class="component-link" data-component="state">4.3% state</button> + <button type="button" class="component-link" data-component="local">1.0% local</button> + <button type="button" class="component-link" data-component="additional">1.0% additional local tax for school construction/renovation</button></td>
         </tr>
         <tr>
           <td><span class="swatch swatch-70"></span>7.0%</td>
           <td>Historic Triangle: James City County, York County, and the
               City of Williamsburg</td><td>3</td>
-          <td>4.3% state + 0.7% Hampton Roads regional + 1.0% Historic Triangle
-              + 1.0% local</td>
+          <td><button type="button" class="component-link" data-component="state">4.3% state</button> + <button type="button" class="component-link" data-component="regional">0.7% Hampton Roads regional</button> + <button type="button" class="component-link" data-component="historic">1.0% Historic Triangle</button> + <button type="button" class="component-link" data-component="local">1.0% local</button></td>
         </tr>
       </tbody>
     </table>
@@ -210,14 +208,14 @@
           <tr><th>Component</th><th>Set by</th><th>Where the money goes</th></tr>
         </thead>
         <tbody>
-          <tr>
+          <tr data-component-row="state">
             <td>State tax<br>4.3%</td>
             <td>Virginia General Assembly
               (<a href="https://law.lis.virginia.gov/vacode/58.1-603/">§&nbsp;58.1-603</a>)</td>
             <td>Split by law — see “Inside the state 4.3%” below: public
               schools, transportation, and the state General Fund.</td>
           </tr>
-          <tr>
+          <tr data-component-row="local">
             <td>Local tax<br>1.0%</td>
             <td>City council / county board, by ordinance
               (<a href="https://law.lis.virginia.gov/vacode/58.1-605/">§&nbsp;58.1-605</a>);
@@ -226,7 +224,7 @@
               that pays for local services generally. Distributed monthly
               based on where sales were made/sourced.</td>
           </tr>
-          <tr>
+          <tr data-component-row="regional">
             <td>Regional transportation tax<br>0.7%</td>
             <td>General Assembly
               (<a href="https://law.lis.virginia.gov/vacode/58.1-603.1/">§&nbsp;58.1-603.1</a>)</td>
@@ -241,7 +239,7 @@
               Transportation Authority, 35% regional / 50% back to localities
               / 15% GRTC transit.</td>
           </tr>
-          <tr>
+          <tr data-component-row="additional">
             <td>Additional local tax<br>1.0%</td>
             <td>Local voters in a referendum, then local ordinance
               (<a href="https://law.lis.virginia.gov/vacode/58.1-605.1/">§&nbsp;58.1-605.1</a>)</td>
@@ -249,7 +247,7 @@
               only</strong> (including financing costs) in that locality. It
               expires — it is not a permanent general-purpose tax.</td>
           </tr>
-          <tr>
+          <tr data-component-row="historic">
             <td>Historic Triangle tax<br>1.0%</td>
             <td>General Assembly
               (<a href="https://law.lis.virginia.gov/vacode/58.1-603.2/">§&nbsp;58.1-603.2</a>)</td>
@@ -263,6 +261,7 @@
       </table>
       </div>
 
+      <div data-component-extra="state">
       <h3>Inside the state 4.3%</h3>
       <p>The state share is itself divided by law
       (<a href="https://law.lis.virginia.gov/vacode/58.1-638/">§&nbsp;58.1-638</a>).
@@ -281,6 +280,7 @@
       earmarks also exist (for example a limited transfer to the Game
       Protection Fund), so it is not a dollar-by-dollar account of every
       final program.</p>
+      </div>
 
       <h3>Who administers and enforces it</h3>
       <ul>
@@ -377,6 +377,18 @@
   <p>Virginia Sales Tax Map · Rates checked December 9, 2026 ·
      <a href="https://github.com/enonymous1/virginia-sales-tax-map">Source on GitHub</a></p>
 </footer>
+
+<div class="modal-backdrop" id="component-modal-backdrop" hidden>
+  <div class="modal" role="dialog" aria-modal="true"
+       aria-labelledby="component-modal-title">
+    <button type="button" class="modal-close" id="component-modal-close"
+            aria-label="Close explanation">×</button>
+    <h2 id="component-modal-title"></h2>
+    <div id="component-modal-body"></div>
+    <p class="modal-footer"><a href="#definitions"
+       id="component-modal-full">Full definitions</a></p>
+  </div>
+</div>
 
 <script src="assets/app.js" defer></script>
 </body>

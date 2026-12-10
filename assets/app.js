@@ -391,8 +391,6 @@ function selectLocality(slug, { scrollIfOffscreen = true } = {}) {
   document.getElementById("detail-grocery").textContent = formatRate(loc.grocery_rate);
   document.getElementById("detail-region").textContent = REGION_LABELS[loc.region];
   document.getElementById("detail-fips").textContent = `${loc.locality_code} (${loc.fips})`;
-  const permalink = document.getElementById("detail-permalink");
-  permalink.href = `?locality=${loc.slug}`;
   document.getElementById("detail-body").hidden = false;
 
   // Sync every other control to this selection, whichever path chose it.
@@ -495,6 +493,43 @@ async function init() {
     .map((loc) => `<option value="${loc.locality}"></option>`)
     .join("");
 
+  // The address bar already carries ?locality= for the current
+  // selection (replaceState in selectLocality), so copying the page
+  // URL is copying a link straight to this locality.
+  const copyLink = document.getElementById("detail-copy-link");
+  let copyResetTimer = null;
+  copyLink.addEventListener("click", async () => {
+    const url = window.location.href;
+    let copied = false;
+    try {
+      await navigator.clipboard.writeText(url);
+      copied = true;
+    } catch {
+      const helper = document.createElement("textarea");
+      helper.value = url;
+      helper.setAttribute("readonly", "");
+      helper.style.position = "fixed";
+      helper.style.opacity = "0";
+      document.body.appendChild(helper);
+      helper.select();
+      try {
+        copied = document.execCommand("copy");
+      } catch {
+        copied = false;
+      }
+      helper.remove();
+    }
+    if (!copied) {
+      window.prompt("Copy this link:", url);
+      return;
+    }
+    copyLink.textContent = "Copied!";
+    window.clearTimeout(copyResetTimer);
+    copyResetTimer = window.setTimeout(() => {
+      copyLink.textContent = "Copy link to this locality";
+    }, 2000);
+  });
+
   const search = document.getElementById("locality-search");
   search.addEventListener("change", () => {
     const wanted = search.value.trim().toLowerCase();
@@ -584,5 +619,89 @@ async function init() {
     selectLocality(initial, { scrollIfOffscreen: false });
   }
 }
+
+/* ---------- Component explanation modal ----------
+   Breakdown terms in "How each rate is built" open a modal whose
+   content is cloned from the definitions section's component table
+   (data-component-row), so the explanation has a single source. */
+(function initComponentModal() {
+  const backdrop = document.getElementById("component-modal-backdrop");
+  const title = document.getElementById("component-modal-title");
+  const body = document.getElementById("component-modal-body");
+  const closeButton = document.getElementById("component-modal-close");
+  const fullLink = document.getElementById("component-modal-full");
+  let opener = null;
+
+  function closeModal() {
+    backdrop.hidden = true;
+    if (opener) opener.focus();
+    opener = null;
+  }
+
+  function openModal(key, button) {
+    const row = document.querySelector(`[data-component-row="${key}"]`);
+    if (!row) return;
+    opener = button;
+    const cells = row.querySelectorAll("td");
+    // First cell is "Name<br>rate"; render as "Name — rate".
+    title.textContent = cells[0].innerText.replace(/\s*\n\s*/, " — ");
+    const list = document.createElement("dl");
+    [["Set by", cells[1]], ["Where the money goes", cells[2]]].forEach(
+      ([label, cell]) => {
+        const term = document.createElement("dt");
+        term.textContent = label;
+        const definition = document.createElement("dd");
+        definition.innerHTML = cell.innerHTML;
+        list.append(term, definition);
+      }
+    );
+    body.replaceChildren(list);
+    const extra = document.querySelector(`[data-component-extra="${key}"]`);
+    if (extra) body.appendChild(extra.cloneNode(true));
+    body.querySelectorAll("a[href]").forEach((link) => {
+      link.target = "_blank";
+      link.rel = "noopener";
+    });
+    backdrop.hidden = false;
+    closeButton.focus();
+  }
+
+  document.querySelectorAll(".component-link").forEach((button) =>
+    button.addEventListener("click", () =>
+      openModal(button.dataset.component, button)
+    )
+  );
+  closeButton.addEventListener("click", closeModal);
+  backdrop.addEventListener("click", (event) => {
+    if (event.target === backdrop) closeModal();
+  });
+  fullLink.addEventListener("click", (event) => {
+    event.preventDefault();
+    closeModal();
+    document
+      .getElementById("definitions")
+      .scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+  document.addEventListener("keydown", (event) => {
+    if (backdrop.hidden) return;
+    if (event.key === "Escape") {
+      closeModal();
+      return;
+    }
+    if (event.key !== "Tab") return;
+    const focusable = backdrop.querySelectorAll(
+      'button, a[href], [tabindex]:not([tabindex="-1"])'
+    );
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first.focus();
+    }
+  });
+})();
 
 init();

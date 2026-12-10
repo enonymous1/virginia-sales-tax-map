@@ -43,3 +43,14 @@ this project adheres to [Semantic Versioning](https://semver.org/).
   fills, highlights, and dimming. Selecting a locality previously
   re-appended its path after the labels, so selected polygons covered
   the label text.
+- Map and locality detail cards now stretch to equal height in the
+  side-by-side desktop layout (stacked mobile layout keeps natural
+  heights).
+- "Link to this locality" replaced with a "Copy link to this
+  locality" button anchored at the detail card's bottom: the URL
+  already tracks the selection, so the button copies it to the
+  clipboard with "Copied!" feedback (prompt fallback).
+- Rate-component terms in "How each rate is built" are now clickable:
+  each opens an accessible modal with that component's deeper
+  explanation, cloned from the definitions section (single source),
+  with source links and a "Full definitions" jump.
