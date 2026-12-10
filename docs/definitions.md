@@ -161,15 +161,18 @@ show shared stats for both localities. Sources and datasets:
 [docs/data-sources.md](data-sources.md).
 
 The dialog also estimates **payroll by role**: positions × average
-pay. Teachers use the division's own average salary; aides,
-principals, counselors/librarians, transportation trades, and
-operations trades use Virginia statewide mean wages (BLS OEWS
-May 2025), labeled as statewide proxies, not division pay. It is
-base pay before benefits, positions are FTE not headcount, and the
-remainder against total spending — benefits, unpriced roles,
-supplies, fuel, capital, debt — is shown rather than allocated
-(Spotsylvania: teacher base pay ≈$113.4M, about 41% of instruction
-spending; all priced roles ≈38.6% of total disbursements).
+pay. Instructional roles — teaching positions (teachers,
+counselors, librarians, and technology instructors together, as
+VDOE Table 19 groups them), principals, assistant principals,
+teacher aides, and district-wide instructional positions — use the
+division's own average salaries. Transportation and operations
+trades use Virginia statewide mean wages (BLS OEWS May 2025),
+labeled as statewide proxies, not division pay. It is base pay
+before benefits, positions are FTE not headcount, and the remainder
+against total spending — benefits, unpriced roles, supplies, fuel,
+capital, debt — is shown rather than allocated (Spotsylvania:
+teaching-position base pay ≈$120.7M, about 44% of instruction
+spending; all priced roles ≈38.4% of total disbursements).
 
 The detail card also shows a local-government line and a **Local
 government** dialog from the Auditor of Public Accounts'

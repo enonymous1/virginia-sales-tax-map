@@ -56,6 +56,14 @@ NUMERIC_FIELDS = (
     "transportation_trades_positions",
     "operations_trades_positions",
     "avg_teacher_salary",
+    "teaching_positions",
+    "principals_positions",
+    "avg_principal_salary",
+    "assistant_principals_positions",
+    "avg_assistant_principal_salary",
+    "avg_teacher_aide_salary",
+    "district_wide_instructional_positions",
+    "avg_district_wide_salary",
     "sales_tax_receipts",
     "sales_tax_per_pupil",
     "local_per_pupil",
@@ -85,34 +93,76 @@ EXPECTED_RELATIONSHIPS = {
 }
 
 
-# Payroll-estimate wage tiers. Teachers use the division's own average
-# salary (VDOE Table 19, in school_divisions.csv). Other roles have no
-# division salary in the dataset (full Table 19 was not extracted and
-# doe.virginia.gov blocks this build host), so they are priced at the
-# BLS OEWS Virginia statewide mean annual wage, May 2025 estimates
-# (released May 15, 2026; verified 2026-12-10 against
+# Table 19 extraction map (Superintendent's Annual Report, "Total
+# Instructional Positions and Average Annual Salaries"; one row per
+# division code in column A, header rows 5-6, footnotes below the
+# data). Columns used, total positions / average annual salary:
+#   teaching_positions / avg_teacher_salary ............ S / T
+#   principals_positions / avg_principal_salary ........ G / H
+#   assistant_principals_positions / avg_..._salary .... M / N
+#   teacher_aides (count already in CSV) / avg_teacher_aide_salary
+#                                                        W / X
+#   district_wide_instructional_positions /
+#     avg_district_wide_salary ......................... Y / Z
+# Footnotes that shape the payroll panel: teaching positions include
+# classroom teachers, guidance counselors, librarians, and technology
+# instructors (so counselors/librarians have no separate Table 19
+# salary — they are priced inside the teaching-positions average);
+# teacher averages include supplemental salaries/wages but not
+# employee bonuses; district-wide averages exclude supplements;
+# joint divisions report under the fiscal agent only. Cross-checks
+# on refresh: avg_teacher_salary, principals+assistant principals
+# (G+M), and teacher aides (W) must match the counts already in the
+# CSV; teachers_fte (Table 17b classroom teachers) is smaller than
+# teaching_positions (S) by roughly the counselors/librarians count.
+# doe.virginia.gov bot-blocks some hosts, so the file may need a
+# manual download; never commit the downloaded XLSX.
+TABLE19_COLUMNS = {
+    "teaching_positions": "S",
+    "avg_teacher_salary": "T",
+    "principals_positions": "G",
+    "avg_principal_salary": "H",
+    "assistant_principals_positions": "M",
+    "avg_assistant_principal_salary": "N",
+    "teacher_aides": "W",
+    "avg_teacher_aide_salary": "X",
+    "district_wide_instructional_positions": "Y",
+    "avg_district_wide_salary": "Z",
+}
+
+# Payroll-estimate wage tiers. Instructional roles use the
+# division's own Table 19 average salary (in school_divisions.csv).
+# Table 19 prices no support roles, so transportation/operations
+# trades use the BLS OEWS Virginia statewide mean annual wage, May
+# 2025 estimates (released May 15, 2026; verified 2026-12-10 against
 # https://www.bls.gov/oes/2025/may/oessrcst.htm state table values).
-# These are statewide proxies, never division pay. Counselors &
-# librarians are one combined VDOE count, priced at the simple average
-# of the two BLS means. Transportation/operations trades include
-# mechanics/maintenance staff priced at the driver/custodian proxy.
+# Those are statewide proxies, never division pay, and the trades
+# groups include mechanics/maintenance staff priced at the
+# driver/custodian proxy.
 BLS_OEWS_VINTAGE = "May 2025"
 BLS_OEWS_URL = "https://www.bls.gov/oes/2025/may/oessrcst.htm"
 PAYROLL_ROLES = (
-    # (label, positions field, tier, BLS mean or None, SOC/proxy note)
-    ("Teachers", "teachers_fte", "division", None,
+    # (label, positions field, tier, salary field (division tier) or
+    #  BLS mean (statewide tier), source note)
+    ("Teaching positions (teachers, counselors, librarians…)",
+     "teaching_positions", "division", "avg_teacher_salary",
+     "division average salary, VDOE Table 19; teaching positions "
+     "include classroom teachers, guidance counselors, librarians, "
+     "and technology instructors"),
+    ("Principals", "principals_positions", "division",
+     "avg_principal_salary",
      "division average salary, VDOE Table 19"),
-    ("Teacher aides", "teacher_aides", "statewide", 40960,
-     "BLS Teaching Assistants, Except Postsecondary (25-9045)"),
-    ("Principals & assistant principals",
-     "principals_assistant_principals", "statewide", 115800,
-     "BLS Education Administrators, Kindergarten through Secondary "
-     "(11-9032)"),
-    ("Counselors & librarians", "counselors_librarians", "statewide",
-     74580,
-     "average of BLS Educational/Guidance Counselors (21-1012, "
-     "$71,920) and Librarians (25-4022, $77,240); VDOE reports one "
-     "combined count"),
+    ("Assistant principals", "assistant_principals_positions",
+     "division", "avg_assistant_principal_salary",
+     "division average salary, VDOE Table 19"),
+    ("Teacher aides", "teacher_aides", "division",
+     "avg_teacher_aide_salary",
+     "division average salary, VDOE Table 19"),
+    ("District-wide instructional positions",
+     "district_wide_instructional_positions", "division",
+     "avg_district_wide_salary",
+     "division average salary, VDOE Table 19; division-wide "
+     "technology instructors and summer/adult-education instructors"),
     ("Transportation trades (drivers, mechanics…)",
      "transportation_trades_positions", "statewide", 53390,
      "BLS Bus Drivers, School (53-3051) proxy for the whole group"),
@@ -140,7 +190,7 @@ def estimate_payroll(division: dict) -> dict | None:
         positions = division.get(field)
         if not positions:
             continue
-        pay = division["avg_teacher_salary"] if tier == "division" else wage
+        pay = division.get(wage) if tier == "division" else wage
         if not pay:
             continue
         rows.append({
@@ -155,7 +205,8 @@ def estimate_payroll(division: dict) -> dict | None:
     total = division["total_disbursements"]
     instructional_priced = sum(
         division.get(field) or 0
-        for _, field, _, _, _ in PAYROLL_ROLES[:4]
+        for _, field, tier, _, _ in PAYROLL_ROLES
+        if tier == "division"
     )
     other_instructional = (
         (division.get("total_instructional_positions") or 0)
@@ -172,7 +223,7 @@ def estimate_payroll(division: dict) -> dict | None:
         "priced_share_pct": 100 * priced / total,
         "remainder": total - priced,
         "remainder_share_pct": 100 * (total - priced) / total,
-        "teacher_share_of_instruction_pct": (
+        "teaching_share_of_instruction_pct": (
             100 * rows[0]["payroll"] / division["spend_instruction"]
             if rows and division.get("spend_instruction") else None
         ),
@@ -243,7 +294,10 @@ def render_school_json(divisions: list[dict], crosswalk: list[dict]) -> str:
                     "label": label,
                     "field": field,
                     "tier": tier,
-                    "statewide_mean": wage,
+                    "salary_field": wage if tier == "division" else None,
+                    "statewide_mean": (
+                        wage if tier == "statewide" else None
+                    ),
                     "note": note,
                 }
                 for label, field, tier, wage, note in PAYROLL_ROLES

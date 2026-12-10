@@ -48,7 +48,16 @@ if figures on the page changed.
   crosswalk in `data/locality_schools.csv` and
   `EXPECTED_RELATIONSHIPS` in `tools/school_data.py` for
   joint-division changes, and update the source strings in
-  `render_school_json`.
+  `render_school_json`. Table 19 (positions/average salaries) is
+  extracted per the column map in `tools/school_data.py`
+  (`TABLE19_COLUMNS`: teaching S/T, principals G/H, assistant
+  principals M/N, aides W/X, district-wide Y/Z, keyed on division
+  code in column A); cross-check that the teacher average,
+  principals + assistant principals, and aide counts match the
+  values already extracted from Tables 17b/18, and remember
+  teaching positions include counselors/librarians while
+  `teachers_fte` is classroom teachers only. Do not commit the
+  downloaded XLSX files.
 - **Honesty checks:** divisions that did not submit tables stay
   unavailable, never estimated; division sales-tax receipts are the
   1% education return **plus** 1/8% for Standards of Quality, not

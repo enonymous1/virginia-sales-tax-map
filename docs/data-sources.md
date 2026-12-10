@@ -169,25 +169,28 @@ Fund) are explicitly not traced to specific programs.
   return in the division's actual spending proportions and labels it
   illustrative — it is not a trace of specific dollars.
 - **Payroll estimate panel:** positions × average pay, two labeled
-  tiers. Teachers use the division's own average salary (Table 19,
-  the only division salary extracted). Other roles use BLS OEWS
-  Virginia statewide mean annual wages, May 2025 estimates
+  tiers. Instructional roles use the division's own average
+  salaries from the full Table 19 extraction (teaching positions,
+  principals, assistant principals, teacher aides, district-wide
+  instructional positions; column map in `tools/school_data.py`
+  `TABLE19_COLUMNS`). Table 19 teaching positions include classroom
+  teachers, guidance counselors, librarians, and technology
+  instructors, so counselors/librarians — who have no separate
+  Table 19 salary — are priced inside the teaching-positions
+  average; teacher averages include supplemental salaries/wages
+  but not employee bonuses. Table 19 prices no support roles, so
+  transportation/operations trades use BLS OEWS Virginia statewide
+  mean annual wages, May 2025 estimates
   ([state table](https://www.bls.gov/oes/2025/may/oessrcst.htm),
-  verified 2026-12-10): teaching assistants $40,960 (25-9045),
-  education administrators K–12 $115,800 (11-9032), counselors
-  $71,920 (21-1012) and librarians $77,240 (25-4022) averaged to
-  $74,580 for VDOE's combined count, school bus drivers $53,390
-  (53-3051, proxy for all transportation trades), janitors/cleaners
-  $36,490 (37-2011, proxy for all operations trades). Statewide
-  proxies are not division pay. Base pay before benefits; the
-  remainder against total disbursements (benefits, unpriced roles
-  such as clerical/food-service/health, non-personnel, capital,
-  debt) is shown, never allocated. Wage constants live in
+  verified 2026-12-10): school bus drivers $53,390 (53-3051, proxy
+  for all transportation trades), janitors/cleaners $36,490
+  (37-2011, proxy for all operations trades). Statewide proxies are
+  not division pay. Base pay before benefits; the remainder against
+  total disbursements (benefits, unpriced roles such as
+  clerical/food-service/health, non-personnel, capital, debt) is
+  shown, never allocated. Role definitions live in
   `tools/school_data.py` (`PAYROLL_ROLES`) and ship in
   `school_context.json` so site and estimator cannot drift.
-  Extracting full Table 19 average salaries (principals, counselors,
-  aides…) would move those roles to the division tier; that needs
-  the VDOE file, as doe.virginia.gov blocks this build host.
 
 ## Local government — APA Comparative Report FY2025 (amended)
 

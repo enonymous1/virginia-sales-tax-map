@@ -323,18 +323,35 @@ def test_payroll_estimate_tiers_and_reconciliation():
             + estimate["remainder_share_pct"] - 100
         ) < 0.01
         assert 0 < estimate["priced_payroll"] < row["total_disbursements"]
-        # Only teachers are division-tier; the rest are statewide.
-        assert estimate["rows"][0]["tier"] == "division"
-        assert all(r["tier"] == "statewide" for r in estimate["rows"][1:])
+        # Instructional roles are division-tier (Table 19 salaries);
+        # only the two trades groups remain statewide BLS proxies.
+        # (A role with zero positions in a division is omitted.)
+        tiers = [r["tier"] for r in estimate["rows"]]
+        assert tiers == sorted(tiers)
+        assert tiers.count("statewide") <= 2
+        assert tiers.count("division") >= 3
         for priced in estimate["rows"]:
             assert priced["payroll"] == priced["positions"] * priced["avg_pay"]
+        # Table 19 cross-checks: split counts sum to the combined
+        # principals/AP count already in the dataset.
+        assert abs(
+            (row["principals_positions"] or 0)
+            + (row["assistant_principals_positions"] or 0)
+            - row["principals_assistant_principals"]
+        ) < 0.01
     spotsylvania = estimate_payroll(by_code[88])
-    teachers = spotsylvania["rows"][0]
-    assert round(teachers["positions"], 2) == 1673.27
-    assert round(teachers["avg_pay"]) == 67792
-    assert round(teachers["payroll"] / 1e6, 1) == 113.4
-    assert round(spotsylvania["teacher_share_of_instruction_pct"]) == 41
-    assert round(spotsylvania["priced_share_pct"], 1) == 38.6
+    teaching = spotsylvania["rows"][0]
+    # Teaching positions include counselors/librarians (Table 19),
+    # so the count exceeds classroom-teacher FTE (Table 17b).
+    assert round(teaching["positions"], 2) == 1780.07
+    assert round(teaching["avg_pay"]) == 67792
+    assert round(teaching["payroll"] / 1e6, 1) == 120.7
+    assert round(spotsylvania["teaching_share_of_instruction_pct"]) == 44
+    assert round(spotsylvania["priced_share_pct"], 1) == 38.4
+    by_label = {r["label"]: r for r in spotsylvania["rows"]}
+    assert round(by_label["Principals"]["avg_pay"]) == 139426
+    assert round(by_label["Assistant principals"]["avg_pay"]) == 111741
+    assert round(by_label["Teacher aides"]["avg_pay"]) == 30651
 
 
 LOCAL_GOV = load_local_gov_rows()

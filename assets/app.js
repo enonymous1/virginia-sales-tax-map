@@ -689,16 +689,18 @@ function renderSchoolModal(loc, entry) {
   }
 
   /* Payroll estimate: positions x average pay, two labeled tiers.
-     Teachers use the division's own average salary (VDOE Table 19);
-     other roles use BLS OEWS Virginia statewide mean wages (May 2025)
-     from data/school_context.json — statewide proxies, not division
-     pay. Base pay before benefits; remainder is shown, not allocated. */
+     Instructional roles use the division's own average salaries
+     (VDOE Table 19, salary_field per role); transportation and
+     operations trades use BLS OEWS Virginia statewide mean wages
+     (May 2025) from data/school_context.json — statewide proxies,
+     not division pay. Base pay before benefits; remainder is shown,
+     not allocated. */
   if (payrollWages && d.total_disbursements && d.teachers_fte) {
     const rows = payrollWages.roles
       .map((role) => {
         const positions = d[role.field];
         const pay = role.tier === "division"
-          ? d.avg_teacher_salary : role.statewide_mean;
+          ? d[role.salary_field] : role.statewide_mean;
         if (!positions || !pay) return null;
         return { ...role, positions, pay, payroll: positions * pay };
       })
@@ -711,14 +713,17 @@ function renderSchoolModal(loc, entry) {
       (d.operations_trades_positions || 0));
     const otherInstructional = Math.max(0,
       (d.total_instructional_positions || 0) -
-      rows.slice(0, 4).reduce((sum, row) => sum + row.positions, 0));
+      rows.filter((row) => row.tier === "division")
+        .reduce((sum, row) => sum + row.positions, 0));
     const unpriced = otherSupport + otherInstructional;
-    const teacherShare = d.spend_instruction && rows.length
+    const teachingShare = d.spend_instruction && rows.length
       ? (100 * rows[0].payroll / d.spend_instruction).toFixed(0) : null;
     html += `<h3>Estimated payroll by role (base pay, before benefits)</h3>` +
-      `<p>Positions × average pay. <strong>Teachers</strong> use this ` +
-      `division's own average salary (VDOE Table 19). ` +
-      `<strong>Other roles</strong> use Virginia statewide mean wages ` +
+      `<p>Positions × average pay. <strong>Instructional roles</strong> ` +
+      `use this division's own average salaries (VDOE Table 19) — ` +
+      `teaching positions include counselors and librarians, who ` +
+      `have no separate Table 19 salary. <strong>Transportation and ` +
+      `operations trades</strong> use Virginia statewide mean wages ` +
       `from BLS OEWS ${payrollWages.bls_oews_vintage} — a statewide ` +
       `proxy, not this division's pay scale.</p>` +
       `<div class="table-scroll" tabindex="0" role="region" aria-label="Estimated payroll by role"><table class="breakdown school-payroll">` +
@@ -747,10 +752,10 @@ function renderSchoolModal(loc, entry) {
       `only — benefits (retirement, health insurance, payroll taxes) ` +
       `sit in “Everything else” along with unpriced roles, supplies, ` +
       `fuel, food, capital, and debt` +
-      (teacherShare
-        ? `; teacher base pay alone is about ${teacherShare}% of ` +
-          `instruction spending, the rest being benefits, aides, and ` +
-          `materials` : "") +
+      (teachingShare
+        ? `; teaching-position base pay alone is about ` +
+          `${teachingShare}% of instruction spending, the rest being ` +
+          `benefits, other staff, and materials` : "") +
       `. Positions are FTE, not headcount — part-time staff count ` +
       `fractionally, and vacancies or mid-year hires make any ` +
       `positions × average-pay product an estimate, not a payroll ` +
