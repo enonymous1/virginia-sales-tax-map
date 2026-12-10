@@ -372,6 +372,21 @@ path.locality.is-dimmed { opacity: var(--dim-opacity); }
 }
 .state-split strong { display: block; font-size: 1.25rem; }
 .state-split span { color: var(--muted); font-size: 0.9rem; }
+.state-split .fy-amount {
+  display: block;
+  color: var(--accent);
+  font-size: 1.1rem;
+  font-weight: 700;
+  margin: 0.15rem 0 0.35rem;
+}
+.state-split .fy-amount small {
+  color: var(--muted);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+.fy-note { color: var(--muted); font-size: 0.88rem; }
 
 .index-controls { margin-bottom: 0.8rem; }
 .locality-index {

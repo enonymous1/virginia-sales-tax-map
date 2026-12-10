@@ -32,6 +32,21 @@ the revenue goes, see [definitions.md](definitions.md).
   outcomes or future effective dates. See
   [updating-rates.md](updating-rates.md).
 
+## Revenue amounts — Virginia Tax Annual Report FY2025
+
+- **Source:** Virginia Department of Taxation,
+  [Annual Report Fiscal Year 2025](https://www.tax.virginia.gov/sites/default/files/inline-files/2025-annual-report.pdf)
+  (fiscal year ended June 30, 2025), Table 4.1 (p. 30) and Table 4.3
+  (pp. 32–33); other years via the
+  [annual reports index](https://www.tax.virginia.gov/annual-reports).
+- **Used for:** the FY2025 actual dollar figures in the definitions
+  (on-page and [definitions.md](definitions.md)) — $9.49B total net
+  state + local collections and the per-component amounts. The
+  unrestricted General Fund figure (≈$3.25B) is derived: the report's
+  General Fund column ($4.81B) minus the $1.56B education return to
+  localities in Table 4.3. Amounts are net collections and vary yearly;
+  they are context, not part of the rate dataset.
+
 ## Boundaries — U.S. Census Bureau
 
 - **Source:** Census Bureau Cartographic Boundary Files 2025,

@@ -58,13 +58,22 @@ use Virginia Tax's official lookup (linked above).
 
 ## Each component: who sets it and where the money goes
 
+For scale: in **fiscal year 2025** (July 1, 2024 – June 30, 2025)
+Virginia's general retail sales and use tax collected **$9.49 billion**
+in net state + local revenue. The FY2025 dollar figures below are
+actual net collections from Virginia Tax's
+[Annual Report Fiscal Year 2025](https://www.tax.virginia.gov/sites/default/files/inline-files/2025-annual-report.pdf)
+(Table 4.1; see also the
+[annual reports index](https://www.tax.virginia.gov/annual-reports));
+amounts vary from year to year.
+
 | Component | Set by | Where the money goes |
 | --- | --- | --- |
-| State tax, 4.3% | Virginia General Assembly ([§ 58.1-603](https://law.lis.virginia.gov/vacode/58.1-603/)) | Split by law: public schools, transportation, and the state General Fund (below). |
-| Local tax, 1.0% | City council / county board, by ordinance ([§ 58.1-605](https://law.lis.virginia.gov/vacode/58.1-605/)); all 133 localities levy it | That locality's **general fund**. Distributed monthly based on where sales were made/sourced. |
-| Regional transportation tax, 0.7% | General Assembly ([§ 58.1-603.1](https://law.lis.virginia.gov/vacode/58.1-603.1/)) | Transportation in the region where collected. **Northern Virginia:** Northern Virginia Transportation Authority — 70% regional projects, 30% back to localities for transportation. **Hampton Roads:** Hampton Roads Transportation Fund (HRTAC) for regional highway, bridge, and tunnel construction, no redistribution to localities. **Central Virginia:** Central Virginia Transportation Authority — 35% regional, 50% back to localities, 15% GRTC transit. |
-| Additional local tax, 1.0% | Local voters in a referendum, then local ordinance ([§ 58.1-605.1](https://law.lis.virginia.gov/vacode/58.1-605.1/)) | **School construction and renovation capital projects only** (including financing costs) in that locality. It expires; it is not a permanent general-purpose tax. |
-| Historic Triangle tax, 1.0% | General Assembly ([§ 58.1-603.2](https://law.lis.virginia.gov/vacode/58.1-603.2/)) | 50% to the **Historic Triangle Marketing Fund** for tourism promotion and product development; 50% back to the locality where collected for tourism-related purposes. Localities may not use it to replace ("supplant") existing tourism funding. |
+| State tax, 4.3% | Virginia General Assembly ([§ 58.1-603](https://law.lis.virginia.gov/vacode/58.1-603/)) | Split by law: public schools, transportation, and the state General Fund (below). **FY2025: ≈$6.81B** of the $9.49B total. |
+| Local tax, 1.0% | City council / county board, by ordinance ([§ 58.1-605](https://law.lis.virginia.gov/vacode/58.1-605/)); all 133 localities levy it | That locality's **general fund**. Distributed monthly based on where sales were made/sourced. **FY2025: $1.88B** statewide. |
+| Regional transportation tax, 0.7% | General Assembly ([§ 58.1-603.1](https://law.lis.virginia.gov/vacode/58.1-603.1/)) | Transportation in the region where collected. **Northern Virginia:** Northern Virginia Transportation Authority — 70% regional projects, 30% back to localities for transportation. **Hampton Roads:** Hampton Roads Transportation Fund (HRTAC) for regional highway, bridge, and tunnel construction, no redistribution to localities. **Central Virginia:** Central Virginia Transportation Authority — 35% regional, 50% back to localities, 15% GRTC transit. **FY2025: Northern Virginia $360M, Hampton Roads $201M, Central Virginia $170M.** |
+| Additional local tax, 1.0% | Local voters in a referendum, then local ordinance ([§ 58.1-605.1](https://law.lis.virginia.gov/vacode/58.1-605.1/)) | **School construction and renovation capital projects only** (including financing costs) in that locality. It expires; it is not a permanent general-purpose tax. **FY2025: $36.1M** across the localities levying it. |
+| Historic Triangle tax, 1.0% | General Assembly ([§ 58.1-603.2](https://law.lis.virginia.gov/vacode/58.1-603.2/)) | 50% to the **Historic Triangle Marketing Fund** for tourism promotion and product development; 50% back to the locality where collected for tourism-related purposes. Localities may not use it to replace ("supplant") existing tourism funding. **FY2025: $30.2M.** |
 
 ## Inside the state 4.3%
 
@@ -72,13 +81,25 @@ The state share is divided by law
 ([§ 58.1-638](https://law.lis.virginia.gov/vacode/58.1-638/)). Of the
 4.3 percentage points:
 
-- **2.025%** — state General Fund, appropriated by the General Assembly
-  for purposes such as education, health care, and public safety.
-- **1.375%** — K-12 public schools: 1.0% distributed to counties and
-  cities by school-age population, plus 0.375% for Standards of Quality
-  basic aid.
-- **0.9%** — transportation, dedicated to the Commonwealth
-  Transportation Fund.
+- **2.025% ≈ $3.25B (FY2025 actual\*)** — state General Fund,
+  appropriated by the General Assembly for purposes such as education,
+  health care, and public safety.
+- **1.375% ≈ $2.15B (FY2025 actual)** — K-12 public schools: 1.0%
+  distributed to counties and cities by school-age population ($1.56B
+  in FY2025), plus 0.375% for Standards of Quality basic aid ($0.59B).
+- **0.9% ≈ $1.41B (FY2025 actual)** — transportation, dedicated to the
+  Commonwealth Transportation Fund.
+
+\* FY2025 = July 1, 2024 – June 30, 2025; net collections, and amounts
+vary yearly. Source: Virginia Tax,
+[Annual Report Fiscal Year 2025](https://www.tax.virginia.gov/sites/default/files/inline-files/2025-annual-report.pdf),
+Table 4.1 (transportation and Standards of Quality lines) and Table 4.3
+(the $1.56B education return); other years are on the
+[annual reports index](https://www.tax.virginia.gov/annual-reports).
+The report's General Fund column ($4.81B) includes that $1.56B education
+return, so the unrestricted General Fund share above is derived:
+$4.81B − $1.56B ≈ $3.25B. Together the three shares are the state 4.3%
+share, ≈$6.81B of the $9.49B FY2025 total.
 
 That is the main statutory distribution; a few small capped earmarks
 also exist (for example a limited transfer to the Game Protection

@@ -36,6 +36,13 @@ this project adheres to [Semantic Versioning](https://semver.org/).
   integrity suite, CI, split validate/build/deploy Pages workflow, and
   tag-based releases with checksums.
 
+- FY2025 actual dollar amounts in the definitions: $9.49B total net
+  collections with per-component figures (state ≈$6.81B split
+  ≈$3.25B General Fund / ≈$2.15B K-12 / ≈$1.41B transportation, local
+  $1.88B, regional $360M/$201M/$170M, additional local $36.1M, Historic
+  Triangle $30.2M), sourced from Virginia Tax's Annual Report Fiscal
+  Year 2025 (Table 4.1/4.3) with the General Fund derivation noted.
+
 ### Fixed
 
 - Region labels (Northern Virginia, Central Virginia, Hampton Roads,

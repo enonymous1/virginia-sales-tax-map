@@ -132,6 +132,37 @@ def test_definitions_doc_linked():
         assert fact in definitions, fact
 
 
+def test_definitions_show_fy2025_dollar_amounts():
+    # FY2025 actuals from Virginia Tax Annual Report FY2025, Table 4.1/4.3.
+    for figure in (
+        "$9.49 billion",
+        "≈$6.81B",
+        "$1.88B",
+        "Northern Virginia $360M",
+        "Hampton Roads $201M",
+        "Central Virginia $170M",
+        "$36.1M",
+        "$30.2M",
+        "≈ $3.25B",
+        "≈ $2.15B",
+        "≈ $1.41B",
+        "$1.56B",
+        "$0.59B",
+        "FY2025 actual",
+        "July 1, 2024",
+        "June 30, 2025",
+    ):
+        assert figure in INDEX, figure
+    assert "2025-annual-report.pdf" in INDEX
+    assert "tax.virginia.gov/annual-reports" in INDEX
+    # Derivation of the unrestricted General Fund share is explained.
+    assert "$4.81B" in INDEX
+    definitions = (REPO_ROOT / "docs" / "definitions.md").read_text(encoding="utf-8")
+    for figure in ("$9.49 billion", "≈ $3.25B", "≈ $2.15B", "≈ $1.41B", "$1.88B"):
+        assert figure in definitions, figure
+    assert "2025-annual-report.pdf" in definitions
+
+
 def test_selection_syncs_all_controls():
     # One shared selection path syncs search box, index, region, and URL.
     assert 'getElementById("locality-search").value = loc.locality' in APP_JS
