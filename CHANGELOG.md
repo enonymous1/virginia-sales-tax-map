@@ -18,6 +18,12 @@ this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- A–Z index of localities is now collapsible like the definitions
+  and sources sections (native details/summary, collapsed by
+  default, summary shows the 133-locality count; filter and list
+  inside). It joins Expand all / Collapse all, hash auto-open
+  (`#index`, including the skip link), and print expansion.
+
 - Map card is full width (map capped at 1050px) and the locality
   detail card moved below it as a horizontal dashboard strip —
   rate breakdown, received dollars, and schools/local-government/

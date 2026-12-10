@@ -707,20 +707,27 @@ def test_follow_hundred_flow():
 
 
 def test_bottom_accordions():
-    # Definitions/sources collapse AdminLTE-FAQ style (native details);
-    # How each rate is built + A-Z index stay visible (not in accordions).
+    # Definitions/sources/A-Z index collapse AdminLTE-FAQ style (native
+    # details); How each rate is built stays visible (not in an accordion).
     for aid in ("definitions-what", "definitions-components",
                 "definitions-state-split", "definitions-admin",
                 "definitions-cities", "definitions-2027", "sources-details"):
         assert f'<details class="accordion-item" id="{aid}">' in INDEX, aid
     assert INDEX.count('class="accordion-item"') == 7
+    assert INDEX.count('class="accordion-item index-accordion"') == 1
     assert 'id="accordion-expand-all"' in INDEX
     assert 'id="accordion-collapse-all"' in INDEX
     assert "Expand all" in INDEX and "Collapse all" in INDEX
     how = INDEX.split('id="how-rates-work"')[1].split('id="definitions"')[0]
     assert "accordion-item" not in how
     index = INDEX.split('id="index"')[1].split('id="sources"')[0]
-    assert "accordion-item" not in index
+    # Index collapses like the other sections: collapsed by default (no
+    # open attr), summary carries title + 133 count, filter+list inside.
+    assert '<details class="accordion-item index-accordion" id="index-details">' in index
+    assert "133 localities" in index.split("</summary>")[0]
+    assert index.index('id="index-filter"') > index.index("</summary>")
+    assert index.index('id="locality-index"') > index.index("</summary>")
+    assert ".index-accordion" in STYLE and ".index-count" in STYLE
     # JS: expand/collapse, hash auto-open, print expand/restore.
     for hook in ("accordion-expand-all", "accordion-collapse-all",
                  "hashchange", "openAccordionFor", "beforeprint", "afterprint"):

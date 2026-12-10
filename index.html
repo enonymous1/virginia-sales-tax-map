@@ -36,7 +36,7 @@
     } catch (e) { /* storage unavailable: Auto still applies */ }
   })();
 </script>
-<link rel="stylesheet" href="assets/style.css?v=20261210e">
+<link rel="stylesheet" href="assets/style.css?v=20261210f">
 </head>
 <body>
 <a class="skip-link" href="#index">Skip to A–Z index of localities</a>
@@ -627,8 +627,10 @@
     </div>
   </section>
 
-  <section class="panel" id="index" aria-labelledby="index-title" tabindex="-1">
-    <h2 id="index-title">A–Z index of localities</h2>
+  <section class="panel index-panel" id="index" aria-labelledby="index-title" tabindex="-1">
+    <details class="accordion-item index-accordion" id="index-details">
+    <summary><h2 id="index-title">A–Z index of localities <span class="index-count">133 localities</span></h2></summary>
+    <div class="accordion-body">
     <p>All 133 localities with their combined general rate. Select a name to see
     its breakdown and highlight it on the map.</p>
     <div class="index-controls">
@@ -636,6 +638,8 @@
       <input id="index-filter" type="search" placeholder="Filter by name or rate, e.g. 6.3" autocomplete="off">
     </div>
     <ul id="locality-index" class="locality-index"></ul>
+    </div>
+    </details>
   </section>
 
   <section class="panel" id="sources" aria-labelledby="sources-title">
@@ -801,6 +805,6 @@
   </div>
 </div>
 
-<script src="assets/app.js?v=20261210e" defer></script>
+<script src="assets/app.js?v=20261210f" defer></script>
 </body>
 </html>

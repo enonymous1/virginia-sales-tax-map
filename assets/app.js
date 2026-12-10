@@ -1926,9 +1926,9 @@ async function init() {
 }
 
 /* ---------- Accordions (AdminLTE FAQ pattern, native details) ----------
-   Definitions/sources sections collapse; "How each rate is built" and
-   the A-Z index stay visible. Hash targets and the modal's "Full
-   definitions" link auto-open the section they point at. */
+   Definitions/sources/A-Z index sections collapse; "How each rate is
+   built" stays visible. Hash targets (incl. #index / skip link) and the
+   modal's "Full definitions" link auto-open the section they point at. */
 function openAccordionFor(target) {
   if (!target) return;
   const item = target.closest(".accordion-item");

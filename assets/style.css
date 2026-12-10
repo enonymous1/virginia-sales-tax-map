@@ -826,6 +826,17 @@ path.locality.is-dimmed { opacity: var(--dim-opacity); }
   outline-offset: -3px;
 }
 .accordion-body { padding: 0.4rem 1.1rem 1rem; }
+/* A-Z index: the accordion itself is the card (no panel padding/border
+   around it), summary carries the section title + locality count. */
+.index-panel { padding: 0; border: 0; background: none; box-shadow: none; }
+.index-accordion { margin-bottom: 0; box-shadow: var(--shadow); }
+.accordion-item > summary h2 { margin: 0; font-size: 1.35rem; }
+.index-count {
+  color: var(--muted);
+  font-size: 0.95rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
 /* Data modals use the width: tables and the three state-split cards
    sit side by side instead of wrapping/scrolling at ~720px. Prose
    keeps a readable measure (below); mobile stays full-width. */
