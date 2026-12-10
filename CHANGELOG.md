@@ -8,6 +8,15 @@ this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- Combobox chevron is now a real toggle button inside the input
+  (rotates when open, `aria-expanded` synced) instead of a
+  decorative span that did nothing when clicked, and a clear (×)
+  button inside the input resets the selection (detail panel, map
+  highlight, `?locality=`, index, region chip) whenever a locality
+  is selected or text is present; closed-list Escape clears too.
+  Asset URLs are cache-busted so stale CSS can't strand the new
+  markup unstyled.
+
 - Locality search is now a custom combobox (AdminLTE/Bootstrap
   dropdown + list-group pattern, adapted — no framework) instead of
   the native datalist popup, which Chrome renders full-height,

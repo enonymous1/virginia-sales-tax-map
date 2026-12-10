@@ -159,6 +159,9 @@ let activeRegion = "all";
 // Assigned by initCombobox once data loads; selectLocality calls it so
 // choosing from the map/index/deep link also closes the dropdown.
 let closeLocalityList = () => {};
+// Assigned by initCombobox; keeps the clear (×) button's visibility in
+// sync whenever selection/text changes outside the combobox.
+let syncComboboxClear = () => {};
 let featuresByRegion = {};
 let fullView = null; // {x, y, w, h} in projected units
 let view = null;
@@ -1350,6 +1353,7 @@ function selectLocality(slug, { scrollIfOffscreen = true } = {}) {
 
   // Sync every other control to this selection, whichever path chose it.
   document.getElementById("locality-search").value = loc.locality;
+  syncComboboxClear();
   closeLocalityList();
   document.querySelectorAll("#locality-index button[data-slug]").forEach((button) => {
     const isActive = button.dataset.slug === loc.slug;
@@ -1376,6 +1380,32 @@ function selectLocality(slug, { scrollIfOffscreen = true } = {}) {
   if (scrollIfOffscreen && (rect.bottom < 0 || rect.top > window.innerHeight)) {
     detail.scrollIntoView({ behavior: scrollBehavior(), block: "nearest" });
   }
+}
+
+/* Inverse of selectLocality: back to the placeholder state — detail
+   panel, map highlight, search text, index active state, region chip,
+   and ?locality= all reset together. */
+function clearSelection() {
+  if (selectedSlug && pathsBySlug.has(selectedSlug)) {
+    pathsBySlug.get(selectedSlug).classList.remove("is-selected");
+  }
+  selectedSlug = null;
+  document.getElementById("detail-name").textContent = "Select a locality";
+  document.getElementById("detail-summary").textContent =
+    "Click or tap a county or city on the map, search by name, or " +
+    "pick from the index below to see how its rate is built.";
+  document.getElementById("detail-live").textContent = "Selection cleared.";
+  document.getElementById("detail-body").hidden = true;
+  document.getElementById("detail-fips").hidden = true;
+  document.getElementById("locality-search").value = "";
+  document.querySelectorAll("#locality-index button[data-slug]").forEach((button) => {
+    button.classList.remove("is-active");
+    button.removeAttribute("aria-current");
+  });
+  setRegion("all");
+  history.replaceState(null, "", window.location.pathname);
+  closeLocalityList();
+  syncComboboxClear();
 }
 
 function setRegion(region, { zoom = true } = {}) {
@@ -1485,6 +1515,8 @@ function initCombobox() {
   const box = document.getElementById("locality-combobox");
   const input = document.getElementById("locality-search");
   const listbox = document.getElementById("locality-listbox");
+  const toggle = document.getElementById("locality-toggle");
+  const clearButton = document.getElementById("locality-clear");
   const statusEl = document.getElementById("locality-search-status");
   let filtered = localities;
   let activeIndex = -1;
@@ -1577,6 +1609,9 @@ function initCombobox() {
     applyFilter(showAllNow ? "" : input.value, { preferSelected: showAllNow });
     isOpen = true;
     input.setAttribute("aria-expanded", "true");
+    toggle.setAttribute("aria-expanded", "true");
+    toggle.setAttribute("aria-label", "Hide locality list");
+    toggle.title = "Hide locality list";
   }
 
   function close() {
@@ -1586,8 +1621,17 @@ function initCombobox() {
     activeIndex = -1;
     input.setAttribute("aria-expanded", "false");
     input.setAttribute("aria-activedescendant", "");
+    toggle.setAttribute("aria-expanded", "false");
+    toggle.setAttribute("aria-label", "Show locality list");
+    toggle.title = "Show locality list";
   }
   closeLocalityList = close;
+
+  function syncClear() {
+    clearButton.hidden = !(selectedSlug || input.value.trim());
+  }
+  syncComboboxClear = syncClear;
+  syncClear();
 
   function setActive(index) {
     if (!filtered.length) return;
@@ -1613,15 +1657,44 @@ function initCombobox() {
     selectLocality(loc.slug);
   }
 
-  input.addEventListener("focus", () => open());
+  // Refocusing the input after clear/toggle-close must not reopen
+  // the list the user just dismissed.
+  let suppressFocusOpen = false;
+  function focusInput() {
+    suppressFocusOpen = true;
+    input.focus();
+    suppressFocusOpen = false;
+  }
+  input.addEventListener("focus", () => {
+    if (!suppressFocusOpen) open();
+  });
   input.addEventListener("click", () => {
     if (!isOpen) open();
   });
   input.addEventListener("input", () => {
+    syncClear();
     applyFilter(input.value);
     listbox.hidden = false;
     isOpen = true;
     input.setAttribute("aria-expanded", "true");
+    toggle.setAttribute("aria-expanded", "true");
+  });
+  // Chevron is a real toggle button inside the field. mousedown
+  // preventDefault keeps focus in the input so focusout/document
+  // handlers can't close the list before the click lands.
+  toggle.addEventListener("mousedown", (event) => event.preventDefault());
+  toggle.addEventListener("click", () => {
+    if (isOpen) {
+      close();
+    } else {
+      open();
+      focusInput();
+    }
+  });
+  clearButton.addEventListener("mousedown", (event) => event.preventDefault());
+  clearButton.addEventListener("click", () => {
+    clearSelection();
+    focusInput();
   });
   input.addEventListener("keydown", (event) => {
     if (event.key === "ArrowDown") {
@@ -1648,6 +1721,11 @@ function initCombobox() {
       close();
       // Revert a half-typed filter to the synced selection (or empty).
       input.value = bySlug.get(selectedSlug)?.locality ?? "";
+      syncClear();
+    } else if (event.key === "Escape" && (selectedSlug || input.value)) {
+      // Closed-list Escape clears the selection, like the × button.
+      event.preventDefault();
+      clearSelection();
     } else if (event.key === "Tab") {
       close();
     }

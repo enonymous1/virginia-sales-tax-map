@@ -36,7 +36,7 @@
     } catch (e) { /* storage unavailable: Auto still applies */ }
   })();
 </script>
-<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/style.css?v=20261210c">
 </head>
 <body>
 <a class="skip-link" href="#index">Skip to A–Z index of localities</a>
@@ -70,12 +70,22 @@
     <div class="search-box">
       <label for="locality-search">Find a locality</label>
       <div class="combobox" id="locality-combobox">
-        <input id="locality-search" type="text" role="combobox"
-               aria-expanded="false" aria-controls="locality-listbox"
-               aria-activedescendant="" aria-autocomplete="list"
-               placeholder="e.g. Spotsylvania County" autocomplete="off"
-               autocapitalize="off" spellcheck="false">
-        <span class="combobox-chevron" aria-hidden="true">▾</span>
+        <div class="combobox-field">
+          <input id="locality-search" type="text" role="combobox"
+                 aria-expanded="false" aria-controls="locality-listbox"
+                 aria-activedescendant="" aria-autocomplete="list"
+                 placeholder="e.g. Spotsylvania County" autocomplete="off"
+                 autocapitalize="off" spellcheck="false">
+          <button type="button" id="locality-clear" class="combobox-clear"
+                  aria-label="Clear selection" title="Clear selection" hidden>
+            <span aria-hidden="true">×</span>
+          </button>
+          <button type="button" id="locality-toggle" class="combobox-toggle"
+                  aria-label="Show locality list" aria-expanded="false"
+                  aria-controls="locality-listbox" title="Show locality list">
+            <span class="combobox-chevron-icon" aria-hidden="true">▾</span>
+          </button>
+        </div>
         <ul id="locality-listbox" class="combobox-listbox" role="listbox"
             aria-label="Localities" hidden></ul>
         <p id="locality-search-status" class="sr-only" aria-live="polite"></p>
@@ -769,6 +779,6 @@
   </div>
 </div>
 
-<script src="assets/app.js" defer></script>
+<script src="assets/app.js?v=20261210c" defer></script>
 </body>
 </html>

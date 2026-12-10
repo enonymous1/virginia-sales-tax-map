@@ -223,18 +223,53 @@ main {
   position: relative;
   width: min(24rem, calc(100vw - 2.5rem));
 }
+.combobox-field { position: relative; }
 .combobox input {
+  display: block;
   width: 100%;
   min-width: 0;
-  padding-right: 2.2rem;
+  padding-right: 5.2rem;
 }
-.combobox-chevron {
+/* Clear (×) and chevron are real buttons inside the field's right
+   edge — the chevron used to be a pointer-events:none span, which
+   read as a dead control (and sat outside the input entirely if a
+   stale stylesheet was cached). */
+.combobox-clear,
+.combobox-toggle {
   position: absolute;
-  right: 0.8rem;
   top: 50%;
   transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.5rem;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 0.4rem;
   color: var(--muted);
-  pointer-events: none;
+  font: inherit;
+  font-size: 1.15rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.combobox-toggle { right: 0.25rem; }
+.combobox-clear { right: 2.55rem; font-size: 1.35rem; }
+.combobox-clear[hidden] { display: none; }
+.combobox-clear:hover,
+.combobox-toggle:hover {
+  background: var(--surface-muted);
+  color: var(--text);
+}
+.combobox-chevron-icon {
+  display: inline-block;
+  transition: transform 0.15s ease;
+}
+.combobox-toggle[aria-expanded="true"] .combobox-chevron-icon {
+  transform: rotate(180deg);
+}
+@media (prefers-reduced-motion: reduce) {
+  .combobox-chevron-icon { transition: none; }
 }
 .combobox-listbox {
   position: absolute;

@@ -284,6 +284,30 @@ def test_locality_search_is_custom_combobox_not_datalist():
     )
     assert ".combobox-option.is-active" in STYLE
     assert ".combobox-option.is-selected" in STYLE
+    # Chevron is a real toggle button inside the field (it was a
+    # pointer-events:none span that read as a dead control), and a
+    # clear (×) button resets the whole selection state.
+    assert 'id="locality-toggle" class="combobox-toggle"' in INDEX
+    assert 'aria-label="Show locality list"' in INDEX
+    assert 'id="locality-clear" class="combobox-clear"' in INDEX
+    assert 'aria-label="Clear selection"' in INDEX
+    assert "combobox-chevron\"" not in INDEX
+    assert ".combobox-field { position: relative; }" in STYLE
+    assert ".combobox-clear[hidden] { display: none; }" in STYLE
+    assert 'rotate(180deg)' in STYLE
+    for token in (
+        "function clearSelection()",
+        "syncComboboxClear",
+        'toggle.addEventListener("click"',
+        'clearButton.addEventListener("click"',
+        '"Hide locality list"',
+        'window.location.pathname',
+    ):
+        assert token in APP_JS, token
+    # Cache-busted asset URLs so a stale stylesheet can't strand the
+    # new markup unstyled (chevron outside the input).
+    assert 'assets/style.css?v=' in INDEX
+    assert 'assets/app.js?v=' in INDEX
 
 
 def test_region_labels_render_above_locality_paths():
