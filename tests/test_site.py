@@ -12,8 +12,14 @@ STYLE = (REPO_ROOT / "assets" / "style.css").read_text(encoding="utf-8")
 def test_theme_picker_light_dark_auto():
     for mode in ("light", "dark", "auto"):
         assert f'data-theme-mode="{mode}"' in INDEX
-    # Auto is the default and the stored value is the mode.
-    assert 'aria-checked="true">Auto' in INDEX
+    # Auto is the default and the stored value is the mode. Options are
+    # icons (sun/moon/monitor) with aria-labels, titles, and sr-only text.
+    assert 'data-theme-mode="auto" aria-checked="true" aria-label="Auto" title="Auto"' in INDEX
+    for label in ("Light", "Dark", "Auto"):
+        assert f'aria-label="{label}" title="{label}"' in INDEX
+        assert f'<span class="sr-only">{label}</span>' in INDEX
+    assert INDEX.count('class="theme-icon"') == 6  # button + menu, 3 modes each
+    assert 'data-theme-icon="auto"' in INDEX
     assert "virginia-sales-tax-map-theme" in INDEX
     assert "virginia-sales-tax-map-theme" in APP_JS
     assert "prefers-color-scheme" in STYLE
@@ -78,3 +84,53 @@ def test_dependabot_grouped_monthly():
 def test_changelog_has_release_heading():
     changelog = (REPO_ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
     assert re.search(r"^## 1\.0\.0", changelog, re.M)
+
+
+def test_definitions_cover_scope_enforcement_and_revenue():
+    for heading in (
+        "What it applies to",
+        "Each component: who sets it and where the money goes",
+        "Inside the state 4.3%",
+        "Who administers and enforces it",
+    ):
+        assert heading in INDEX, heading
+    for fact in (
+        "tangible personal property",
+        "1% statewide",
+        "4.15%",
+        "2.025%",
+        "1.375%",
+        "0.9%",
+        "general fund",
+        "70% regional",
+        "35% regional",
+        "Historic Triangle Marketing Fund",
+        "School construction and renovation capital",
+        "20th",
+        "$100,000",
+        "200 or more",
+        "Comptroller",
+    ):
+        assert fact in INDEX, fact
+    for section in ("58.1-603", "58.1-605", "58.1-603.1", "58.1-605.1", "58.1-603.2", "58.1-638"):
+        assert f"law.lis.virginia.gov/vacode/{section}" in INDEX, section
+
+
+def test_definitions_doc_linked():
+    definitions = (REPO_ROOT / "docs" / "definitions.md").read_text(encoding="utf-8")
+    readme = (REPO_ROOT / "README.md").read_text(encoding="utf-8")
+    data_sources = (REPO_ROOT / "docs" / "data-sources.md").read_text(encoding="utf-8")
+    assert "docs/definitions.md" in readme
+    assert "definitions.md" in data_sources
+    for fact in ("2.025%", "Standards of Quality", "Virginia Tax administers"):
+        assert fact in definitions, fact
+
+
+def test_selection_syncs_all_controls():
+    # One shared selection path syncs search box, index, region, and URL.
+    assert 'getElementById("locality-search").value = loc.locality' in APP_JS
+    assert 'button.classList.toggle("is-active", isActive)' in APP_JS
+    assert 'setAttribute("aria-current", "true")' in APP_JS
+    assert "setRegion(loc.region, { zoom: false })" in APP_JS
+    assert "history.replaceState" in APP_JS
+    assert ".locality-index button.is-active" in STYLE

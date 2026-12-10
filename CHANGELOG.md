@@ -16,10 +16,18 @@ this project adheres to [Semantic Versioning](https://semver.org/).
   filterable A–Z index.
 - Detail panel with stacked rate-component breakdown, tax on a $100
   purchase, grocery/hygiene rate, and shareable `?locality=` deep links.
-- Definitions, scope notes, 2027 local-option caveat, and cited sources
-  (Virginia Tax rates checked December 9, 2026; Census Bureau 2025
-  cartographic boundaries).
-- Light/Dark/Auto theme picker (Auto default, follows the OS live).
+- Plain-language definitions (on-page and `docs/definitions.md`): what
+  the tax applies to, reduced/exempt/separate taxes, who sets each
+  component and where its revenue goes (including the 2.025/1.375/0.9
+  split inside the state 4.3%), who administers/enforces it, scope
+  notes, 2027 local-option caveat, and cited sources (Virginia Tax
+  rates checked December 9, 2026; Census Bureau 2025 cartographic
+  boundaries).
+- Selection sync: map click/tap, keyboard, search, A–Z index, and deep
+  links all update the detail panel, highlight, search box, index
+  active state, region chips, and `?locality=` URL identically.
+- Light/Dark/Auto icon theme picker (sun/moon/monitor; Auto default,
+  follows the OS live; aria-labels and checkmark on the active mode).
 - Weekly automated update checker (`tools/check_for_updates.py` +
   `check-updates.yml`): watches Virginia Tax's rate table, opens one
   tracking issue on change/parse/fetch failure, never edits rates.

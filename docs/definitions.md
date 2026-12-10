@@ -1,0 +1,133 @@
+# Definitions: what the tax covers, who runs it, where the money goes
+
+Plain-language definitions for the rates on this map. This is an
+unofficial reference, not tax advice. Official sources: Virginia Tax,
+[Retail Sales and Use Tax](https://www.tax.virginia.gov/retail-sales-and-use-tax)
+and the
+[Sales Tax Rate and Locality Code Lookup](https://www.tax.virginia.gov/sales-tax-rate-and-locality-code-lookup);
+statutes at [law.lis.virginia.gov](https://law.lis.virginia.gov/vacode/title58.1/chapter6/).
+
+## The tax in one paragraph
+
+The map shows Virginia's **general retail sales and use tax**. The
+**combined rate** is the total a buyer pays at the register for a
+generally taxable item: a 4.3% state tax + a 1.0% local tax everywhere,
+plus a 0.7% regional transportation tax in Northern Virginia, Hampton
+Roads, and Central Virginia (6.0% combined), a 1.0% additional local tax
+in eight school-tax localities (6.3%), and both the regional tax and a
+1.0% Historic Triangle tax in James City County, York County, and
+Williamsburg (7.0%). Receipts sometimes itemize the components instead
+of showing only the combined rate.
+
+## What it applies to
+
+Under [Va. Code § 58.1-603](https://law.lis.virginia.gov/vacode/58.1-603/),
+the tax applies to the retail sale, lease, or rental of **tangible
+personal property** (physical goods) in or for use in Virginia, to
+**accommodations** furnished to transients (lodging for less than 90
+continuous days), and to a limited set of **taxable services** such as
+meals and catering. Services in general are not taxed, unless they are
+part of a taxable sale or specifically made taxable.
+
+**Use tax** is the companion tax at the same rate, owed when the seller
+did not collect sales tax — for example on some out-of-state purchases
+brought into Virginia for use here.
+
+**Reduced rate:** food for home consumption and essential personal
+hygiene products are taxed at **1% statewide**. That 1% is only the
+local component — the state portion was eliminated on January 1, 2023,
+and regional/additional add-ons do not apply to those items.
+
+**Exempt or taxed separately (not the map rate):**
+
+- Prescription medicines are exempt, as are many purchases for resale,
+  manufacturing, and agriculture, and specific government and nonprofit
+  purchases.
+- Motor vehicles pay a separate 4.15% motor vehicle sales and use tax,
+  collected through the DMV.
+- Local **meals taxes** and **transient occupancy (lodging) taxes** are
+  separate local taxes that can stack on top of the rates shown here.
+- Property taxes, business license (BPOL) taxes, and income taxes are
+  entirely separate and out of scope.
+
+**Which locality's rate applies?** Generally the locality where the
+sale is made (an in-state dealer's place of business) or, for
+remote/delivered sales, where the merchandise is received; the type of
+item matters too, and exceptions exist. For an exact street address,
+use Virginia Tax's official lookup (linked above).
+
+## Each component: who sets it and where the money goes
+
+| Component | Set by | Where the money goes |
+| --- | --- | --- |
+| State tax, 4.3% | Virginia General Assembly ([§ 58.1-603](https://law.lis.virginia.gov/vacode/58.1-603/)) | Split by law: public schools, transportation, and the state General Fund (below). |
+| Local tax, 1.0% | City council / county board, by ordinance ([§ 58.1-605](https://law.lis.virginia.gov/vacode/58.1-605/)); all 133 localities levy it | That locality's **general fund**. Distributed monthly based on where sales were made/sourced. |
+| Regional transportation tax, 0.7% | General Assembly ([§ 58.1-603.1](https://law.lis.virginia.gov/vacode/58.1-603.1/)) | Transportation in the region where collected. **Northern Virginia:** Northern Virginia Transportation Authority — 70% regional projects, 30% back to localities for transportation. **Hampton Roads:** Hampton Roads Transportation Fund (HRTAC) for regional highway, bridge, and tunnel construction, no redistribution to localities. **Central Virginia:** Central Virginia Transportation Authority — 35% regional, 50% back to localities, 15% GRTC transit. |
+| Additional local tax, 1.0% | Local voters in a referendum, then local ordinance ([§ 58.1-605.1](https://law.lis.virginia.gov/vacode/58.1-605.1/)) | **School construction and renovation capital projects only** (including financing costs) in that locality. It expires; it is not a permanent general-purpose tax. |
+| Historic Triangle tax, 1.0% | General Assembly ([§ 58.1-603.2](https://law.lis.virginia.gov/vacode/58.1-603.2/)) | 50% to the **Historic Triangle Marketing Fund** for tourism promotion and product development; 50% back to the locality where collected for tourism-related purposes. Localities may not use it to replace ("supplant") existing tourism funding. |
+
+## Inside the state 4.3%
+
+The state share is divided by law
+([§ 58.1-638](https://law.lis.virginia.gov/vacode/58.1-638/)). Of the
+4.3 percentage points:
+
+- **2.025%** — state General Fund, appropriated by the General Assembly
+  for purposes such as education, health care, and public safety.
+- **1.375%** — K-12 public schools: 1.0% distributed to counties and
+  cities by school-age population, plus 0.375% for Standards of Quality
+  basic aid.
+- **0.9%** — transportation, dedicated to the Commonwealth
+  Transportation Fund.
+
+That is the main statutory distribution; a few small capped earmarks
+also exist (for example a limited transfer to the Game Protection
+Fund), so it is not a dollar-by-dollar account of every final program.
+
+## Who administers and enforces it
+
+- **Rates are set** by the General Assembly (state and regional
+  components, and the authority for local ones), by local governing
+  bodies (the 1% local tax), and by voters plus local ordinance (the
+  additional 1% school tax).
+- **Virginia Tax administers and collects all of it.** The Virginia
+  Department of Taxation (the Tax Commissioner) runs the whole general
+  sales tax — state, local, regional, and additional components alike.
+  Local commissioners of the revenue do not collect this tax; they
+  handle other local taxes.
+- **Dealers collect it from customers.** Businesses that meet the
+  definition of a dealer register with Virginia Tax, collect the tax at
+  the sale, lease, or rental, and file and pay electronically — monthly
+  or quarterly depending on liability, with returns due on the **20th**
+  of the month after the filing period. Virginia Tax audits dealers and
+  assesses penalties and interest for late or underpaid tax.
+- **Online sellers collect too.** Remote sellers with more than $100,000
+  in Virginia sales or 200 or more Virginia transactions, and
+  marketplace facilitators, must register and collect Virginia tax on
+  sales to Virginia customers.
+- **The money is then distributed.** The State Comptroller distributes
+  revenue to localities, school and transportation funds, and the
+  regional authorities, which spend and report on it under their own
+  governing boards.
+
+## Independent cities
+
+Virginia's 38 independent cities are county-equivalents: they are not
+part of any surrounding county and levy their own 1% local tax. Fairfax
+City and Fairfax County are separate localities. Bedford City reverted
+to a town in Bedford County in 2013 and is not its own locality.
+
+## Rates may change during 2027
+
+2026 Virginia law expanded authority for every county and city to ask
+voters to approve an additional local sales tax of up to 1% for school
+construction/renovation (Planning District 8 localities may also use it
+for public transportation). Many localities held referenda in November
+2026. An approved tax takes effect by ordinance on the first day of a
+month at least 120 days after adoption, so some rates may rise during
+2027. This project records rates in effect as checked and does not
+guess referendum outcomes or future effective dates. Mecklenburg
+County, although previously authorized for the additional tax, is not
+in Virginia Tax's current 6.3% list and remains at 5.3%. See
+[updating-rates.md](updating-rates.md) for how changes are caught and
+applied.

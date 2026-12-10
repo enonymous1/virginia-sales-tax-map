@@ -45,7 +45,13 @@ const COMPONENTS = [
     } else {
       document.documentElement.dataset.theme = mode;
     }
-    current.textContent = mode[0].toUpperCase() + mode.slice(1);
+    const label = mode[0].toUpperCase() + mode.slice(1);
+    current.textContent = label;
+    button.setAttribute("aria-label", `Theme: ${label}`);
+    button.title = `Theme: ${label}`;
+    document.querySelectorAll("[data-theme-icon]").forEach((icon) => {
+      icon.hidden = icon.dataset.themeIcon !== mode;
+    });
     options.forEach((option) =>
       option.setAttribute("aria-checked", String(option.dataset.themeMode === mode))
     );
@@ -115,6 +121,7 @@ let bySlug = new Map();
 let pathsBySlug = new Map();
 let selectedSlug = null;
 let activeRegion = "all";
+let featuresByRegion = {};
 let fullView = null; // {x, y, w, h} in projected units
 let view = null;
 
@@ -244,11 +251,11 @@ function renderMap(features) {
     const title = document.createElementNS(SVG_NS, "title");
     title.textContent = `${loc.locality} — ${formatRate(loc.combined_rate)}`;
     path.appendChild(title);
-    path.addEventListener("click", () => selectLocality(loc.slug, { updateUrl: true }));
+    path.addEventListener("click", () => selectLocality(loc.slug));
     path.addEventListener("keydown", (event) => {
       if (event.key === "Enter" || event.key === " ") {
         event.preventDefault();
-        selectLocality(loc.slug, { updateUrl: true });
+        selectLocality(loc.slug);
       }
     });
     path.addEventListener("mousemove", (event) => showTooltip(event, loc));
@@ -296,7 +303,11 @@ function additionalLabel(loc) {
   return "Additional local tax";
 }
 
-function selectLocality(slug, { updateUrl = false, scroll = false } = {}) {
+/* Single selection path for map click/tap, keyboard, search, A-Z index,
+   and deep links: every path syncs the detail panel, map highlight,
+   search box, index active state, region chips, and the ?locality= URL
+   identically. */
+function selectLocality(slug, { scrollIfOffscreen = true } = {}) {
   const loc = bySlug.get(slug);
   if (!loc) return;
   if (selectedSlug && pathsBySlug.has(selectedSlug)) {
@@ -341,15 +352,36 @@ function selectLocality(slug, { updateUrl = false, scroll = false } = {}) {
   permalink.href = `?locality=${loc.slug}`;
   document.getElementById("detail-body").hidden = false;
 
-  if (updateUrl) {
-    history.replaceState(null, "", `?locality=${loc.slug}`);
+  // Sync every other control to this selection, whichever path chose it.
+  document.getElementById("locality-search").value = loc.locality;
+  document.querySelectorAll("#locality-index button[data-slug]").forEach((button) => {
+    const isActive = button.dataset.slug === loc.slug;
+    button.classList.toggle("is-active", isActive);
+    if (isActive) {
+      button.setAttribute("aria-current", "true");
+    } else {
+      button.removeAttribute("aria-current");
+    }
+  });
+  // If a region filter is active and this locality is outside it, follow
+  // the selection (without forcing a zoom change) so the selected
+  // locality is never dimmed under a contradicting chip. On "All
+  // Virginia" there is nothing to contradict, so the chip stays put.
+  if (activeRegion !== "all" && activeRegion !== loc.region) {
+    setRegion(loc.region, { zoom: false });
   }
-  if (scroll) {
-    document.getElementById("detail").scrollIntoView({ behavior: "smooth", block: "nearest" });
+  history.replaceState(null, "", `?locality=${loc.slug}`);
+
+  // Scroll the detail panel into view only when it is off-screen, so
+  // click, search, index, and keyboard all behave the same.
+  const detail = document.getElementById("detail");
+  const rect = detail.getBoundingClientRect();
+  if (scrollIfOffscreen && (rect.bottom < 0 || rect.top > window.innerHeight)) {
+    detail.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }
 }
 
-function setRegion(region, featuresByRegion) {
+function setRegion(region, { zoom = true } = {}) {
   activeRegion = region;
   document.querySelectorAll(".region-chips .chip").forEach((chip) =>
     chip.classList.toggle("is-active", chip.dataset.region === region)
@@ -361,6 +393,7 @@ function setRegion(region, featuresByRegion) {
       region !== "all" && loc.region !== region
     );
   }
+  if (!zoom) return;
   if (region === "all" || region === "general") {
     view = { ...fullView };
     applyView();
@@ -382,7 +415,7 @@ function renderIndex() {
     .join("");
   list.querySelectorAll("button[data-slug]").forEach((button) =>
     button.addEventListener("click", () =>
-      selectLocality(button.dataset.slug, { updateUrl: true, scroll: true })
+      selectLocality(button.dataset.slug)
     )
   );
 }
@@ -425,17 +458,17 @@ async function init() {
     const loc = localities.find(
       (l) => l.locality.toLowerCase() === wanted || l.slug === wanted
     );
-    if (loc) selectLocality(loc.slug, { updateUrl: true, scroll: true });
+    if (loc) selectLocality(loc.slug);
   });
 
   const byFips = new Map(localities.map((loc) => [loc.fips, loc]));
-  const featuresByRegion = {};
+  featuresByRegion = {};
   for (const feature of geojson.features) {
     const region = byFips.get(feature.properties.geoid)?.region;
     if (region) (featuresByRegion[region] ||= []).push(feature);
   }
   document.querySelectorAll(".region-chips .chip").forEach((chip) =>
-    chip.addEventListener("click", () => setRegion(chip.dataset.region, featuresByRegion))
+    chip.addEventListener("click", () => setRegion(chip.dataset.region))
   );
 
   document.getElementById("zoom-in").addEventListener("click", () => zoomBy(0.6));
@@ -455,7 +488,17 @@ async function init() {
   // Drag to pan (pointer events cover mouse + touch).
   let drag = null;
   svg.addEventListener("pointerdown", (event) => {
-    drag = { x: event.clientX, y: event.clientY, view: { ...view }, moved: false };
+    drag = {
+      x: event.clientX,
+      y: event.clientY,
+      view: { ...view },
+      moved: false,
+      // Pointer capture retargets the eventual click to the <svg>, so the
+      // locality path's own click handler never fires for mouse/touch.
+      // Remember which locality was pressed and select it on pointerup
+      // if the press turns out to be a tap/click rather than a pan drag.
+      slug: event.target.dataset?.slug ?? null,
+    };
     svg.setPointerCapture(event.pointerId);
   });
   svg.addEventListener("pointermove", (event) => {
@@ -470,6 +513,9 @@ async function init() {
     applyView();
   });
   svg.addEventListener("pointerup", (event) => {
+    if (drag && !drag.moved && drag.slug) {
+      selectLocality(drag.slug);
+    }
     // A drag that ends on a locality should not also select it.
     if (drag?.moved) {
       const suppress = (clickEvent) => {
@@ -492,7 +538,7 @@ async function init() {
 
   const initial = new URLSearchParams(location.search).get("locality");
   if (initial && bySlug.has(initial)) {
-    selectLocality(initial);
+    selectLocality(initial, { scrollIfOffscreen: false });
   }
 }
 

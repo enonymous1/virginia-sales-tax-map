@@ -42,9 +42,13 @@ dataset published alongside it.
 - Detail panel with stacked component breakdown, tax on a $100 purchase,
   the 1% grocery/hygiene rate, and shareable `?locality=spotsylvania-county`
   deep links.
-- Definitions, scope notes (meals/lodging/property taxes are out of
-  scope), the 2027 voter-approved local-option caveat, and cited sources.
-- Light/Dark/Auto theme picker — Auto by default, follows the OS live;
+- Plain-language definitions — what the tax applies to, who sets and
+  enforces each component, and where the money goes (including the
+  split inside the state 4.3%) — plus scope notes, the 2027
+  voter-approved local-option caveat, and cited sources. Longer version:
+  [docs/definitions.md](docs/definitions.md).
+- Light/Dark/Auto icon theme picker (sun/moon/monitor) — Auto by
+  default, follows the OS live;
   the stored value is the mode, not the resolved theme.
 - No analytics, no tracking, no external requests beyond the site's own
   data files. Vanilla HTML/CSS/JS; Python standard library tooling.

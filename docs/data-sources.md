@@ -1,5 +1,8 @@
 # Data sources & provenance
 
+For what each rate component means, who sets/enforces it, and where
+the revenue goes, see [definitions.md](definitions.md).
+
 ## Rates — Virginia Department of Taxation
 
 - **Source:** Virginia Tax, [Retail Sales and Use Tax](https://www.tax.virginia.gov/retail-sales-and-use-tax)
