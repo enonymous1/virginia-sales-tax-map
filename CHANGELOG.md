@@ -42,6 +42,12 @@ this project adheres to [Semantic Versioning](https://semver.org/).
   $1.88B, regional $360M/$201M/$170M, additional local $36.1M, Historic
   Triangle $30.2M), sourced from Virginia Tax's Annual Report Fiscal
   Year 2025 (Table 4.1/4.3) with the General Fund derivation noted.
+  The "Inside the state 4.3%" cards also show the prior two fiscal
+  years (FY2023/FY2024) from the corresponding annual reports, with
+  the FY2023 half-year grocery-tax caveat.
+- All external links open in a new tab (`target="_blank"
+  rel="noopener noreferrer"`), including links cloned into the
+  component modal; internal anchors stay same-tab.
 
 ### Fixed
 

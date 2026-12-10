@@ -42,6 +42,21 @@ def test_no_analytics_or_external_assets():
     assert not re.search(r'<link[^>]+href="https?://', INDEX)
 
 
+def test_external_links_open_in_new_tab():
+    # Every external anchor opens in a new tab so the map stays put;
+    # internal anchors and data links stay same-tab.
+    external = re.findall(r'<a href="https?://[^"]+"[^>]*>', INDEX)
+    assert len(external) >= 15
+    for anchor in external:
+        assert 'target="_blank"' in anchor, anchor
+        assert 'rel="noopener noreferrer"' in anchor, anchor
+    for anchor in re.findall(r'<a href="(?:#|data/)[^"]*"[^>]*>', INDEX):
+        assert 'target="_blank"' not in anchor, anchor
+    # Modal-cloned external links get the same treatment in JS.
+    assert 'link.target = "_blank"' in APP_JS
+    assert 'link.rel = "noopener noreferrer"' in APP_JS
+
+
 def test_official_sources_linked():
     assert "https://www.tax.virginia.gov/retail-sales-and-use-tax" in INDEX
     assert "sales-tax-rate-and-locality-code-lookup" in INDEX
@@ -157,10 +172,35 @@ def test_definitions_show_fy2025_dollar_amounts():
     assert "tax.virginia.gov/annual-reports" in INDEX
     # Derivation of the unrestricted General Fund share is explained.
     assert "$4.81B" in INDEX
+    # Three-year history on the state cards (FY2023/FY2024/FY2025).
+    for figure in (
+        "FY2023 ≈ $3.05B",
+        "FY2024 ≈ $3.18B",
+        "FY2023 ≈ $2.24B",
+        "FY2024 ≈ $2.11B",
+        "FY2023 ≈ $1.42B",
+        "FY2024 ≈ $1.38B",
+        "$9.23B in FY2023",
+        "$9.24B in FY2024",
+        "2023-annual-report.pdf",
+        "2024-annual-report.pdf",
+        "eliminated January 1, 2023",
+    ):
+        assert figure in INDEX, figure
     definitions = (REPO_ROOT / "docs" / "definitions.md").read_text(encoding="utf-8")
-    for figure in ("$9.49 billion", "≈ $3.25B", "≈ $2.15B", "≈ $1.41B", "$1.88B"):
+    for figure in (
+        "$9.49 billion",
+        "≈ $3.25B",
+        "≈ $2.15B",
+        "≈ $1.41B",
+        "$1.88B",
+        "FY2023 ≈ $3.05B",
+        "FY2024 ≈ $2.11B",
+        "FY2023 ≈ $1.42B",
+    ):
         assert figure in definitions, figure
     assert "2025-annual-report.pdf" in definitions
+    assert "2023-annual-report.pdf" in definitions
 
 
 def test_selection_syncs_all_controls():
@@ -248,7 +288,7 @@ def test_component_terms_open_explanation_modal():
     assert "data-component-row" in APP_JS
     assert "cloneNode(true)" in APP_JS
     assert 'link.target = "_blank"' in APP_JS
-    assert 'link.rel = "noopener"' in APP_JS
+    assert 'link.rel = "noopener noreferrer"' in APP_JS
     assert 'event.key === "Escape"' in APP_JS
     assert "event.target === backdrop" in APP_JS
     assert "opener.focus()" in APP_JS

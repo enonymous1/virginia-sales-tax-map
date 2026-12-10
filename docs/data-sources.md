@@ -32,20 +32,30 @@ the revenue goes, see [definitions.md](definitions.md).
   outcomes or future effective dates. See
   [updating-rates.md](updating-rates.md).
 
-## Revenue amounts — Virginia Tax Annual Report FY2025
+## Revenue amounts — Virginia Tax Annual Reports FY2023–FY2025
 
-- **Source:** Virginia Department of Taxation,
-  [Annual Report Fiscal Year 2025](https://www.tax.virginia.gov/sites/default/files/inline-files/2025-annual-report.pdf)
-  (fiscal year ended June 30, 2025), Table 4.1 (p. 30) and Table 4.3
-  (pp. 32–33); other years via the
+- **Source:** Virginia Department of Taxation annual reports for
+  [FY2023](https://www.tax.virginia.gov/sites/default/files/inline-files/2023-annual-report.pdf),
+  [FY2024](https://www.tax.virginia.gov/sites/default/files/inline-files/2024-annual-report.pdf),
+  and
+  [FY2025](https://www.tax.virginia.gov/sites/default/files/inline-files/2025-annual-report.pdf)
+  (fiscal years ended June 30), Table 4.1 and Table 4.3 in each; other
+  years via the
   [annual reports index](https://www.tax.virginia.gov/annual-reports).
-- **Used for:** the FY2025 actual dollar figures in the definitions
-  (on-page and [definitions.md](definitions.md)) — $9.49B total net
-  state + local collections and the per-component amounts. The
-  unrestricted General Fund figure (≈$3.25B) is derived: the report's
-  General Fund column ($4.81B) minus the $1.56B education return to
-  localities in Table 4.3. Amounts are net collections and vary yearly;
-  they are context, not part of the rate dataset.
+- **Used for:** the actual dollar figures in the definitions (on-page
+  and [definitions.md](definitions.md)) — FY2025 per-component amounts
+  ($9.49B total net state + local collections) and the three-year
+  history on the "Inside the state 4.3%" cards (totals $9.23B FY2023,
+  $9.24B FY2024, $9.49B FY2025). The unrestricted General Fund figures
+  (FY2023 ≈$3.05B, FY2024 ≈$3.18B, FY2025 ≈$3.25B) are derived: each
+  report's General Fund column minus that year's 1% education return
+  to localities in Table 4.3 (FY2025: $4.81B − $1.56B). K-12 figures
+  are the education return plus the Standards of Quality line;
+  transportation is the Commonwealth Transportation Fund line. FY2023
+  includes state tax on groceries for half the year (eliminated
+  January 1, 2023), lifting that year's education/K-12 figure.
+  Amounts are net collections and vary yearly; they are context, not
+  part of the rate dataset.
 
 ## Boundaries — U.S. Census Bureau
 

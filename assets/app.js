@@ -658,9 +658,9 @@ async function init() {
     body.replaceChildren(list);
     const extra = document.querySelector(`[data-component-extra="${key}"]`);
     if (extra) body.appendChild(extra.cloneNode(true));
-    body.querySelectorAll("a[href]").forEach((link) => {
+    body.querySelectorAll('a[href^="http"]').forEach((link) => {
       link.target = "_blank";
-      link.rel = "noopener";
+      link.rel = "noopener noreferrer";
     });
     backdrop.hidden = false;
     closeButton.focus();

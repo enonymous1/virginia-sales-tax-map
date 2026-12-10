@@ -386,6 +386,12 @@ path.locality.is-dimmed { opacity: var(--dim-opacity); }
   letter-spacing: 0.02em;
   text-transform: uppercase;
 }
+.state-split .fy-history {
+  display: block;
+  color: var(--muted);
+  font-size: 0.8rem;
+  margin: -0.2rem 0 0.35rem;
+}
 .fy-note { color: var(--muted); font-size: 0.88rem; }
 
 .index-controls { margin-bottom: 0.8rem; }

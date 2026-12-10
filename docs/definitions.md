@@ -81,25 +81,36 @@ The state share is divided by law
 ([§ 58.1-638](https://law.lis.virginia.gov/vacode/58.1-638/)). Of the
 4.3 percentage points:
 
-- **2.025% ≈ $3.25B (FY2025 actual\*)** — state General Fund,
-  appropriated by the General Assembly for purposes such as education,
-  health care, and public safety.
-- **1.375% ≈ $2.15B (FY2025 actual)** — K-12 public schools: 1.0%
-  distributed to counties and cities by school-age population ($1.56B
-  in FY2025), plus 0.375% for Standards of Quality basic aid ($0.59B).
-- **0.9% ≈ $1.41B (FY2025 actual)** — transportation, dedicated to the
-  Commonwealth Transportation Fund.
+- **2.025% ≈ $3.25B (FY2025 actual\*; FY2023 ≈ $3.05B,
+  FY2024 ≈ $3.18B)** — state General Fund, appropriated by the General
+  Assembly for purposes such as education, health care, and public
+  safety.
+- **1.375% ≈ $2.15B (FY2025 actual; FY2023 ≈ $2.24B,
+  FY2024 ≈ $2.11B)** — K-12 public schools: 1.0% distributed to
+  counties and cities by school-age population ($1.56B in FY2025),
+  plus 0.375% for Standards of Quality basic aid ($0.59B).
+- **0.9% ≈ $1.41B (FY2025 actual; FY2023 ≈ $1.42B,
+  FY2024 ≈ $1.38B)** — transportation, dedicated to the Commonwealth
+  Transportation Fund.
 
-\* FY2025 = July 1, 2024 – June 30, 2025; net collections, and amounts
-vary yearly. Source: Virginia Tax,
-[Annual Report Fiscal Year 2025](https://www.tax.virginia.gov/sites/default/files/inline-files/2025-annual-report.pdf),
-Table 4.1 (transportation and Standards of Quality lines) and Table 4.3
-(the $1.56B education return); other years are on the
+\* Fiscal years end June 30 (FY2025 = July 1, 2024 – June 30, 2025);
+net collections, and amounts vary yearly. Total state + local
+collections were $9.23B in FY2023, $9.24B in FY2024, and $9.49B in
+FY2025. Sources: Virginia Tax annual reports for
+[FY2023](https://www.tax.virginia.gov/sites/default/files/inline-files/2023-annual-report.pdf),
+[FY2024](https://www.tax.virginia.gov/sites/default/files/inline-files/2024-annual-report.pdf),
+and
+[FY2025](https://www.tax.virginia.gov/sites/default/files/inline-files/2025-annual-report.pdf)
+(Table 4.1 transportation and Standards of Quality lines; Table 4.3
+education return), via the
 [annual reports index](https://www.tax.virginia.gov/annual-reports).
-The report's General Fund column ($4.81B) includes that $1.56B education
-return, so the unrestricted General Fund share above is derived:
-$4.81B − $1.56B ≈ $3.25B. Together the three shares are the state 4.3%
-share, ≈$6.81B of the $9.49B FY2025 total.
+Each report's General Fund column includes the 1% education return to
+localities, so the unrestricted General Fund share above is derived by
+subtracting it (FY2025: $4.81B − $1.56B ≈ $3.25B). FY2023 includes
+state tax on groceries for half the year — that tax was eliminated
+January 1, 2023 — which lifts that year's education/K-12 figure.
+Together the three shares are the state 4.3% share, ≈$6.81B of the
+$9.49B FY2025 total.
 
 That is the main statutory distribution; a few small capped earmarks
 also exist (for example a limited transfer to the Game Protection
