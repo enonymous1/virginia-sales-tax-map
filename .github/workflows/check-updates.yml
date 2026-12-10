@@ -1,0 +1,77 @@
+name: Check for rate updates
+
+# Weekly watcher for Virginia Tax rate changes, especially the 2027
+# voter-approved additional local taxes. Mondays 14:17 UTC (morning in
+# Virginia). Weekly is ample: an approved tax cannot take effect until
+# the first day of a month at least 120 days after ordinance adoption.
+#
+# The checker (tools/check_for_updates.py) never edits rates. On no
+# change this run is green with a step summary. On a detected change,
+# parse failure, or fetch failure it opens or updates ONE tracking issue
+# (stable title, searched first; comments instead of duplicating) with
+# the findings and the manual verification checklist. A human confirms
+# the ordinance and effective date before any data change — no
+# auto-PR changes rates.
+#
+# Note: scheduled workflows only run on the default branch of a repo
+# with Actions enabled, so this starts working after the first push.
+
+on:
+  schedule:
+    - cron: "17 14 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: check-updates
+  cancel-in-progress: false
+
+jobs:
+  check:
+    name: Check Virginia Tax rates
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Run update checker
+        id: checker
+        run: |
+          set +e
+          python3 tools/check_for_updates.py --output-md findings.md
+          code=$?
+          echo "exit_code=$code" >> "$GITHUB_OUTPUT"
+          cat findings.md >> "$GITHUB_STEP_SUMMARY"
+          # 0 = no change. 2/3/4 are handled by the issue step below;
+          # the automation itself succeeded, so do not fail the run.
+          exit 0
+
+      - name: Open or update tracking issue
+        if: steps.checker.outputs.exit_code != '0'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EXIT_CODE: ${{ steps.checker.outputs.exit_code }}
+        run: |
+          title="Virginia Tax rate update check: action needed"
+          existing="$(gh issue list --state open \
+            --search "in:title \"$title\"" \
+            --json number,title \
+            --jq "[.[] | select(.title == \"$title\")][0].number // empty")"
+          {
+            echo "Automated check run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+            echo "Checker exit code: $EXIT_CODE (2 = change detected, 3 = fetch failure, 4 = parse failure)"
+            echo
+            cat findings.md
+          } > issue-body.md
+          if [ -n "$existing" ]; then
+            echo "Updating existing issue #$existing"
+            gh issue comment "$existing" --body-file issue-body.md
+          else
+            echo "Creating tracking issue"
+            gh issue create --title "$title" --body-file issue-body.md
+          fi

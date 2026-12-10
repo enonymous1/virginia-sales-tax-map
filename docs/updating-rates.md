@@ -52,3 +52,41 @@ them from a newer Census cartographic boundary file, update `SOURCE_URL`
 in `tools/build_boundaries.py`, run it, and confirm the feature count is
 still 133 and the boundary join test passes. If a locality is added or
 removed, `data/rates.csv` must change in the same commit.
+
+## Automated checking
+
+`.github/workflows/check-updates.yml` runs `tools/check_for_updates.py`
+**weekly (Mondays 14:17 UTC**, morning in Virginia) and on manual
+`workflow_dispatch`. The schedule only runs after the repo is pushed and
+Actions is enabled; after pushing, run it once by hand from the Actions
+tab to prove it — expect a green run reporting "no change".
+
+The checker fetches Virginia Tax's Retail Sales and Use Tax page (clear
+User-Agent, 20-second timeout, at most one retry), parses the general
+rate table, and compares the tiers, named locality lists, region
+membership, and grocery rate against `data/rates.csv`. It also computes
+a normalized-content hash of the parsed structure, so layout-only page
+changes (hash unchanged) are distinguishable from rate changes (hash
+moves). Exit codes: `0` no change, `2` change detected, `3` fetch
+failure, `4` parse failure (page structure changed).
+
+On anything other than "no change", the workflow opens or updates **one**
+tracking issue ("Virginia Tax rate update check: action needed") with
+the findings and the manual verification checklist. It never edits
+`rates.csv` and never opens a PR that changes rates — a human confirms
+the ordinance and effective date first.
+
+### What it can and can't detect
+
+- **Can:** Virginia Tax publishing a changed tier table — a locality
+  joining/leaving the 6.3% list, a new tier (e.g. a regional locality
+  adding the additional tax), region membership changes, a grocery-rate
+  change, and page-structure breakage.
+- **Can't:** referendum passage by itself, ordinance adoption that
+  Virginia Tax hasn't published yet, or the effective date of a future
+  rate. That is by design: **a passed referendum alone does not change
+  the map until Virginia Tax lists the new rate/effective date.** The
+  120-day ordinance rule (effective the first day of a month at least
+  120 days after adoption) is also why weekly checking is ample — there
+  is always months of lead time between adoption and the rate changing
+  at registers.

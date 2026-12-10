@@ -46,3 +46,15 @@ workflow, then tag the release on the same commit.
 Dependabot (`.github/dependabot.yml`) checks both the `github-actions`
 and `pip` (dev tools) ecosystems monthly, grouped into one PR per
 ecosystem so coupled actions move together.
+
+## Check for rate updates (`check-updates.yml`)
+
+Weekly (Mondays 14:17 UTC) plus manual dispatch. Runs
+`tools/check_for_updates.py` against Virginia Tax's published rate table
+and compares it with `data/rates.csv`. No change: green run with a step
+summary. Change/parse/fetch failure: opens or updates one tracking issue
+(stable title, searched first via the `gh` CLI preinstalled on
+GitHub-hosted runners — no extra action needed) with findings and the
+manual verification checklist. Least-privilege permissions
+(`contents: read`, `issues: write`); it never edits data or opens a
+rate-changing PR. See [updating-rates.md](updating-rates.md).

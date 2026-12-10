@@ -97,8 +97,11 @@ The test suite guards the dataset: exactly 133 localities, 95/38
 county/city split, tier counts 94/28/8/3, components summing to the
 combined rate, a 1:1 boundary join, and generated-data sync.
 
-Updating rates when Virginia Tax publishes a new file is a data edit plus
-a test run — see [docs/updating-rates.md](docs/updating-rates.md).
+A weekly GitHub Actions workflow watches Virginia Tax's published rate
+table for changes (especially the 2027 voter-approved local-option
+taxes) and opens a tracking issue if anything moves; it never edits
+rates itself. Updating rates is a data edit plus a test run — see
+[docs/updating-rates.md](docs/updating-rates.md).
 Workflows (CI, split validate/build/deploy Pages, tag releases) are
 documented in [docs/workflows.md](docs/workflows.md).
 

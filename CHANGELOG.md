@@ -20,6 +20,9 @@ this project adheres to [Semantic Versioning](https://semver.org/).
   (Virginia Tax rates checked December 9, 2026; Census Bureau 2025
   cartographic boundaries).
 - Light/Dark/Auto theme picker (Auto default, follows the OS live).
+- Weekly automated update checker (`tools/check_for_updates.py` +
+  `check-updates.yml`): watches Virginia Tax's rate table, opens one
+  tracking issue on change/parse/fetch failure, never edits rates.
 - Canonical dataset `data/rates.csv` with generated `data/rates.json`,
   boundary GeoJSON, stdlib-only build/validate/serve tools, pytest data
   integrity suite, CI, split validate/build/deploy Pages workflow, and
