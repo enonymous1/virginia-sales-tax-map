@@ -209,6 +209,26 @@ its largest is the Route 1/Southpoint quadrant-road
 intersection ($68.7M estimate). Sources and datasets:
 [docs/data-sources.md](data-sources.md).
 
+The **Follow $100** dialog ties the layers together: it traces the
+tax on a generally-taxable $100 purchase in the selected locality
+through its components to their destinations, as a Sankey-style
+diagram with every flow repeated in a text table. Statutory splits
+are exact — the state 4.3% into General Fund 2.025%, K-12 1.375%
+($1.00 education return + $0.375 Standards of Quality), and
+transportation 0.9%; the local 1%; regional-authority splits
+(NVTA 70/30, HRTAC 100% regional projects, CVTA 35/50/15); the
+additional local 1% restricted to school capital; and the Historic
+Triangle 50/50 split. Where money lands in a pooled fund — the
+state General Fund, the school division, the local general fund,
+the Commonwealth Transportation Fund (51% maintenance / 49%
+Transportation Trust Fund of the remainder, after off-the-top
+deposits) — destinations are spread in actual FY2025 spending
+proportions and labeled **illustrative**, because no specific
+dollar can be traced past a pooled fund. The local-government
+education line overlaps the school layer, so the layers must not
+be added together. Groceries and essential hygiene (1%) do not
+follow this flow.
+
 That is the main statutory distribution; a few small capped earmarks
 also exist (for example a limited transfer to the Game Protection
 Fund), so it is not a dollar-by-dollar account of every final program.

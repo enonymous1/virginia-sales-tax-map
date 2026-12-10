@@ -368,7 +368,7 @@ path.locality.is-dimmed { opacity: var(--dim-opacity); }
   font-variant-numeric: tabular-nums;
 }
 #received-history-button, #school-button, #local-gov-button,
-#transportation-button {
+#transportation-button, #flow-button {
   background: var(--surface);
   color: var(--accent);
   border: 1px solid var(--border-strong);
@@ -384,7 +384,7 @@ path.locality.is-dimmed { opacity: var(--dim-opacity); }
 }
 #received-history-button:hover, #school-button:hover,
 #local-gov-button:hover,
-#transportation-button:hover { background: var(--surface-muted); }
+#transportation-button:hover, #flow-button:hover { background: var(--surface-muted); }
 .transportation-project-meta {
   display: block; color: var(--muted); font-size: 0.82rem;
 }
@@ -605,6 +605,21 @@ path.locality.is-dimmed { opacity: var(--dim-opacity); }
 .accordion-body { padding: 0.4rem 1.1rem 1rem; }
 .modal-history { max-width: 44rem; }
 .modal-school { max-width: 46rem; }
+.modal.modal-flow { max-width: 58rem; }
+.flow-scroll { overflow-x: auto; margin: 0.6rem 0; }
+.flow-diagram { display: block; width: 100%; min-width: 48rem; height: auto; }
+.flow-link { opacity: 0.45; }
+.flow-label {
+  fill: var(--text);
+  font-size: 11.5px;
+  paint-order: stroke;
+  stroke: var(--surface);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
+.flow-table td:nth-child(3), .flow-table th:nth-child(3),
+.flow-table td:nth-child(5), .flow-table th:nth-child(5) { text-align: left; }
+.flow-basis { color: var(--muted); font-size: 0.82rem; }
 .school-division-name { margin: 0 0 0.4rem; font-weight: 700; }
 .school-note { color: var(--muted); font-size: 0.92rem; }
 .school-counters-grid {

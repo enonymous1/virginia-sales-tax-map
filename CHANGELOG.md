@@ -4,9 +4,51 @@ All notable changes to this project are documented here. The format is
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 this project adheres to [Semantic Versioning](https://semver.org/).
 
-## 1.1.0 - Unreleased
+## 1.1.0 - 2026-12-10
 
 ### Added
+
+- Follow-$100 flow: a "Follow $100" dialog traces the tax on a
+  generally-taxable $100 purchase in the selected locality as a
+  hand-rolled Sankey-style SVG (no chart library) plus an
+  accessible table listing every flow in text. Components split
+  exactly by statute (state 4.3% into General Fund 2.025% /
+  K-12 1.375% / transportation 0.9%, local 1%, regional and
+  additional/Historic Triangle where they apply, with the
+  regional-authority and Historic Triangle statutory splits);
+  pooled destinations (General Fund, school division, local
+  general fund, Commonwealth Transportation Fund) are spread in
+  actual FY2025 spending proportions and labeled illustrative,
+  because no specific dollar can be traced past a pooled fund.
+  Works for all four rate tiers; localities/divisions that had
+  not reported a spending mix show that destination as pooled
+  with the mix unavailable.
+
+- School layer: the detail card shows compact school counters
+  (schools, ADM, teachers) and a "Schools & spending" dialog with the
+  serving division's FY2025 counters, sales tax per pupil and share
+  of per-pupil spending (the 1% education return plus 1/8% SOQ),
+  spending mix by function with an illustrative allocation of the
+  locality's education return (labeled pooled/not earmarked), staff
+  positions by function, and free/reduced-price meal eligibility.
+  New canonical datasets `data/school_divisions.csv` (131 divisions,
+  VDOE Superintendent's Annual Report FY2025 + NCES CCD 2024-25
+  school counts + VDOE nutrition eligibility) and
+  `data/locality_schools.csv` (133-locality crosswalk, joint
+  divisions explicit), generated `data/school_context.json`, and
+  validation of the crosswalk join and spending sums. Northumberland
+  County's unsubmitted FY2025 disbursement/staffing tables are shown
+  as unavailable, not estimated. The history button label shortened
+  to "FY21–24 history" so both buttons share one row.
+
+- Detail-card trim: removed the "Copy link to this locality" button
+  (the URL already tracks the selection, so the address bar is the
+  shareable link) and the Region row that duplicated the subtitle;
+  locality code is now a small muted line under the subtitle, tax on
+  $100 and the grocery/hygiene rate share one compact two-stat row,
+  received-stream labels no longer wrap, the history button reads
+  "FY21–24 history", and card spacing is tighter — the detail
+  card now sits close to the map card's height.
 
 - Transportation-projects layer: the detail card shows a compact
   SYIP FY27–32 line (projects assigned, dollars programmed) and a
@@ -62,32 +104,6 @@ this project adheres to [Semantic Versioning](https://semver.org/).
 ## 1.0.0 - 2026-12-09
 
 ### Added
-
-- School layer: the detail card shows compact school counters
-  (schools, ADM, teachers) and a "Schools & spending" dialog with the
-  serving division's FY2025 counters, sales tax per pupil and share
-  of per-pupil spending (the 1% education return plus 1/8% SOQ),
-  spending mix by function with an illustrative allocation of the
-  locality's education return (labeled pooled/not earmarked), staff
-  positions by function, and free/reduced-price meal eligibility.
-  New canonical datasets `data/school_divisions.csv` (131 divisions,
-  VDOE Superintendent's Annual Report FY2025 + NCES CCD 2024-25
-  school counts + VDOE nutrition eligibility) and
-  `data/locality_schools.csv` (133-locality crosswalk, joint
-  divisions explicit), generated `data/school_context.json`, and
-  validation of the crosswalk join and spending sums. Northumberland
-  County's unsubmitted FY2025 disbursement/staffing tables are shown
-  as unavailable, not estimated. The history button label shortened
-  to "FY21–24 history" so both buttons share one row.
-
-- Detail-card trim: removed the "Copy link to this locality" button
-  (the URL already tracks the selection, so the address bar is the
-  shareable link) and the Region row that duplicated the subtitle;
-  locality code is now a small muted line under the subtitle, tax on
-  $100 and the grocery/hygiene rate share one compact two-stat row,
-  received-stream labels no longer wrap, the history button reads
-  "FY21–24 history", and card spacing is tighter — the detail
-  card now sits close to the map card's height.
 
 - Layout pass: the locality FY2021–FY2024 received history moved from
   an inline expanding section (which stretched the map card into a

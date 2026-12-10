@@ -10,7 +10,6 @@ cities — colorized by combined rate, with the rate-component breakdown
 and definitions for every locality.
 
 **Live demo:** https://enonymous1.github.io/virginia-sales-tax-map/
-(available once the repo is pushed and GitHub Pages is enabled)
 
 ![Virginia Sales Tax Map, desktop dark theme](screenshots/desktop-dark.png)
 
@@ -53,7 +52,10 @@ dataset published alongside it.
   Program FY2027–FY2032: projects assigned to the locality,
   programmed allocations, and the eight largest projects — a
   plan funded from pooled sources, not actuals and not paid by
-  the locality's sales tax).
+  the locality's sales tax), and a "Follow $100" dialog tracing
+  the tax on a $100 purchase through its components to their
+  destinations (Sankey-style diagram plus a text table;
+  statutory splits exact, pooled destinations illustrative).
 - Plain-language definitions in expandable accordion sections — what
   the tax applies to, who sets and enforces each component, and where
   the money goes (including the split inside the state 4.3%) — plus

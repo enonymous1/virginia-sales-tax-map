@@ -647,6 +647,7 @@ async function loadSchools() {
   }
   if (selectedSlug && bySlug.has(selectedSlug)) {
     renderSchools(bySlug.get(selectedSlug));
+    renderFlow(bySlug.get(selectedSlug));
   }
 }
 
@@ -858,6 +859,7 @@ async function loadLocalGov() {
   }
   if (selectedSlug && bySlug.has(selectedSlug)) {
     renderLocalGov(bySlug.get(selectedSlug));
+    renderFlow(bySlug.get(selectedSlug));
   }
 }
 
@@ -1016,6 +1018,272 @@ async function loadTransportation() {
   }
 }
 
+/* ---------- Follow $100 flow ----------
+   Sankey-style SVG (hand-rolled, no chart library) tracing the tax
+   on a $100 generally-taxable purchase in the selected locality:
+   components -> funds/destinations. Statutory splits are exact;
+   pooled stages (General Fund, school division, local general
+   fund, Commonwealth Transportation Fund) spread the money in
+   actual FY2025 spending proportions and are labeled illustrative
+   -- no specific dollar is traceable past a pooled fund. The same
+   flows are repeated as an accessible table below the diagram. */
+function flowMoney(value) {
+  return `$${value.toFixed(2)}`;
+}
+
+function flowMoneyExact(value) {
+  // Three decimals where the statutory split needs them ($2.025).
+  const text = value.toFixed(3).replace(/0$/, "");
+  return `$${text}`;
+}
+
+function topMixRows(entry, labels, total, amount, prefix, topN = 4) {
+  if (!entry || !total) return null;
+  const rows = labels
+    .map(([field, label]) => ({ label, amount: entry[field] || 0 }))
+    .filter((row) => row.amount > 0)
+    .sort((a, b) => b.amount - a.amount);
+  if (!rows.length) return null;
+  const top = rows.slice(0, topN).map((row) => ({
+    label: `${prefix}: ${row.label.toLowerCase()}`,
+    amount: amount * row.amount / total,
+    basis: "Illustrative — pooled, spread in actual FY2025 spending proportions",
+  }));
+  const rest = rows.slice(topN).reduce((sum, row) => sum + row.amount, 0);
+  if (rest > 0) {
+    top.push({
+      label: `${prefix}: all other functions`,
+      amount: amount * rest / total,
+      basis: "Illustrative — pooled, spread in actual FY2025 spending proportions",
+    });
+  }
+  return top;
+}
+
+function flowModel(loc) {
+  const components = [];
+  const add = (label, amount, color, destinations) => {
+    if (amount > 0) components.push({ label, amount, color, destinations });
+  };
+
+  add("State General Fund 2.025%", 2.025, "#4e79a7", [{
+    label: "State General Fund pool (health, education, public safety…)",
+    amount: 2.025,
+    basis: "Pooled — appropriated by the General Assembly; not traceable to a program",
+  }]);
+
+  const school = schoolEntry(loc);
+  const schoolMix = school && topMixRows(
+    school.division, SPEND_LABELS, school.division.total_disbursements,
+    1.0, "Schools");
+  add("K-12 schools 1.375%", 1.375, "#76b7b2", [
+    ...(schoolMix || [{
+      label: "School division budget (spending mix unavailable)",
+      amount: 1.0,
+      basis: "Education return by school-age population; division had not reported its spending mix",
+    }]),
+    {
+      label: "Standards of Quality state aid",
+      amount: 0.375,
+      basis: "Statutory — pooled state aid to divisions",
+    },
+  ]);
+
+  add("State transportation 0.9%", 0.9, "#f28e2b", [
+    {
+      label: "Highway maintenance & operations",
+      amount: 0.9 * 0.51,
+      basis: "Approx. statutory split of the Commonwealth Transportation Fund remainder (51%), after off-the-top deposits; pooled",
+    },
+    {
+      label: "Transportation Trust Fund (construction, transit, rail…)",
+      amount: 0.9 * 0.49,
+      basis: "Approx. statutory split of the Commonwealth Transportation Fund remainder (49%), after off-the-top deposits; pooled",
+    },
+  ]);
+
+  const gov = localGovEntry(loc);
+  const govMix = gov && gov.status === "reported" && topMixRows(
+    gov, LOCAL_GOV_SPEND_LABELS, gov.spend_total, loc.local_rate,
+    "Local government");
+  add(`Local tax ${formatRate(loc.local_rate)}`, loc.local_rate, "#59a14f",
+    govMix || [{
+      label: `${loc.locality} general fund (spending mix unavailable)`,
+      amount: loc.local_rate,
+      basis: "Pooled in the general fund; locality had not reported FY2025 spending to the APA",
+    }]);
+
+  if (loc.regional_rate > 0) {
+    const r = loc.regional_rate;
+    const splits = {
+      "northern-virginia": [
+        ["NVTA regional projects", 0.70],
+        ["Back to Northern Virginia localities for transportation", 0.30],
+      ],
+      "central-virginia": [
+        ["CVTA regional projects", 0.35],
+        ["Back to Central Virginia localities", 0.50],
+        ["GRTC transit", 0.15],
+      ],
+    }[loc.region] || [
+      ["Hampton Roads Transportation Fund regional projects", 1.0],
+    ];
+    add(`Regional transportation ${formatRate(r)}`, r, "#e15759",
+      splits.map(([label, share]) => ({
+        label,
+        amount: r * share,
+        basis: "Statutory split; pooled with fuels taxes and other authority revenue",
+      })));
+  }
+
+  if (loc.additional_local_rate > 0) {
+    if (loc.region === "historic-triangle") {
+      add(`Historic Triangle ${formatRate(loc.additional_local_rate)}`,
+        loc.additional_local_rate, "#b30000", [
+          {
+            label: "Historic Triangle Marketing Fund (tourism)",
+            amount: loc.additional_local_rate * 0.5,
+            basis: "Statutory 50% split; pooled for tourism promotion",
+          },
+          {
+            label: `Back to ${loc.locality} for tourism purposes`,
+            amount: loc.additional_local_rate * 0.5,
+            basis: "Statutory 50% split; may not supplant existing tourism funding",
+          },
+        ]);
+    } else {
+      add(`Additional local (schools) ${formatRate(loc.additional_local_rate)}`,
+        loc.additional_local_rate, "#b30000", [{
+          label: "School construction & renovation capital only",
+          amount: loc.additional_local_rate,
+          basis: "Restricted by law to voter-approved capital projects, incl. financing; expires",
+        }]);
+    }
+  }
+  return components;
+}
+
+function flowSvg(loc, components) {
+  const total = loc.combined_rate;
+  const destinations = components.flatMap((c) =>
+    c.destinations.map((d) => ({ ...d, color: c.color })));
+  const scale = 58; // px per $1 of tax
+  const gap = 7;
+  const colH = (nodes) =>
+    nodes.reduce((sum, n) => sum + Math.max(3, n.amount * scale), 0) +
+    gap * (nodes.length - 1);
+  const height = Math.ceil(Math.max(
+    colH([{ amount: total }]), colH(components), colH(destinations))) + 8;
+  const cols = [8, 300, 620];
+  const barW = 14;
+
+  const layout = (nodes) => {
+    let y = 4;
+    return nodes.map((node) => {
+      const h = Math.max(3, node.amount * scale);
+      const placed = { ...node, y, h };
+      y += h + gap;
+      return placed;
+    });
+  };
+  const source = layout([{ label: `Tax on $100`, amount: total }])[0];
+  const mids = layout(components);
+  const dests = layout(destinations);
+
+  const link = (x0, y0, h0, x1, y1, h1, color) => {
+    const mx = (x0 + x1) / 2;
+    return `<path class="flow-link" fill="${color}" d="M${x0},${y0.toFixed(1)} ` +
+      `C${mx},${y0.toFixed(1)} ${mx},${y1.toFixed(1)} ${x1},${y1.toFixed(1)} ` +
+      `L${x1},${(y1 + h1).toFixed(1)} ` +
+      `C${mx},${(y1 + h1).toFixed(1)} ${mx},${(y0 + h0).toFixed(1)} ` +
+      `${x0},${(y0 + h0).toFixed(1)} Z"/>`;
+  };
+  const nodeSvg = (node, x, color, anchorLabel) =>
+    `<rect x="${x}" y="${node.y.toFixed(1)}" width="${barW}" ` +
+    `height="${node.h.toFixed(1)}" fill="${color}"/>` +
+    `<text class="flow-label" x="${x + barW + 6}" ` +
+    `y="${(node.y + node.h / 2).toFixed(1)}" dominant-baseline="middle">` +
+    `${escapeHtml(anchorLabel)}</text>`;
+
+  let links = "";
+  let sourceY = source.y;
+  mids.forEach((mid) => {
+    links += link(cols[0] + barW, sourceY, mid.h, cols[1], mid.y, mid.h,
+      mid.color);
+    sourceY += mid.h;
+  });
+  let destIndex = 0;
+  mids.forEach((mid) => {
+    let midY = mid.y;
+    mid.destinations.forEach(() => {
+      const dest = dests[destIndex++];
+      links += link(cols[1] + barW, midY, dest.h, cols[2], dest.y,
+        dest.h, mid.color);
+      midY += dest.h;
+    });
+  });
+
+  return `<svg class="flow-diagram" viewBox="0 0 1020 ${height}" ` +
+    `role="img" aria-label="Flow diagram: ${flowMoney(total)} of tax on a ` +
+    `$100 purchase in ${escapeHtml(loc.locality)}, split into ` +
+    `${components.length} components and their destinations. ` +
+    `The table below lists every flow in text.">` +
+    links +
+    nodeSvg(source, cols[0], "#8f1d04",
+      `${flowMoney(total)} tax`) +
+    mids.map((mid) => nodeSvg(mid, cols[1], mid.color,
+      `${mid.label} · ${flowMoney(mid.amount)}`)).join("") +
+    dests.map((dest) => nodeSvg(dest, cols[2], dest.color,
+      `${dest.label} · ${flowMoney(dest.amount)}`)).join("") +
+    `</svg>`;
+}
+
+function renderFlow(loc) {
+  document.getElementById("flow-modal-title").textContent =
+    `Follow $100 in ${loc.locality}`;
+  const components = flowModel(loc);
+  const rows = components.flatMap((component) =>
+    component.destinations.map((dest) => ({ component, dest })));
+  document.getElementById("flow-modal-body").innerHTML =
+    `<p>A generally-taxable $100 purchase in ${escapeHtml(loc.locality)} ` +
+    `carries <strong>${flowMoney(loc.combined_rate)} of tax</strong> ` +
+    `(${formatRate(loc.combined_rate)}). Here is where each piece goes. ` +
+    `Statutory splits are exact; where money lands in a pooled fund, ` +
+    `the destination split is <strong>illustrative</strong> — spread in ` +
+    `the fund's actual FY2025 spending proportions, because no ` +
+    `specific dollar can be traced past the pool.</p>` +
+    `<div class="flow-scroll" tabindex="0" role="region" ` +
+    `aria-label="Follow the money flow diagram">` +
+    flowSvg(loc, components) + `</div>` +
+    `<h3>Every flow, in text</h3>` +
+    `<div class="table-scroll" tabindex="0" role="region" ` +
+    `aria-label="Tax flows from a 100 dollar purchase"><table class="breakdown school-spend flow-table">` +
+    `<thead><tr><th scope="col">Component</th><th scope="col">Amount</th>` +
+    `<th scope="col">Destination</th><th scope="col">Amount</th>` +
+    `<th scope="col">Basis</th></tr></thead><tbody>` +
+    rows.map(({ component, dest }) =>
+      `<tr><td><span class="swatch" style="background:${component.color}"></span>` +
+      `${escapeHtml(component.label)}</td>` +
+      `<td>${flowMoneyExact(component.amount)}</td>` +
+      `<td>${escapeHtml(dest.label)}</td>` +
+      `<td>${flowMoneyExact(dest.amount)}</td>` +
+      `<td class="flow-basis">${escapeHtml(dest.basis)}</td></tr>`
+    ).join("") +
+    `</tbody><tfoot><tr><th scope="row">Total tax on $100</th>` +
+    `<td>${flowMoneyExact(loc.combined_rate)}</td><td></td>` +
+    `<td>${flowMoneyExact(rows.reduce((s, r) => s + r.dest.amount, 0))}</td>` +
+    `<td></td></tr></tfoot></table></div>` +
+    `<p class="school-note">School destinations spread the $1.00 ` +
+    `education return (part of the 1.375% K-12 share) in the school ` +
+    `division's FY2025 spending proportions; local-government ` +
+    `destinations spread the local 1% in the locality's FY2025 ` +
+    `spending proportions — its education line is the same division ` +
+    `operating dollars reported through the locality, so do not add ` +
+    `the layers together. Groceries and essential hygiene are taxed ` +
+    `at 1% instead and do not follow this flow. Sources and datasets ` +
+    `are listed under Sources &amp; datasets below the map.</p>`;
+}
+
 /* Single selection path for map click/tap, keyboard, search, A-Z index,
    and deep links: every path syncs the detail panel, map highlight,
    search box, index active state, region chips, and the ?locality= URL
@@ -1074,6 +1342,7 @@ function selectLocality(slug, { scrollIfOffscreen = true } = {}) {
   renderSchools(loc);
   renderLocalGov(loc);
   renderTransportation(loc);
+  renderFlow(loc);
   document.getElementById("detail-body").hidden = false;
 
   // Sync every other control to this selection, whichever path chose it.
@@ -1433,6 +1702,15 @@ function wireModal(backdrop, closeButton) {
   const modal = wireModal(
     backdrop, document.getElementById("transportation-modal-close"));
   document.getElementById("transportation-button")
+    .addEventListener("click", (event) => modal.open(event.currentTarget));
+})();
+
+/* ---------- Follow $100 modal ---------- */
+(function initFlowModal() {
+  const backdrop = document.getElementById("flow-modal-backdrop");
+  const modal = wireModal(
+    backdrop, document.getElementById("flow-modal-close"));
+  document.getElementById("flow-button")
     .addEventListener("click", (event) => modal.open(event.currentTarget));
 })();
 

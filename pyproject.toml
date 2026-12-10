@@ -1,6 +1,6 @@
 [project]
 name = "virginia-sales-tax-map"
-version = "1.0.0"
+version = "1.1.0"
 description = "Interactive choropleth map of Virginia general retail sales and use tax rates by locality"
 requires-python = ">=3.11"
 dependencies = []

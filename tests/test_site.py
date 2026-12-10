@@ -554,6 +554,34 @@ def test_transportation_layer():
     assert "data.virginia.gov/dataset/ste-vdot-syip-apprvd-sum" in INDEX
 
 
+def test_follow_hundred_flow():
+    # Button in the detail card; Sankey + text table in a modal.
+    assert 'id="flow-button"' in INDEX
+    assert ">Follow $100</button>" in INDEX
+    assert 'id="flow-modal-backdrop"' in INDEX
+    assert 'aria-labelledby="flow-modal-title"' in INDEX
+    assert 'id="flow-modal-close"' in INDEX
+    detail = INDEX.split('id="detail"')[1].split('id="how-rates-work"')[0]
+    assert 'id="flow-modal-body"' not in detail
+    # Statutory splits exact; pooled stages labeled illustrative.
+    assert "renderFlow(loc)" in APP_JS
+    assert "State General Fund 2.025%" in APP_JS
+    assert "K-12 schools 1.375%" in APP_JS
+    assert "State transportation 0.9%" in APP_JS
+    assert "NVTA regional projects" in APP_JS
+    assert "GRTC transit" in APP_JS
+    assert "Historic Triangle Marketing Fund" in APP_JS
+    assert "School construction & renovation capital only" in APP_JS
+    assert "Illustrative — pooled" in APP_JS
+    assert "specific dollar can be traced past the pool" in APP_JS
+    # Accessible equivalent: diagram is role=img with a text summary
+    # and every flow is repeated in a table.
+    assert 'role="img"' in APP_JS
+    assert "Every flow, in text" in APP_JS
+    assert "flow-table" in APP_JS
+    assert ".flow-diagram" in STYLE and ".flow-label" in STYLE
+
+
 def test_bottom_accordions():
     # Definitions/sources collapse AdminLTE-FAQ style (native details);
     # How each rate is built + A-Z index stay visible (not in accordions).

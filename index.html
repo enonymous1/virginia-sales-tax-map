@@ -142,7 +142,8 @@
           <p class="received-history-link"><button type="button" id="received-history-button" aria-haspopup="dialog">FY21–24 history</button>
           <button type="button" id="school-button" aria-haspopup="dialog" hidden>Schools &amp; spending</button>
           <button type="button" id="local-gov-button" aria-haspopup="dialog" hidden>Local government</button>
-          <button type="button" id="transportation-button" aria-haspopup="dialog" hidden>Transportation projects</button></p>
+          <button type="button" id="transportation-button" aria-haspopup="dialog" hidden>Transportation projects</button>
+          <button type="button" id="flow-button" aria-haspopup="dialog">Follow $100</button></p>
         </section>
       </div>
     </section>
@@ -747,6 +748,16 @@
             aria-label="Close transportation projects">×</button>
     <h2 id="transportation-modal-title">Transportation projects</h2>
     <div id="transportation-modal-body"></div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="flow-modal-backdrop" hidden>
+  <div class="modal modal-flow" role="dialog" aria-modal="true"
+       aria-labelledby="flow-modal-title">
+    <button type="button" class="modal-close" id="flow-modal-close"
+            aria-label="Close follow the money">×</button>
+    <h2 id="flow-modal-title">Follow $100</h2>
+    <div id="flow-modal-body"></div>
   </div>
 </div>
 
