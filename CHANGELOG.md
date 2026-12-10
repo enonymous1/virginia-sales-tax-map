@@ -4,6 +4,33 @@ All notable changes to this project are documented here. The format is
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 this project adheres to [Semantic Versioning](https://semver.org/).
 
+## 1.1.0 - Unreleased
+
+### Added
+
+- Local-government layer: the detail card shows a compact FY2025
+  local-government line (total spending and spending per resident)
+  and a "Local government" dialog with the locality's
+  general-government revenue by source, spending mix by function
+  (general administration, judicial, public safety, public works,
+  health & human services, education, parks/recreation/culture,
+  community development, non-departmental, capital projects, debt
+  service) with a stacked bar, and an illustrative allocation of
+  the locality's local-option 1% receipts in its actual spending
+  proportions (labeled pooled in the general fund, not earmarked).
+  Source: Virginia Auditor of Public Accounts Comparative Report of
+  Local Government Revenues and Expenditures, FY2025 amended report
+  (October 5, 2026; Exhibits A, B, B-2, C, D, E). New canonical
+  dataset `data/local_government.csv` (all 133 localities; the 10
+  that had not submitted FY2025 data as of the amended report carry
+  blank figures and show as unavailable, never estimated),
+  generated `data/local_government.json`, and validation of the
+  133-locality join, the not-reported set, and revenue/spending
+  sums. The education function overlaps the school layer (same
+  division operating dollars reported through the locality); the
+  dialog and docs say not to add the layers, and neither figure is
+  the state 1% education return.
+
 ## 1.0.0 - 2026-12-09
 
 ### Added

@@ -43,7 +43,12 @@ dataset published alongside it.
   the 1% grocery/hygiene rate, shareable `?locality=spotsylvania-county`
   deep links, and a "What [locality] received" section: FY2025 education
   return + local option, with FY2021–FY2024 history in a dialog
-  (Virginia Tax annual report Table 4.3).
+  (Virginia Tax annual report Table 4.3), school counters with a
+  "Schools & spending" dialog (VDOE FY2025), and a local-government
+  line with a "Local government" dialog (APA Comparative Report
+  FY2025 amended: revenue by source, spending mix by function, and
+  an illustrative, pooled-not-earmarked allocation of the
+  local-option 1%).
 - Plain-language definitions in expandable accordion sections — what
   the tax applies to, who sets and enforces each component, and where
   the money goes (including the split inside the state 4.3%) — plus
@@ -70,6 +75,8 @@ dataset published alongside it.
 | [`data/school_divisions.csv`](data/school_divisions.csv) | FY2025 school-division context: counters, per-pupil funding sources, spending by function (VDOE Superintendent's Annual Report; NCES CCD school counts; VDOE meal eligibility) |
 | [`data/locality_schools.csv`](data/locality_schools.csv) | Crosswalk from all 133 localities to the school division serving them, joint divisions explicit |
 | [`data/school_context.json`](data/school_context.json) | Generated from the school CSVs for the detail panel's schools dialog (do not hand-edit) |
+| [`data/local_government.csv`](data/local_government.csv) | FY2025 local-government context for all 133 localities: revenue by source and spending by function incl. capital projects and debt service (APA Comparative Report, FY2025 amended; 10 not-yet-reported localities blank, never estimated) |
+| [`data/local_government.json`](data/local_government.json) | Generated from the local-government CSV for the detail panel's local-government dialog (do not hand-edit) |
 | [`data/virginia-localities.geojson`](data/virginia-localities.geojson) | Simplified locality boundaries, joined to rates on FIPS/GEOID |
 
 Dollar figures are from Virginia Tax annual reports FY2021–FY2025

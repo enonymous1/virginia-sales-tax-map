@@ -496,6 +496,32 @@ def test_school_layer():
     assert 'href="data/locality_schools.csv"' in INDEX
 
 
+def test_local_gov_layer():
+    # Compact line + button in the detail card; full local-government
+    # context in a modal mirroring the school layer.
+    assert 'id="local-gov-counters"' in INDEX
+    assert 'id="local-gov-button"' in INDEX
+    assert ">Local government</button>" in INDEX
+    assert 'id="local-gov-modal-backdrop"' in INDEX
+    assert 'aria-labelledby="local-gov-modal-title"' in INDEX
+    assert 'id="local-gov-modal-close"' in INDEX
+    detail = INDEX.split('id="detail"')[1].split('id="how-rates-work"')[0]
+    assert 'id="local-gov-modal-body"' not in detail
+    # JS loads generated JSON, renders on the selection path, and the
+    # honesty labels travel with it: pooled general fund, education
+    # overlap with the school layer, unavailable never estimated.
+    assert "data/local_government.json" in APP_JS
+    assert "renderLocalGov(loc)" in APP_JS
+    assert "loadLocalGov()" in APP_JS
+    assert "pooled in the locality's general fund" in APP_JS
+    assert "Education overlaps the school" in APP_JS
+    assert "Do not" in APP_JS and "add the two layers together" in APP_JS
+    assert "not reported to the APA yet" in APP_JS
+    assert "shown as unavailable rather than" in APP_JS
+    assert 'href="data/local_government.csv"' in INDEX
+    assert "comparative-reports/24854" in INDEX
+
+
 def test_bottom_accordions():
     # Definitions/sources collapse AdminLTE-FAQ style (native details);
     # How each rate is built + A-Z index stay visible (not in accordions).

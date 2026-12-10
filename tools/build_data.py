@@ -28,6 +28,11 @@ from fiscal_data import (  # noqa: E402
     render_fiscal_json,
     render_locality_json,
 )
+from local_gov_data import (  # noqa: E402
+    LOCAL_GOV_JSON_PATH,
+    load_local_gov_rows,
+    render_local_gov_json,
+)
 from school_data import (  # noqa: E402
     SCHOOL_JSON_PATH,
     load_crosswalk_rows,
@@ -89,6 +94,11 @@ def main(argv: list[str] | None = None) -> int:
             LOCALITY_JSON_PATH,
             render_locality_json(load_locality_rows()),
             "data/locality_distributions.csv",
+        ),
+        (
+            LOCAL_GOV_JSON_PATH,
+            render_local_gov_json(load_local_gov_rows()),
+            "data/local_government.csv",
         ),
         (
             SCHOOL_JSON_PATH,

@@ -13,6 +13,10 @@ Checks (also covered by tests/test_data.py):
   * locality_distributions.csv has 133 localities per fiscal year,
     joins 1:1 to rates.csv slugs, and sums to the Table 4.3 aggregates;
     locality_distributions.json is in sync with the CSV
+  * local_government.csv resolves all 133 localities, exactly the
+    known not-reported set carries blank figures, revenue sources
+    and spending functions sum to their totals, and
+    local_government.json is in sync
   * locality_schools.csv crosswalk resolves all 133 localities to a
     division in school_divisions.csv, joint-division relationships are
     exactly the known exceptions, spending-by-function sums to total
@@ -39,6 +43,17 @@ from fiscal_data import (  # noqa: E402
     load_locality_rows,
     render_fiscal_json,
     render_locality_json,
+)
+from local_gov_data import (  # noqa: E402
+    EXPECTED_NOT_REPORTED,
+    LOCAL_GOV_JSON_PATH,
+    LOCAL_GOV_SPEND_FIELDS,
+    MO_FIELDS,
+    NUMERIC_FIELDS,
+    REVENUE_FIELDS,
+    SOURCE_URL,
+    load_local_gov_rows,
+    render_local_gov_json,
 )
 from school_data import (  # noqa: E402
     EXPECTED_RELATIONSHIPS,
@@ -101,6 +116,7 @@ def validate() -> list[str]:
         errors.append("data/rates.json is stale; run python3 tools/build_data.py")
 
     errors.extend(_validate_fiscal(rows))
+    errors.extend(_validate_local_gov(rows))
     errors.extend(_validate_schools(rows))
     return errors
 
@@ -173,6 +189,67 @@ def _validate_fiscal(rate_rows: list[dict]) -> list[str]:
     return errors
 
 
+def _validate_local_gov(rate_rows: list[dict]) -> list[str]:
+    errors: list[str] = []
+    rows = load_local_gov_rows()
+    if (
+        not LOCAL_GOV_JSON_PATH.exists()
+        or LOCAL_GOV_JSON_PATH.read_text(encoding="utf-8")
+        != render_local_gov_json(rows)
+    ):
+        errors.append(
+            "data/local_government.json is stale; run python3 tools/build_data.py"
+        )
+    slugs = {row["slug"] for row in rate_rows}
+    if len(rows) != 133 or {row["slug"] for row in rows} != slugs:
+        errors.append("local_government.csv does not resolve all 133 localities")
+    by_slug = {row["slug"]: row for row in rate_rows}
+    not_reported = {row["slug"] for row in rows if row["status"] == "not-reported"}
+    if not_reported != EXPECTED_NOT_REPORTED:
+        errors.append(
+            f"local-government not-reported set {sorted(not_reported)} "
+            f"!= {sorted(EXPECTED_NOT_REPORTED)}"
+        )
+    for row in rows:
+        label = row["locality"]
+        if by_slug[row["slug"]]["locality_code"] != row["locality_code"]:
+            errors.append(f"{label}: locality_code mismatch with rates.csv")
+        if row["source_url"] != SOURCE_URL:
+            errors.append(f"{label}: source_url is not the APA amended report")
+        if row["status"] == "not-reported":
+            # Unavailable means blank, never zero-filled or estimated.
+            if any(row[field] is not None for field in NUMERIC_FIELDS):
+                errors.append(f"{label}: not-reported row carries figures")
+            continue
+        if row["status"] != "reported":
+            errors.append(f"{label}: unknown status {row['status']!r}")
+            continue
+        if not row["population"] or row["population"] <= 0:
+            errors.append(f"{label}: population missing or non-positive")
+        revenue = sum(row[field] or 0 for field in REVENUE_FIELDS)
+        if abs(revenue - row["revenue_total"]) > 2:
+            errors.append(
+                f"{label}: revenue sources sum to {revenue}, "
+                f"total revenue {row['revenue_total']}"
+            )
+        mo = sum(row[field] or 0 for field in MO_FIELDS)
+        if abs(mo - row["spend_maintenance_operations"]) > 2:
+            errors.append(
+                f"{label}: M&O functions sum to {mo}, "
+                f"M&O total {row['spend_maintenance_operations']}"
+            )
+        spend = sum(row[field] or 0 for field in LOCAL_GOV_SPEND_FIELDS)
+        if abs(spend - row["spend_total"]) > 2:
+            errors.append(
+                f"{label}: spending mix sums to {spend}, "
+                f"total {row['spend_total']}"
+            )
+        for field in LOCAL_GOV_SPEND_FIELDS:
+            if (row[field] or 0) < 0:
+                errors.append(f"{label}: negative {field}")
+    return errors
+
+
 def _validate_schools(rate_rows: list[dict]) -> list[str]:
     errors: list[str] = []
     divisions = load_division_rows()
@@ -241,6 +318,8 @@ def main() -> int:
         "tiers 94/28/8/3, components sum, boundary join 1:1, rates.json in sync; "
         f"fiscal history FY{fiscal[0]['fiscal_year']}-FY{fiscal[-1]['fiscal_year']} "
         "contiguous, derived exact, locality distributions join and sum; "
+        "local-government rows resolve 133 localities with the known "
+        "not-reported set blank, revenue/spending sums check; "
         "school crosswalk resolves 133 localities, spending sums check."
     )
     return 0

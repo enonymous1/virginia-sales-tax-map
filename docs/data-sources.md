@@ -169,6 +169,68 @@ Fund) are explicitly not traced to specific programs.
   return in the division's actual spending proportions and labels it
   illustrative — it is not a trace of specific dollars.
 
+## Local government — APA Comparative Report FY2025 (amended)
+
+- **Source:** Virginia Auditor of Public Accounts (APA),
+  [Comparative Report of Local Government Revenues and
+  Expenditures, FY2025 amended report](https://www.apa.virginia.gov/local-government/reports/comparative-reports/24854)
+  (October 5, 2026; original report April 26, 2026 at
+  [comparative-reports/23740](https://www.apa.virginia.gov/local-government/reports/comparative-reports/23740)),
+  machine-readable Excel workbook linked from the report page.
+  FY2025 is the latest fiscal year and is machine-readable, so no
+  fallback year was needed. Exhibits used: A (general-government
+  revenue by source, population), B (local-revenue detail:
+  property taxes, other local taxes, charges for services), B-2
+  (local sales and use taxes), C (maintenance-and-operation
+  spending by function), D (capital projects, total applications),
+  E (debt service, total applications). Towns in the report are
+  out of scope — only the 133 county-equivalents are kept, joined
+  on the APA FIPS/locality code.
+- **Dataset:** [`data/local_government.csv`](../data/local_government.csv)
+  is canonical — one row per locality (133 rows), source URL and
+  fiscal year on every row. `data/local_government.json` is
+  generated from it. Spending total is defined as Exhibit C
+  maintenance-and-operation total + Exhibit D capital-projects
+  applications + Exhibit E debt-service applications; capital and
+  debt are therefore actual applications (also funded by grants
+  and debt proceeds), not just the general-government transfers
+  shown in Exhibit A, and enterprise activities (Exhibit F, e.g.
+  utilities) are excluded. `capital_education`/`debt_education`
+  carry the education portions of Exhibits D/E.
+- **Gaps, stated not filled:** as of the amended report, 10 of the
+  133 localities had not submitted FY2025 transmittal data —
+  Amherst, Caroline, Halifax, King William, and Warren Counties;
+  Colonial Heights, Emporia, Franklin, Hopewell, and Manassas Park
+  Cities. Their rows carry status `not-reported` with blank
+  figures and the site shows them as unavailable, never estimated.
+  (Norton City reported late and is included in the amended
+  report.) The APA plans a further amended report; updating this
+  layer means re-extracting that workbook and shrinking the
+  not-reported set in `tools/local_gov_data.py`.
+- **Workbook inconsistency, kept visible:** for 11 late-reporting
+  counties (Brunswick, Buckingham, Floyd, Isle of Wight, King and
+  Queen, Lee, Northumberland, Pulaski, Richmond, Russell, Sussex)
+  Exhibit A local revenue exceeds the Exhibit B detail total; both
+  are stored as published and the row note says by how much.
+- **Local sales tax ≠ local option:** Exhibit B-2 local sales and
+  use taxes as reported by the locality can include regional-tax
+  returns and additional levies, so they generally exceed the 1%
+  local option in `locality_distributions.csv` (Spotsylvania
+  FY2025: $30,837,182 reported vs $30,868,150 local option;
+  Chesterfield: $103.8M reported vs $79.7M local option, the gap
+  being largely the Central Virginia regional return). The
+  illustrative allocation uses the local-option figure.
+- **Education overlap:** the Exhibit C education function is the
+  school division's operating spending reported through the
+  locality (Exhibit C-6) — the same dollars the school layer
+  breaks down by division function, largely funded by locality
+  transfers to the division. Do not add the layers together, and
+  neither figure is the state 1% education return.
+- **Honesty rule:** the local-option 1% is pooled in the
+  locality's general fund. The site's illustrative allocation
+  spreads it in the locality's actual spending proportions and
+  labels it illustrative — it is not a trace of specific dollars.
+
 ## Boundaries — U.S. Census Bureau
 
 - **Source:** Census Bureau Cartographic Boundary Files 2025,

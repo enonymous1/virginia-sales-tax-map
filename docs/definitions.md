@@ -160,6 +160,30 @@ Williamsburg/James City, Alleghany Highlands for Alleghany/Covington)
 show shared stats for both localities. Sources and datasets:
 [docs/data-sources.md](data-sources.md).
 
+The detail card also shows a local-government line and a **Local
+government** dialog from the Auditor of Public Accounts'
+Comparative Report FY2025 (amended October 5, 2026): the
+locality's general-government revenue by source (local,
+Commonwealth, federal pass-through, direct federal), its spending
+mix by function — general administration, judicial, public
+safety, public works, health and human services, education,
+parks/recreation/culture, community development, capital
+projects, and debt service — per-resident figures, and an
+illustrative allocation of the locality's local-option 1%
+receipts in its actual spending proportions. The local option is
+pooled in the general fund, so that allocation is labeled
+**illustrative, not earmarked**. The education line there is the
+school division's operating spending reported through the
+locality — the same dollars as the Schools & spending dialog,
+largely locality transfers to the division — so the two dialogs
+must not be added together, and neither is the state 1%
+education return. Ten localities had not submitted FY2025 data
+as of the amended report and show as unavailable, not estimated.
+Example: Spotsylvania County FY2025 revenue was $705,168,576
+($4,704 per resident) and spending $777,198,065 ($5,184 per
+resident), of which education operations were $385,980,137
+(49.7%).
+
 That is the main statutory distribution; a few small capped earmarks
 also exist (for example a limited transfer to the Game Protection
 Fund), so it is not a dollar-by-dollar account of every final program.

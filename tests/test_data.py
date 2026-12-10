@@ -17,6 +17,15 @@ from fiscal_data import (  # noqa: E402
     render_fiscal_json,
     render_locality_json,
 )
+from local_gov_data import (  # noqa: E402
+    EXPECTED_NOT_REPORTED,
+    LOCAL_GOV_SPEND_FIELDS,
+    MO_FIELDS,
+    NUMERIC_FIELDS,
+    REVENUE_FIELDS,
+    load_local_gov_rows,
+    render_local_gov_json,
+)
 from school_data import (  # noqa: E402
     EXPECTED_RELATIONSHIPS,
     SPEND_FIELDS,
@@ -274,6 +283,65 @@ def test_school_json_matches_csvs():
         encoding="utf-8"
     )
     assert current == render_school_json(DIVISIONS, CROSSWALK)
+    payload = json.loads(current)
+    assert set(payload["localities"]) == set(BY_SLUG)
+    assert payload["fiscal_year"] == 2025
+
+
+LOCAL_GOV = load_local_gov_rows()
+
+
+def test_local_gov_resolves_all_localities():
+    assert len(LOCAL_GOV) == 133
+    assert {row["slug"] for row in LOCAL_GOV} == set(BY_SLUG)
+    for row in LOCAL_GOV:
+        assert BY_SLUG[row["slug"]]["locality_code"] == row["locality_code"]
+        assert row["fiscal_year"] == 2025
+        assert row["source_url"].endswith("/comparative-reports/24854")
+
+
+def test_local_gov_not_reported_are_blank_never_estimated():
+    not_reported = {r["slug"] for r in LOCAL_GOV if r["status"] == "not-reported"}
+    assert not_reported == EXPECTED_NOT_REPORTED
+    assert len(not_reported) == 10
+    for row in LOCAL_GOV:
+        if row["status"] == "not-reported":
+            assert all(row[field] is None for field in NUMERIC_FIELDS)
+        else:
+            assert row["status"] == "reported"
+            assert row["population"] > 0
+    # Norton reported late and IS in the amended report.
+    by_slug = {row["slug"]: row for row in LOCAL_GOV}
+    assert by_slug["norton-city"]["status"] == "reported"
+    assert by_slug["amherst-county"]["status"] == "not-reported"
+
+
+def test_local_gov_sums_and_known_values():
+    for row in LOCAL_GOV:
+        if row["status"] != "reported":
+            continue
+        revenue = sum(row[field] or 0 for field in REVENUE_FIELDS)
+        assert abs(revenue - row["revenue_total"]) <= 2, row["locality"]
+        mo = sum(row[field] or 0 for field in MO_FIELDS)
+        assert abs(mo - row["spend_maintenance_operations"]) <= 2, row["locality"]
+        spend = sum(row[field] or 0 for field in LOCAL_GOV_SPEND_FIELDS)
+        assert abs(spend - row["spend_total"]) <= 2, row["locality"]
+    by_slug = {row["slug"]: row for row in LOCAL_GOV}
+    spotsylvania = by_slug["spotsylvania-county"]
+    assert spotsylvania["population"] == 149920
+    assert spotsylvania["revenue_total"] == 705168576
+    assert spotsylvania["spend_education"] == 385980137
+    assert spotsylvania["spend_total"] == 777198065
+    assert by_slug["fairfax-county"]["spend_total"] == 7195621675 + 660666523 + 587581042
+    assert by_slug["highland-county"]["population"] == 2285
+    assert by_slug["norton-city"]["spend_education"] == 13801229
+
+
+def test_local_gov_json_matches_csv():
+    current = (REPO_ROOT / "data" / "local_government.json").read_text(
+        encoding="utf-8"
+    )
+    assert current == render_local_gov_json(LOCAL_GOV)
     payload = json.loads(current)
     assert set(payload["localities"]) == set(BY_SLUG)
     assert payload["fiscal_year"] == 2025

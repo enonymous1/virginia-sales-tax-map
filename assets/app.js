@@ -153,6 +153,7 @@ let labelLayer = null; // <g> holding region labels, always above paths
 let selectedSlug = null;
 let distributionsBySlug = null; // slug -> {locality, years[]} once loaded
 let schoolsBySlug = null; // slug -> {relationship, note, division} once loaded
+let localGovBySlug = null; // slug -> APA FY2025 row once loaded
 let activeRegion = "all";
 let featuresByRegion = {};
 let fullView = null; // {x, y, w, h} in projected units
@@ -442,8 +443,10 @@ async function loadDistributions() {
   }
   if (selectedSlug && bySlug.has(selectedSlug)) {
     renderReceived(bySlug.get(selectedSlug));
-    // School modal's illustrative column needs the education return.
+    // School modal's illustrative column needs the education return;
+    // the local-government modal's needs the local option.
     renderSchools(bySlug.get(selectedSlug));
+    renderLocalGov(bySlug.get(selectedSlug));
   }
 }
 
@@ -646,6 +649,217 @@ async function loadSchools() {
   }
 }
 
+/* ---------- Local-government context (APA FY2025 amended) ----------
+   Compact line in the detail card; revenue by source, spending mix,
+   and an illustrative allocation of the local-option 1% in a modal,
+   mirroring the school layer. The local option is pooled in the
+   locality's general fund: the allocation spreads it in the
+   locality's actual spending proportions and is labeled
+   illustrative. The education function overlaps the school layer
+   (same division operating dollars) and is not the state 1%
+   education return; the modal says so. Localities that had not
+   submitted FY2025 data to the APA show as unavailable. */
+const LOCAL_GOV_SPEND_LABELS = [
+  ["spend_education", "Education"],
+  ["spend_public_safety", "Public safety"],
+  ["spend_health_human_services", "Health & human services"],
+  ["spend_capital_projects", "Capital projects"],
+  ["spend_debt_service", "Debt service"],
+  ["spend_public_works", "Public works"],
+  ["spend_general_admin", "General government administration"],
+  ["spend_parks_recreation_culture", "Parks, recreation & culture"],
+  ["spend_community_development", "Community development"],
+  ["spend_judicial", "Judicial administration"],
+  ["spend_nondepartmental", "Non-departmental"],
+];
+
+function localGovEntry(loc) {
+  return localGovBySlug && localGovBySlug[loc.slug];
+}
+
+function renderLocalGov(loc) {
+  const counters = document.getElementById("local-gov-counters");
+  const button = document.getElementById("local-gov-button");
+  const entry = localGovEntry(loc);
+  if (!entry) {
+    counters.hidden = true;
+    button.hidden = true;
+    return;
+  }
+  if (entry.status !== "reported") {
+    counters.textContent =
+      `Local government FY${entry.fiscal_year}: not reported to the APA yet`;
+  } else {
+    counters.textContent =
+      `Local government FY${entry.fiscal_year}: ` +
+      `${formatDollarsShort(entry.spend_total)} spent · ` +
+      `${formatDollars(entry.spend_total / entry.population)} per resident`;
+  }
+  counters.hidden = false;
+  button.hidden = false;
+  renderLocalGovModal(loc, entry);
+}
+
+function localOptionForYear(loc, fiscalYear) {
+  const entry = distributionsBySlug && distributionsBySlug[loc.slug];
+  if (!entry || !entry.years.length) return null;
+  const years = [...entry.years].sort((a, b) => a.fiscal_year - b.fiscal_year);
+  return years.find((year) => year.fiscal_year === fiscalYear) ||
+    years[years.length - 1];
+}
+
+function renderLocalGovModal(loc, entry) {
+  document.getElementById("local-gov-modal-title").textContent =
+    `${loc.locality} — local government`;
+  const body = document.getElementById("local-gov-modal-body");
+  const sourceNote =
+    `<p class="school-note">Source: Virginia Auditor of Public ` +
+    `Accounts, <a href="https://www.apa.virginia.gov/local-government/reports/comparative-reports/24854" target="_blank" rel="noopener noreferrer">Comparative ` +
+    `Report of Local Government Revenues and Expenditures, FY2025 ` +
+    `amended report</a> (October 5, 2026; Exhibits A, B, B-2, C, D, ` +
+    `E). Dataset: <a href="data/local_government.csv">local_government.csv</a>.</p>`;
+  if (entry.status !== "reported") {
+    body.innerHTML =
+      `<p class="school-division-name">FY${entry.fiscal_year} — unavailable</p>` +
+      `<p>${loc.locality} had not submitted its FY${entry.fiscal_year} ` +
+      `transmittal data and audited financial report to the Auditor of ` +
+      `Public Accounts as of the amended Comparative Report ` +
+      `(October 5, 2026), so this layer has no revenue or spending ` +
+      `figures for it. They are shown as unavailable rather than ` +
+      `estimated; the APA plans a further amended report once the ` +
+      `delayed localities report.</p>` + sourceNote;
+    return;
+  }
+  const d = entry;
+  const localOption = localOptionForYear(loc, d.fiscal_year);
+  const counter = (label, value) =>
+    `<div><dt>${label}</dt><dd>${value}</dd></div>`;
+  let html = `<p class="school-division-name">General government · ` +
+    `FY${d.fiscal_year}</p>` +
+    `<dl class="school-counters-grid">` +
+    counter("Population", formatCount(d.population)) +
+    counter("Revenue", formatDollarsShort(d.revenue_total)) +
+    counter("Revenue per resident",
+      formatDollars(d.revenue_total / d.population)) +
+    counter("Spending (operations + capital + debt)",
+      formatDollarsShort(d.spend_total)) +
+    counter("Spending per resident",
+      formatDollars(d.spend_total / d.population)) +
+    counter("Local sales & use taxes reported",
+      formatDollarsShort(d.local_sales_use_taxes)) +
+    `</dl>`;
+
+  const revenueRows = [
+    ["Local sources", d.revenue_local],
+    ["From the Commonwealth", d.revenue_commonwealth],
+    ["Federal pass-through", d.revenue_federal_passthrough],
+    ["Direct federal aid", d.revenue_direct_federal],
+  ].filter(([, amount]) => amount > 0);
+  html += `<h3>Where the money came from</h3>` +
+    `<div class="table-scroll" tabindex="0" role="region" aria-label="General government revenue by source"><table class="breakdown school-spend">` +
+    `<thead><tr><th scope="col">Source</th><th scope="col">Revenue</th>` +
+    `<th scope="col">Share</th></tr></thead><tbody>` +
+    revenueRows.map(([label, amount]) =>
+      `<tr><td>${label}</td>` +
+      `<td title="${formatDollarsExact(amount)}">${formatDollarsShort(amount)}</td>` +
+      `<td>${(100 * amount / d.revenue_total).toFixed(1)}%</td></tr>`
+    ).join("") +
+    `</tbody><tfoot><tr><th scope="row">Total revenue</th>` +
+    `<td>${formatDollarsShort(d.revenue_total)}</td><td>100%</td></tr>` +
+    `</tfoot></table></div>` +
+    `<p class="school-note">Local sources include ` +
+    `${formatDollarsShort(d.local_property_taxes)} in general property ` +
+    `taxes, ${formatDollarsShort(d.local_other_taxes)} in other local ` +
+    `taxes, and ${formatDollarsShort(d.local_charges_for_services)} in ` +
+    `charges for services. The ` +
+    `${formatDollarsShort(d.local_sales_use_taxes)} of local sales & ` +
+    `use taxes the locality reported to the APA can include ` +
+    `regional-tax returns and additional levies, so it is not the ` +
+    `same as the 1% local option` +
+    (localOption
+      ? ` (${formatDollarsShort(localOption.local_option)} in ` +
+        `FY${localOption.fiscal_year})` : "") +
+    `.</p>`;
+
+  const rows = LOCAL_GOV_SPEND_LABELS
+    .map(([field, label], i) => ({
+      label, color: SPEND_COLORS[i], amount: d[field] || 0,
+    }))
+    .filter((row) => row.amount > 0)
+    .sort((a, b) => b.amount - a.amount);
+  html += `<h3>Where the locality's money went</h3>` +
+    `<div class="stack school-stack" aria-hidden="true">` +
+    rows.map((row) =>
+      `<span style="width:${(100 * row.amount / d.spend_total).toFixed(2)}%;background:${row.color}"></span>`
+    ).join("") + `</div>` +
+    `<div class="table-scroll" tabindex="0" role="region" aria-label="Local government spending by function"><table class="breakdown school-spend">` +
+    `<thead><tr><th scope="col">Function</th><th scope="col">Spent</th>` +
+    `<th scope="col">Share</th>` +
+    (localOption
+      ? `<th scope="col">Illustrative share of the ` +
+        `${formatDollarsShort(localOption.local_option)} local option</th>`
+      : "") +
+    `</tr></thead><tbody>` +
+    rows.map((row) => {
+      const pct = 100 * row.amount / d.spend_total;
+      return `<tr><td><span class="swatch" style="background:${row.color}"></span>${row.label}</td>` +
+        `<td title="${formatDollarsExact(row.amount)}">${formatDollarsShort(row.amount)}</td>` +
+        `<td>${pct.toFixed(1)}%</td>` +
+        (localOption
+          ? `<td>${formatDollarsShort(localOption.local_option * pct / 100)}</td>`
+          : "") +
+        `</tr>`;
+    }).join("") +
+    `</tbody><tfoot><tr><th scope="row">Total spending</th>` +
+    `<td>${formatDollarsShort(d.spend_total)}</td><td>100%</td>` +
+    (localOption
+      ? `<td>${formatDollarsShort(localOption.local_option)}</td>` : "") +
+    `</tr></tfoot></table></div>` +
+    `<p class="school-note">Operations by function (Exhibit C) plus ` +
+    `capital projects (Exhibit D) and debt service (Exhibit E), ` +
+    `which are also funded by grants and debt proceeds; enterprise ` +
+    `activities such as utilities (Exhibit F) are excluded.</p>` +
+    `<p class="school-note"><strong>Illustrative, not earmarked:</strong> ` +
+    `the local option is pooled in the locality's general fund with ` +
+    `property-tax and other local revenue, so no specific sales-tax ` +
+    `dollar can be traced to a specific service. The last column ` +
+    `simply spreads ${loc.locality}'s ` +
+    `FY${localOption ? localOption.fiscal_year : d.fiscal_year} local ` +
+    `option in the same proportions the locality actually spent.</p>` +
+    `<p class="school-note"><strong>Education overlaps the school ` +
+    `layer:</strong> the ${formatDollarsShort(d.spend_education)} ` +
+    `education line is the school division's operating spending ` +
+    `reported through the locality — the same dollars the ` +
+    `“Schools &amp; spending” dialog breaks down by division ` +
+    `function, largely funded by transfers to the division. Do not ` +
+    `add the two layers together, and neither figure is the state ` +
+    `1% education return.` +
+    (d.capital_education > 0 || d.debt_education > 0
+      ? ` Capital projects include ` +
+        `${formatDollarsShort(d.capital_education)} for education and ` +
+        `debt service includes ${formatDollarsShort(d.debt_education)} ` +
+        `for education.` : "") +
+    `</p>`;
+  if (d.notes) html += `<p class="school-note">${d.notes}</p>`;
+  html += sourceNote;
+  body.innerHTML = html;
+}
+
+async function loadLocalGov() {
+  try {
+    const response = await fetch("data/local_government.json");
+    if (!response.ok) return;
+    const payload = await response.json();
+    if (!payload.localities) return;
+    localGovBySlug = payload.localities;
+  } catch {
+    return;
+  }
+  if (selectedSlug && bySlug.has(selectedSlug)) {
+    renderLocalGov(bySlug.get(selectedSlug));
+  }
+}
+
 /* Single selection path for map click/tap, keyboard, search, A-Z index,
    and deep links: every path syncs the detail panel, map highlight,
    search box, index active state, region chips, and the ?locality= URL
@@ -702,6 +916,7 @@ function selectLocality(slug, { scrollIfOffscreen = true } = {}) {
   detailCode.hidden = false;
   renderReceived(loc);
   renderSchools(loc);
+  renderLocalGov(loc);
   document.getElementById("detail-body").hidden = false;
 
   // Sync every other control to this selection, whichever path chose it.
@@ -847,6 +1062,7 @@ async function init() {
   renderFiscalHistory();
   loadDistributions();
   loadSchools();
+  loadLocalGov();
   renderLegend();
   renderMap(geojson.features);
   renderIndex();
@@ -1041,6 +1257,15 @@ function wireModal(backdrop, closeButton) {
   const modal = wireModal(
     backdrop, document.getElementById("school-modal-close"));
   document.getElementById("school-button")
+    .addEventListener("click", (event) => modal.open(event.currentTarget));
+})();
+
+/* ---------- Local government modal ---------- */
+(function initLocalGovModal() {
+  const backdrop = document.getElementById("local-gov-modal-backdrop");
+  const modal = wireModal(
+    backdrop, document.getElementById("local-gov-modal-close"));
+  document.getElementById("local-gov-button")
     .addEventListener("click", (event) => modal.open(event.currentTarget));
 })();
 

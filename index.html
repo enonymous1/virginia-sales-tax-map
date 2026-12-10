@@ -137,8 +137,10 @@
             </tbody>
           </table>
           <p class="school-counters" id="school-counters" hidden></p>
+          <p class="school-counters" id="local-gov-counters" hidden></p>
           <p class="received-history-link"><button type="button" id="received-history-button" aria-haspopup="dialog">FY21–24 history</button>
-          <button type="button" id="school-button" aria-haspopup="dialog" hidden>Schools &amp; spending</button></p>
+          <button type="button" id="school-button" aria-haspopup="dialog" hidden>Schools &amp; spending</button>
+          <button type="button" id="local-gov-button" aria-haspopup="dialog" hidden>Local government</button></p>
         </section>
       </div>
     </section>
@@ -621,6 +623,14 @@
         <a href="data/school_divisions.csv">school_divisions.csv</a> ·
         <a href="data/locality_schools.csv">locality_schools.csv</a> ·
         <a href="data/school_context.json">school_context.json</a>.</li>
+      <li>Local government: Virginia Auditor of Public Accounts,
+        <a href="https://www.apa.virginia.gov/local-government/reports/comparative-reports/24854" target="_blank" rel="noopener noreferrer">Comparative
+        Report of Local Government Revenues and Expenditures, FY2025
+        amended report</a> (October 5, 2026; Exhibits A, B, B-2, C, D, E).
+        Ten localities had not submitted FY2025 data as of that report and
+        are shown as unavailable, not estimated. Datasets:
+        <a href="data/local_government.csv">local_government.csv</a> ·
+        <a href="data/local_government.json">local_government.json</a>.</li>
       <li>Boundaries: U.S. Census Bureau, Cartographic Boundary Files 2025
         (<code>cb_2025_us_county_500k</code>), Virginia county-equivalents,
         simplified for web display. Census TIGER/Line products are not
@@ -699,6 +709,16 @@
             aria-label="Close schools and spending">×</button>
     <h2 id="school-modal-title">Schools &amp; spending</h2>
     <div id="school-modal-body"></div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="local-gov-modal-backdrop" hidden>
+  <div class="modal modal-school" role="dialog" aria-modal="true"
+       aria-labelledby="local-gov-modal-title">
+    <button type="button" class="modal-close" id="local-gov-modal-close"
+            aria-label="Close local government">×</button>
+    <h2 id="local-gov-modal-title">Local government</h2>
+    <div id="local-gov-modal-body"></div>
   </div>
 </div>
 
