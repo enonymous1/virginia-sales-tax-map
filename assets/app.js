@@ -658,6 +658,11 @@ async function init() {
     body.replaceChildren(list);
     const extra = document.querySelector(`[data-component-extra="${key}"]`);
     if (extra) body.appendChild(extra.cloneNode(true));
+    // Cloned spending details start closed in the modal even if the
+    // definitions copy was expanded.
+    body.querySelectorAll("details[open]").forEach((details) => {
+      details.open = false;
+    });
     body.querySelectorAll('a[href^="http"]').forEach((link) => {
       link.target = "_blank";
       link.rel = "noopener noreferrer";
@@ -689,9 +694,12 @@ async function init() {
       return;
     }
     if (event.key !== "Tab") return;
-    const focusable = backdrop.querySelectorAll(
-      'button, a[href], [tabindex]:not([tabindex="-1"])'
-    );
+    // Visible only: links inside a closed <details> are not tabbable.
+    const focusable = Array.from(
+      backdrop.querySelectorAll(
+        'button, a[href], summary, [tabindex]:not([tabindex="-1"])'
+      )
+    ).filter((el) => el.getClientRects().length > 0);
     const first = focusable[0];
     const last = focusable[focusable.length - 1];
     if (event.shiftKey && document.activeElement === first) {

@@ -57,6 +57,49 @@ the revenue goes, see [definitions.md](definitions.md).
   Amounts are net collections and vary yearly; they are context, not
   part of the rate dataset.
 
+## Spending details — budgets, appropriations, authority reports
+
+The expandable "Where it went — FY2025" details (on-page and in
+[definitions.md](definitions.md)) mix three kinds of figures, each
+labeled in place: **actual collections/distributions** (Virginia Tax
+annual reports, above; CVTA audited financials), **appropriations/
+budgets** (spending authority, not audited actuals), and **plans/
+cumulative program totals** (labeled as such). Pooled components
+(General Fund, local general funds, Commonwealth Transportation
+Fund) are explicitly not traced to specific programs.
+
+- **General Fund context:** House Appropriations Committee,
+  [biennial budget overview](https://budget.lis.virginia.gov/sessionreport/2024/2/2434/)
+  (adopted FY2025 General Fund operating spending about $31.8B);
+  Department of Planning and Budget,
+  [executive budget document](https://reports.dpb.virginia.gov/pdoc2025).
+  Biennium by-area dollar splits were not used — only the FY2025
+  operating total and qualitative top areas.
+- **K-12 / Standards of Quality:** budget
+  [Item 125](https://budget.lis.virginia.gov/item/2024/1/HB30/introduced/1/125/PDF/)
+  appropriation detail as introduced (SOQ detail total about $8.42B;
+  the $1.76B "Sales Tax" line is an appropriated estimate reconciled
+  to collections, distinct from the $1,564,222,650 actual education
+  return in Virginia Tax Table 4.3).
+- **Transportation:** VDOT,
+  [FY2025 Commonwealth Transportation Fund budget](https://www.vdot.virginia.gov/media/vdotvirginiagov/about/budget-and-financing/ctf-budget-2025_acc06192024.pdf)
+  ($10.0B total budget; statutory 51/49 and Transportation Trust Fund
+  splits; about $790M public transportation and $636.7M locality
+  road-maintenance assistance as budget distributions);
+  [Six-Year Improvement Program](https://syip.virginiadot.org/Pages/reports.aspx)
+  for project-level plans.
+- **Regional authorities:** NVTA
+  [FY2025 annual report RD856](https://rga.lis.virginia.gov/Published/2025/RD856)
+  (135 projects, nearly $3.7B committed and about $1.25B local
+  distributions are cumulative); HRTAC
+  [FY2025 report RD554](https://rga.lis.virginia.gov/Published/2025/RD554)
+  ($5.3B HRTAC-controlled share of project costs under agreement,
+  cumulative program figure); CVTA
+  [FY2025 audited financial report](https://www.apa.virginia.gov/local-government/reports/Financial-Reports/22902)
+  via the Auditor of Public Accounts (revenues $244.3M including
+  fuels tax and interest; expenses $185.2M). Regional authorities
+  also receive fuels/other taxes — the 0.7% sales tax is one stream.
+
 ## Boundaries — U.S. Census Bureau
 
 - **Source:** Census Bureau Cartographic Boundary Files 2025,

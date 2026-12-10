@@ -394,6 +394,30 @@ path.locality.is-dimmed { opacity: var(--dim-opacity); }
 }
 .fy-note { color: var(--muted); font-size: 0.88rem; }
 
+/* Expandable "Where it went" spending details (native details/summary,
+   cloned into the component modal with the definitions). */
+.spending-details { margin-top: 0.55rem; }
+.spending-details summary {
+  cursor: pointer;
+  color: var(--accent);
+  font-weight: 600;
+  font-size: 0.88rem;
+  border-radius: 0.3rem;
+  padding: 0.1rem 0.15rem;
+}
+.spending-details summary:hover { text-decoration: underline; }
+.spending-details summary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.spending-details p, .spending-details li {
+  color: var(--text);
+  font-size: 0.88rem;
+  overflow-wrap: break-word;
+}
+.spending-details ul { margin: 0.4rem 0; padding-left: 1.2rem; }
+.state-split .spending-details { border-top: 1px solid var(--border); padding-top: 0.45rem; }
+
 .index-controls { margin-bottom: 0.8rem; }
 .locality-index {
   list-style: none;

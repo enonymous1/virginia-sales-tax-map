@@ -116,6 +116,86 @@ That is the main statutory distribution; a few small capped earmarks
 also exist (for example a limited transfer to the Game Protection
 Fund), so it is not a dollar-by-dollar account of every final program.
 
+## Where the FY2025 money went, as deep as it can honestly be traced
+
+The site carries expandable "Where it went — FY2025" details under
+each state card and component row. The governing honesty rule:
+**traceability differs by component, and pooled money cannot be
+traced.** Collections/distributions below are actuals; budget and
+appropriation figures are spending authority, not audited actuals;
+plans are plans.
+
+- **General Fund 2.025% (≈$3.25B) — pooled, shallowest.** It joins
+  income tax and other revenue in the state General Fund; no specific
+  sales-tax dollar can be traced to a specific program. Adopted
+  General Fund operating spending was about $31.8B in FY2025, so this
+  share is roughly a tenth of the pool, which mainly funds health and
+  human resources (including Medicaid), K-12 and higher education,
+  and public safety. Sources: House Appropriations
+  [biennial budget overview](https://budget.lis.virginia.gov/sessionreport/2024/2/2434/),
+  Department of Planning and Budget
+  [executive budget document](https://reports.dpb.virginia.gov/pdoc2025).
+- **K-12 1.375% (≈$2.15B) — distribution exact, final spending
+  local.** The 1% education return ($1,564,222,650 in FY2025) was
+  distributed to every county and city by school-age population
+  (Table 4.3 of Virginia Tax's
+  [FY2025 annual report](https://www.tax.virginia.gov/sites/default/files/inline-files/2025-annual-report.pdf)
+  lists each locality). The 0.375% ($587,930,000) feeds Standards of
+  Quality state aid; the FY2025 SOQ appropriation detail (budget
+  [Item 125](https://budget.lis.virginia.gov/item/2024/1/HB30/introduced/1/125/PDF/),
+  as introduced) totals about $8.42B — basic aid ≈$4.72B, special
+  education ≈$528M, VRS retirement ≈$559M, Social Security ≈$260M,
+  prevention/intervention ≈$150M, English-learner support ≈$128M,
+  textbooks ≈$108M — funded mostly from the General Fund, with the
+  budget's $1.76B "Sales Tax" line an appropriated estimate
+  reconciled to actual collections.
+- **Transportation 0.9% (≈$1.41B) — dedicated fund, pooled inside
+  it.** Deposited in the Commonwealth Transportation Fund with fuels
+  taxes, vehicle fees, federal funds, and other revenue (a $10.0B
+  FY2025 budget). After off-the-top deposits (Route 58 $40M, Northern
+  Virginia district $40M, Special Structure about $80M
+  inflation-adjusted), the remainder splits 51% highway maintenance
+  and operations / 49% Transportation Trust Fund; the Trust Fund
+  splits 53% construction, 23% mass transit, 7.5% rail, 2.5% port,
+  1.5% aviation, 1% space flight, 10.5% priority transportation, 1%
+  DMV. FY2025 budget examples: about $790M public transportation,
+  $636.7M road-maintenance assistance to localities ($526.3M cities,
+  $91.4M counties). Sources: VDOT
+  [FY2025 CTF budget](https://www.vdot.virginia.gov/media/vdotvirginiagov/about/budget-and-financing/ctf-budget-2025_acc06192024.pdf);
+  project-level plans in the
+  [Six-Year Improvement Program](https://syip.virginiadot.org/Pages/reports.aspx)
+  (a plan, not FY2025 actuals).
+- **Regional 0.7% — deepest.** Authorities report projects and
+  distributions, but sales tax is one stream (regional fuels/other
+  taxes also flow in) and project spending spans years.
+  Northern Virginia ($360M): NVTA 70% regional / 30% localities;
+  cumulatively 135 projects, nearly $3.7B committed (70% share),
+  about $1.25B distributed (30% share) —
+  [FY2025 annual report RD856](https://rga.lis.virginia.gov/Published/2025/RD856).
+  Hampton Roads ($201M): HRTAC pools the tax with tolls and debt for
+  megaprojects (HRBT expansion, I-64 widenings); $5.3B of project
+  costs under agreement are HRTAC-controlled monies (cumulative
+  program figure) —
+  [FY2025 report RD554](https://rga.lis.virginia.gov/Published/2025/RD554).
+  Central Virginia ($170M sales tax, plus fuels tax): CVTA audited
+  FY2025 revenues $244.3M, expenses $185.2M (about 62% locality
+  distributions, 19% regional projects, 18% GRTC, under 1% admin;
+  35/50/15 applies to tax revenue, unspent regional funds carry
+  forward) —
+  [FY2025 audited financial report](https://www.apa.virginia.gov/local-government/reports/Financial-Reports/22902).
+- **Local 1% ($1.88B) — distribution only.** Distributed monthly to
+  each locality where sales were sourced (Table 4.3 per locality),
+  then pooled in local general funds; local budgets decide spending.
+- **Additional local 1% ($36.1M) — restricted by law.** School
+  construction/renovation capital only, including financing, under
+  each locality's referendum terms; the tax expires. Project detail
+  is in each levying locality's school capital budget.
+- **Historic Triangle 1% ($30.2M) — split by law, then pooled.**
+  Half (about $15.1M) to the Historic Triangle Marketing Fund for
+  tourism promotion/product development, half back to the locality
+  where collected for tourism purposes, with anti-supplanting
+  protection for existing local tourism funding.
+
 ## Who administers and enforces it
 
 - **Rates are set** by the General Assembly (state and regional

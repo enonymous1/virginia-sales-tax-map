@@ -293,3 +293,66 @@ def test_component_terms_open_explanation_modal():
     assert "event.target === backdrop" in APP_JS
     assert "opener.focus()" in APP_JS
     assert 'event.key !== "Tab"' in APP_JS
+
+
+def test_spending_details_expandables():
+    # One expandable per state card (3) + per non-state component row
+    # (local, regional, additional, historic) = 7, all native details.
+    assert INDEX.count('class="spending-details"') == 7
+    assert INDEX.count("<summary>Where it went — FY2025</summary>") == 7
+    flat = " ".join(INDEX.split())
+    # Honesty rule: traceability labeled, pooled money not traced,
+    # actuals vs appropriations vs plans distinguished.
+    for caveat in (
+        "Traceability: pooled",
+        "no specific sales-tax dollar can be traced",
+        "Traceability: distribution is exact",
+        "Traceability: dedicated fund, pooled inside it",
+        "Traceability: deepest of any component",
+        "Traceability: distribution only",
+        "Traceability: restricted by law",
+        "Traceability: split by law, then pooled",
+        "appropriations (spending",
+        "cumulative",
+        "not FY2025 actuals",
+    ):
+        assert caveat in flat, caveat
+    # Key verified figures.
+    for figure in (
+        "$31.8B",
+        "$1,564,222,650",
+        "$587,930,000",
+        "$8.42B",
+        "$10.0B FY2025 budget",
+        "51% to highway maintenance",
+        "53% construction, 23% mass transit",
+        "$636.7M",
+        "135 projects",
+        "$5.3B of project costs",
+        "$244.3M",
+        "$185.2M",
+        "about $15.1M",
+    ):
+        assert figure in flat, figure
+    # Sources linked (external-link guard covers new-tab attributes).
+    for source in (
+        "budget.lis.virginia.gov/sessionreport/2024/2/2434/",
+        "reports.dpb.virginia.gov/pdoc2025",
+        "budget.lis.virginia.gov/item/2024/1/HB30/introduced/1/125/PDF/",
+        "ctf-budget-2025_acc06192024.pdf",
+        "syip.virginiadot.org/Pages/reports.aspx",
+        "rga.lis.virginia.gov/Published/2025/RD856",
+        "rga.lis.virginia.gov/Published/2025/RD554",
+        "apa.virginia.gov/local-government/reports/Financial-Reports/22902",
+    ):
+        assert source in INDEX, source
+    # Modal focus trap includes summary and skips hidden details links.
+    assert "summary," in APP_JS
+    assert "getClientRects" in APP_JS
+    # Docs mirror substance + provenance.
+    definitions = (REPO_ROOT / "docs" / "definitions.md").read_text(encoding="utf-8")
+    data_sources = (REPO_ROOT / "docs" / "data-sources.md").read_text(encoding="utf-8")
+    for figure in ("$31.8B", "$1,564,222,650", "$244.3M", "pooled"):
+        assert figure in definitions, figure
+    assert "Spending details" in data_sources
+    assert "RD856" in data_sources and "RD554" in data_sources

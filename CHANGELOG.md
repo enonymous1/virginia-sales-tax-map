@@ -48,6 +48,15 @@ this project adheres to [Semantic Versioning](https://semver.org/).
 - All external links open in a new tab (`target="_blank"
   rel="noopener noreferrer"`), including links cloned into the
   component modal; internal anchors stay same-tab.
+- Expandable "Where it went — FY2025" spending details (native
+  `details`/`summary`) under each state-split card and in each
+  non-state component row, cloned into the component modal. Each
+  labels its traceability (pooled General Fund/local funds cannot be
+  traced to programs; K-12 distribution exact; transportation
+  dedicated-but-pooled with statutory splits; regional authorities
+  deepest) and distinguishes actual collections/distributions from
+  appropriations/budgets and cumulative plans, with sources mirrored
+  in `docs/definitions.md` and provenance in `docs/data-sources.md`.
 
 ### Fixed
 
