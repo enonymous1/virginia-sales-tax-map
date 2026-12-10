@@ -246,7 +246,7 @@ def test_region_labels_render_above_locality_paths():
     assert "paint-order: stroke" in label_css
 
 
-def test_map_and_detail_cards_natural_height_and_copy_link():
+def test_map_and_detail_cards_natural_height_and_trimmed_detail():
     # Natural card heights (no equal-height stretch: expanding detail
     # content used to stretch the map card into an empty box); the map
     # card sticks on desktop, stacks static on mobile.
@@ -257,20 +257,30 @@ def test_map_and_detail_cards_natural_height_and_copy_link():
     assert ".map-card, .detail-card { display: flex; flex-direction: column; }" in STYLE
     assert "#detail-body { display: flex; flex-direction: column; flex: 1; }" in STYLE
     assert "#detail-body[hidden] { display: none; }" in STYLE
-    copy_css = STYLE.split(".detail-copy-link {")[1].split("}")[0]
-    assert "margin-top: 1rem" in copy_css
-    # The old permalink anchor is gone: the URL already tracks the
-    # selection, so the control copies it instead of linking to it.
-    assert "Link to this locality" not in INDEX
+    # No copy-link control: the URL already tracks the selection, so
+    # copying from the address bar is the shareable link.
+    assert "Copy link to this locality" not in INDEX
+    assert "detail-copy-link" not in INDEX
+    assert "detail-copy-link" not in APP_JS
+    assert "detail-copy-link" not in STYLE
+    assert "clipboard" not in APP_JS
     assert "detail-permalink" not in INDEX
     assert "detail-permalink" not in APP_JS
-    assert (
-        '<button type="button" id="detail-copy-link">'
-        "Copy link to this locality</button>"
-    ) in INDEX
-    assert "navigator.clipboard.writeText(url)" in APP_JS
-    assert 'copyLink.textContent = "Copied!"' in APP_JS
-    assert 'window.prompt("Copy this link:", url)' in APP_JS
+    # Trimmed detail card: no Region row (the subtitle already says
+    # it), locality code is a muted line under the subtitle, and the
+    # $100/grocery facts are one compact two-stat row.
+    detail = INDEX.split('id="detail"')[1].split('id="how-rates-work"')[0]
+    assert 'id="detail-region"' not in detail
+    assert "<dt>Region</dt>" not in detail
+    assert "detail-region" not in APP_JS
+    assert '<p id="detail-fips" class="detail-code" hidden></p>' in detail
+    assert detail.index('id="detail-fips"') < detail.index('id="detail-body"')
+    assert ".detail-code {" in STYLE
+    assert 'class="detail-facts detail-stats"' in detail
+    assert "<dt>Tax on $100</dt>" in detail
+    assert "<dt>Groceries &amp; hygiene</dt>" in detail
+    stats_css = STYLE.split(".detail-stats {")[1].split("}")[0]
+    assert "grid-template-columns: 1fr 1fr" in stats_css
 
 
 def test_component_terms_open_explanation_modal():
@@ -431,8 +441,12 @@ def test_locality_received_panel():
     assert 'id="detail-received"' in INDEX
     assert 'id="received-title"' in INDEX
     assert "What this locality received" in INDEX
-    assert "Education return (state 1%)" in INDEX
-    assert "Local option (own 1%)" in INDEX
+    # Card labels are short (no wrap); the state-1%/own-1% detail
+    # stays in the history dialog's explanation.
+    assert "<td>Education return</td>" in INDEX
+    assert "<td>Local option</td>" in INDEX
+    assert "Education return (state 1%)" not in INDEX
+    assert "Local option (own 1%)" not in INDEX
     assert "school-age population" in INDEX
     assert "not based on sales collected in this locality" in INDEX
     assert "sales sourced here, paid into its general fund" in INDEX
@@ -447,7 +461,8 @@ def test_locality_received_panel():
     # History lives in a modal, not an inline expanding details in the
     # detail card (expansion stretched the map card).
     assert 'id="received-history-button"' in INDEX
-    assert "FY2021–FY2024 history &amp; how this works" in INDEX
+    assert ">FY2021–FY2024 history</button>" in INDEX
+    assert "FY2021–FY2024 history &amp; how this works" not in INDEX
     assert 'id="history-modal-backdrop"' in INDEX
     assert 'aria-labelledby="history-modal-title"' in INDEX
     assert 'id="history-modal-close"' in INDEX

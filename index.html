@@ -111,6 +111,7 @@
       <h2 id="detail-name">Select a locality</h2>
       <p id="detail-summary" class="detail-summary">Click or tap a county or city on the
       map, search by name, or pick from the index below to see how its rate is built.</p>
+      <p id="detail-fips" class="detail-code" hidden></p>
       <div id="detail-body" hidden>
         <p class="detail-rate"><span id="detail-combined"></span>
           <span class="detail-rate-label">combined general rate</span></p>
@@ -118,11 +119,9 @@
         <table class="breakdown">
           <tbody id="detail-breakdown"></tbody>
         </table>
-        <dl class="detail-facts">
-          <div><dt>Tax on a $100 purchase</dt><dd id="detail-hundred"></dd></div>
-          <div><dt>Groceries &amp; essential hygiene</dt><dd id="detail-grocery"></dd></div>
-          <div><dt>Region</dt><dd id="detail-region"></dd></div>
-          <div><dt>Locality code (FIPS)</dt><dd id="detail-fips"></dd></div>
+        <dl class="detail-facts detail-stats">
+          <div><dt>Tax on $100</dt><dd id="detail-hundred"></dd></div>
+          <div><dt>Groceries &amp; hygiene</dt><dd id="detail-grocery"></dd></div>
         </dl>
         <section class="received" id="detail-received" hidden
                  aria-labelledby="received-title">
@@ -131,15 +130,14 @@
             <span class="received-total-label" id="received-total-label"></span></p>
           <table class="breakdown received-breakdown">
             <tbody>
-              <tr><td>Education return (state 1%)</td>
+              <tr><td>Education return</td>
                   <td id="received-education"></td></tr>
-              <tr><td>Local option (own 1%)</td>
+              <tr><td>Local option</td>
                   <td id="received-local"></td></tr>
             </tbody>
           </table>
-          <p class="received-history-link"><button type="button" id="received-history-button" aria-haspopup="dialog">FY2021–FY2024 history &amp; how this works</button></p>
+          <p class="received-history-link"><button type="button" id="received-history-button" aria-haspopup="dialog">FY2021–FY2024 history</button></p>
         </section>
-        <p class="detail-copy-link"><button type="button" id="detail-copy-link">Copy link to this locality</button></p>
       </div>
     </section>
   </section>

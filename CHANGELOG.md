@@ -8,6 +8,15 @@ this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- Detail-card trim: removed the "Copy link to this locality" button
+  (the URL already tracks the selection, so the address bar is the
+  shareable link) and the Region row that duplicated the subtitle;
+  locality code is now a small muted line under the subtitle, tax on
+  $100 and the grocery/hygiene rate share one compact two-stat row,
+  received-stream labels no longer wrap, the history button reads
+  "FY2021–FY2024 history", and card spacing is tighter — the detail
+  card now sits close to the map card's height.
+
 - Layout pass: the locality FY2021–FY2024 received history moved from
   an inline expanding section (which stretched the map card into a
   tall empty box) into a dialog opened from the detail card; map and

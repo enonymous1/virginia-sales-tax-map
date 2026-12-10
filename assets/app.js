@@ -495,8 +495,9 @@ function selectLocality(slug, { scrollIfOffscreen = true } = {}) {
   document.getElementById("detail-hundred").textContent =
     `$${loc.combined_rate.toFixed(2)}`;
   document.getElementById("detail-grocery").textContent = formatRate(loc.grocery_rate);
-  document.getElementById("detail-region").textContent = REGION_LABELS[loc.region];
-  document.getElementById("detail-fips").textContent = `${loc.locality_code} (${loc.fips})`;
+  const detailCode = document.getElementById("detail-fips");
+  detailCode.textContent = `Locality code ${loc.locality_code} · FIPS ${loc.fips}`;
+  detailCode.hidden = false;
   renderReceived(loc);
   document.getElementById("detail-body").hidden = false;
 
@@ -650,43 +651,6 @@ async function init() {
   datalist.innerHTML = localities
     .map((loc) => `<option value="${loc.locality}"></option>`)
     .join("");
-
-  // The address bar already carries ?locality= for the current
-  // selection (replaceState in selectLocality), so copying the page
-  // URL is copying a link straight to this locality.
-  const copyLink = document.getElementById("detail-copy-link");
-  let copyResetTimer = null;
-  copyLink.addEventListener("click", async () => {
-    const url = window.location.href;
-    let copied = false;
-    try {
-      await navigator.clipboard.writeText(url);
-      copied = true;
-    } catch {
-      const helper = document.createElement("textarea");
-      helper.value = url;
-      helper.setAttribute("readonly", "");
-      helper.style.position = "fixed";
-      helper.style.opacity = "0";
-      document.body.appendChild(helper);
-      helper.select();
-      try {
-        copied = document.execCommand("copy");
-      } catch {
-        copied = false;
-      }
-      helper.remove();
-    }
-    if (!copied) {
-      window.prompt("Copy this link:", url);
-      return;
-    }
-    copyLink.textContent = "Copied!";
-    window.clearTimeout(copyResetTimer);
-    copyResetTimer = window.setTimeout(() => {
-      copyLink.textContent = "Copy link to this locality";
-    }, 2000);
-  });
 
   const search = document.getElementById("locality-search");
   search.addEventListener("change", () => {
