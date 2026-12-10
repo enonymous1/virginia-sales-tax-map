@@ -27,6 +27,7 @@
   --rate-63: #e34a33;
   --rate-70: #b30000;
   --shadow: 0 1px 3px rgb(28 26 23 / 0.12);
+  --scrollbar-thumb: #b98a5e;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -49,6 +50,7 @@
     --rate-63: #c94f30;
     --rate-70: #a31616;
     --shadow: 0 1px 3px rgb(0 0 0 / 0.5);
+    --scrollbar-thumb: #8a6a4a;
   }
 }
 
@@ -71,9 +73,44 @@
   --rate-63: #c94f30;
   --rate-70: #a31616;
   --shadow: 0 1px 3px rgb(0 0 0 / 0.5);
+  --scrollbar-thumb: #8a6a4a;
 }
 
 * { box-sizing: border-box; }
+
+/* Thin themed scrollbars (Ember thumb, transparent track) for the
+   page and every inner scroll area; gutter stays stable so content
+   does not shift when a bar appears. */
+html {
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-thumb) transparent;
+}
+.combobox-listbox, .modal, .table-scroll, .flow-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-thumb) transparent;
+  overscroll-behavior: contain;
+}
+html::-webkit-scrollbar,
+.combobox-listbox::-webkit-scrollbar,
+.modal::-webkit-scrollbar,
+.table-scroll::-webkit-scrollbar,
+.flow-scroll::-webkit-scrollbar { width: 10px; height: 10px; }
+html::-webkit-scrollbar-track,
+.combobox-listbox::-webkit-scrollbar-track,
+.modal::-webkit-scrollbar-track,
+.table-scroll::-webkit-scrollbar-track,
+.flow-scroll::-webkit-scrollbar-track { background: transparent; }
+html::-webkit-scrollbar-thumb,
+.combobox-listbox::-webkit-scrollbar-thumb,
+.modal::-webkit-scrollbar-thumb,
+.table-scroll::-webkit-scrollbar-thumb,
+.flow-scroll::-webkit-scrollbar-thumb {
+  background: var(--scrollbar-thumb);
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
 
 body {
   margin: 0;
@@ -364,21 +401,67 @@ main {
   :root:not([data-theme="light"]) .chip.is-active { color: #16140f; }
 }
 
+/* Map full width, detail below as a horizontal dashboard strip:
+   content grows sideways into columns, so selecting a locality no
+   longer grows a sidebar card and shoves everything below it. */
 .map-layout {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 20rem;
+  grid-template-columns: minmax(0, 1fr);
   gap: 1.25rem;
-  /* Natural heights: the detail card's content must not stretch the
-     map card into a tall empty box (history lives in a modal now). */
   align-items: start;
 }
-.map-card {
-  position: sticky;
-  top: 1rem;
-}
 .map-card, .detail-card { display: flex; flex-direction: column; }
-#detail-body { display: flex; flex-direction: column; flex: 1; }
+#detail-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) minmax(0, 1.25fr);
+  gap: 0.5rem 1.5rem;
+  margin-top: 0.5rem;
+}
 #detail-body[hidden] { display: none; }
+.detail-col { min-width: 0; }
+.detail-col + .detail-col {
+  border-left: 1px solid var(--border);
+  padding-left: 1.5rem;
+}
+.detail-actions {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin: 0.4rem 0 0;
+  padding-top: 0.8rem;
+  border-top: 1px solid var(--border);
+}
+.detail-context-block { min-height: 3.4rem; }
+.detail-context-block h3 {
+  margin: 0 0 0.15rem;
+  font-size: 0.92rem;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.detail-context-block .school-counters { margin: 0; color: var(--text); }
+.detail-context-block:has(> .school-counters[hidden]) { display: none; }
+.detail-rate-col { display: flex; flex-direction: column; }
+.detail-rate-col .detail-stats { margin-top: auto; padding-top: 0.65rem; }
+/* Ghost preview fills the placeholder footprint so the reserved
+   height reads as intentional, not as a broken empty card. */
+.detail-placeholder {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) minmax(0, 1.25fr);
+  gap: 0.5rem 1.5rem;
+  margin-top: 1rem;
+  color: var(--muted);
+}
+.detail-placeholder[hidden] { display: none; }
+.detail-placeholder > div {
+  border: 1px dashed var(--border);
+  border-radius: 0.6rem;
+  padding: 0.8rem 1rem;
+  min-height: 9rem;
+}
+.detail-placeholder h3 { margin: 0 0 0.3rem; font-size: 0.95rem; }
+.detail-placeholder p { margin: 0; font-size: 0.9rem; }
 .map-card, .detail-card, .panel {
   background: var(--surface);
   border: 1px solid var(--border);
@@ -415,7 +498,10 @@ main {
 .map-wrap { position: relative; }
 #map {
   display: block;
-  width: 100%;
+  /* Full-width card, but cap the map itself so it does not balloon
+     on wide screens (1050px wide ≈ 558px tall at this aspect). */
+  width: min(100%, 1050px);
+  margin-inline: auto;
   height: auto;
   aspect-ratio: 960 / 510;
   touch-action: none;
@@ -462,7 +548,9 @@ path.locality.is-dimmed { opacity: var(--dim-opacity); }
 .map-status { color: var(--muted); }
 .map-note { color: var(--muted); font-size: 0.9rem; margin-top: 0.75rem; margin-bottom: 0; }
 
-.detail-card { padding: 0.9rem 1.1rem; }
+/* Placeholder keeps the selected footprint (desktop) so selecting
+   or clearing does not shift the panels below. */
+.detail-card { padding: 0.9rem 1.1rem; min-height: 29.75rem; }
 .detail-card h2 { margin-top: 0; margin-bottom: 0.3rem; }
 .detail-summary { color: var(--muted); margin: 0; }
 .detail-code { color: var(--muted); font-size: 0.82rem; margin: 0.15rem 0 0; }
@@ -482,26 +570,20 @@ path.locality.is-dimmed { opacity: var(--dim-opacity); }
 .stack .seg-regional { background: #f28e2b; }
 .stack .seg-additional { background: #b30000; }
 .breakdown { width: 100%; border-collapse: collapse; }
+
 .breakdown td { padding: 0.28rem 0; border-bottom: 1px solid var(--border); }
 .breakdown td:last-child { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
 .detail-facts { margin: 0.65rem 0 0; }
 .detail-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
 .detail-stats dt { color: var(--muted); font-size: 0.85rem; }
 .detail-stats dd { margin: 0.1rem 0 0; font-weight: 700; font-size: 1.05rem; }
-.received {
-  margin-top: 0.8rem;
-  padding-top: 0.75rem;
-  border-top: 1px solid var(--border);
-}
-.received h3 { margin: 0; font-size: 1.02rem; }
+.received { margin-top: 0; }
+.received h3 { margin: 0; font-size: 1.02rem; min-height: 3.1rem; }
 .received-total { margin: 0.3rem 0 0.15rem; }
 .received-total span:first-child {
   font-size: 1.4rem; font-weight: 800; font-variant-numeric: tabular-nums;
 }
 .received-total-label { color: var(--muted); font-weight: 600; font-size: 0.9rem; }
-.received-history-link {
-  margin: 0.55rem 0 0; display: flex; flex-wrap: wrap; gap: 0.35rem;
-}
 .school-counters {
   margin: 0.5rem 0 0; color: var(--muted); font-size: 0.9rem;
   font-variant-numeric: tabular-nums;
@@ -742,9 +824,13 @@ path.locality.is-dimmed { opacity: var(--dim-opacity); }
   outline-offset: -3px;
 }
 .accordion-body { padding: 0.4rem 1.1rem 1rem; }
-.modal-history { max-width: 44rem; }
-.modal-school { max-width: 46rem; }
-.modal.modal-flow { max-width: 58rem; }
+/* Data modals use the width: tables and the three state-split cards
+   sit side by side instead of wrapping/scrolling at ~720px. Prose
+   keeps a readable measure (below); mobile stays full-width. */
+.modal.modal-history { max-width: min(92vw, 61.25rem); }
+.modal.modal-school { max-width: min(92vw, 67.5rem); }
+.modal.modal-flow { max-width: min(92vw, 67.5rem); }
+.modal p, .modal li, .modal dd { max-width: 72ch; }
 .flow-scroll { overflow-x: auto; margin: 0.6rem 0; }
 .flow-diagram { display: block; width: 100%; min-width: 48rem; height: auto; }
 .flow-link { opacity: 0.45; }
@@ -811,7 +897,7 @@ path.locality.is-dimmed { opacity: var(--dim-opacity); }
   box-shadow: var(--shadow);
   padding: 1.25rem 1.5rem;
   width: 100%;
-  max-width: 36rem;
+  max-width: min(92vw, 61.25rem);
   max-height: 85vh;
   overflow-y: auto;
 }
@@ -847,8 +933,19 @@ path.locality.is-dimmed { opacity: var(--dim-opacity); }
 }
 
 @media (max-width: 860px) {
-  .map-layout { grid-template-columns: minmax(0, 1fr); }
-  .map-card { position: static; }
+  /* Detail columns stack; placeholder footprint relaxes (a full
+     selected-height empty card would dominate a phone screen). */
+  #detail-body { grid-template-columns: minmax(0, 1fr); }
+  .detail-col + .detail-col {
+    border-left: 0;
+    padding-left: 0;
+    border-top: 1px solid var(--border);
+    padding-top: 0.8rem;
+  }
+  .detail-card { min-height: 0; }
+  .detail-placeholder { display: none; }
+  .received h3 { min-height: 0; }
+  .detail-context-block { min-height: 0; margin-bottom: 0.7rem; }
   .locality-index { columns: 2; }
 }
 @media (max-width: 640px) {

@@ -696,10 +696,10 @@ function renderLocalGov(loc) {
   }
   if (entry.status !== "reported") {
     counters.textContent =
-      `Local government FY${entry.fiscal_year}: not reported to the APA yet`;
+      `FY${entry.fiscal_year}: not reported to the APA yet`;
   } else {
     counters.textContent =
-      `Local government FY${entry.fiscal_year}: ` +
+      `FY${entry.fiscal_year}: ` +
       `${formatDollarsShort(entry.spend_total)} spent · ` +
       `${formatDollars(entry.spend_total / entry.population)} per resident`;
   }
@@ -901,8 +901,8 @@ function renderTransportation(loc) {
     return;
   }
   counters.textContent = entry.project_count === 0
-    ? `Transportation SYIP FY27–32: no projects assigned in the dataset`
-    : `Transportation SYIP FY27–32: ${formatCount(entry.project_count)} ` +
+    ? `SYIP FY27–32: no projects assigned in the dataset`
+    : `SYIP FY27–32: ${formatCount(entry.project_count)} ` +
       `projects · ${formatDollarsShort(entry.syip_allocations)} programmed`;
   counters.hidden = false;
   button.hidden = false;
@@ -1349,6 +1349,7 @@ function selectLocality(slug, { scrollIfOffscreen = true } = {}) {
   renderLocalGov(loc);
   renderTransportation(loc);
   renderFlow(loc);
+  document.getElementById("detail-placeholder").hidden = true;
   document.getElementById("detail-body").hidden = false;
 
   // Sync every other control to this selection, whichever path chose it.
@@ -1396,6 +1397,7 @@ function clearSelection() {
     "pick from the index below to see how its rate is built.";
   document.getElementById("detail-live").textContent = "Selection cleared.";
   document.getElementById("detail-body").hidden = true;
+  document.getElementById("detail-placeholder").hidden = false;
   document.getElementById("detail-fips").hidden = true;
   document.getElementById("locality-search").value = "";
   document.querySelectorAll("#locality-index button[data-slug]").forEach((button) => {

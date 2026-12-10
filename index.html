@@ -36,7 +36,7 @@
     } catch (e) { /* storage unavailable: Auto still applies */ }
   })();
 </script>
-<link rel="stylesheet" href="assets/style.css?v=20261210c">
+<link rel="stylesheet" href="assets/style.css?v=20261210d">
 </head>
 <body>
 <a class="skip-link" href="#index">Skip to A–Z index of localities</a>
@@ -130,18 +130,28 @@
       <p id="detail-summary" class="detail-summary">Click or tap a county or city on the
       map, search by name, or pick from the index below to see how its rate is built.</p>
       <p id="detail-fips" class="detail-code" hidden></p>
+      <div id="detail-placeholder" class="detail-placeholder" aria-hidden="true">
+        <div><h3>Rate breakdown</h3><p>Combined rate, stacked components,
+        tax on $100, groceries &amp; hygiene.</p></div>
+        <div><h3>What it received</h3><p>Education return and local-option
+        dollars for the latest fiscal year.</p></div>
+        <div><h3>Schools · Local government · Transportation</h3>
+        <p>Counters, spending context, and programmed projects.</p></div>
+      </div>
       <div id="detail-body" hidden>
-        <p class="detail-rate"><span id="detail-combined"></span>
-          <span class="detail-rate-label">combined general rate</span></p>
-        <div class="stack" id="detail-stack" aria-hidden="true"></div>
-        <table class="breakdown">
-          <tbody id="detail-breakdown"></tbody>
-        </table>
-        <dl class="detail-facts detail-stats">
-          <div><dt>Tax on $100</dt><dd id="detail-hundred"></dd></div>
-          <div><dt>Groceries &amp; hygiene</dt><dd id="detail-grocery"></dd></div>
-        </dl>
-        <section class="received" id="detail-received" hidden
+        <div class="detail-col detail-rate-col">
+          <p class="detail-rate"><span id="detail-combined"></span>
+            <span class="detail-rate-label">combined general rate</span></p>
+          <div class="stack" id="detail-stack" aria-hidden="true"></div>
+          <table class="breakdown">
+            <tbody id="detail-breakdown"></tbody>
+          </table>
+          <dl class="detail-facts detail-stats">
+            <div><dt>Tax on $100</dt><dd id="detail-hundred"></dd></div>
+            <div><dt>Groceries &amp; hygiene</dt><dd id="detail-grocery"></dd></div>
+          </dl>
+        </div>
+        <section class="detail-col received" id="detail-received" hidden
                  aria-labelledby="received-title">
           <h3 id="received-title">What this locality received</h3>
           <p class="received-total"><span id="received-total"></span>
@@ -154,15 +164,26 @@
                   <td id="received-local"></td></tr>
             </tbody>
           </table>
-          <p class="school-counters" id="school-counters" hidden></p>
-          <p class="school-counters" id="local-gov-counters" hidden></p>
-          <p class="school-counters" id="transportation-counters" hidden></p>
-          <p class="received-history-link"><button type="button" id="received-history-button" aria-haspopup="dialog">FY21–24 history</button>
-          <button type="button" id="school-button" aria-haspopup="dialog" hidden>Schools &amp; spending</button>
-          <button type="button" id="local-gov-button" aria-haspopup="dialog" hidden>Local government</button>
-          <button type="button" id="transportation-button" aria-haspopup="dialog" hidden>Transportation projects</button>
-          <button type="button" id="flow-button" aria-haspopup="dialog">Follow $100</button></p>
         </section>
+        <div class="detail-col detail-context">
+          <div class="detail-context-block">
+            <h3>Schools</h3>
+            <p class="school-counters" id="school-counters" hidden></p>
+          </div>
+          <div class="detail-context-block">
+            <h3>Local government</h3>
+            <p class="school-counters" id="local-gov-counters" hidden></p>
+          </div>
+          <div class="detail-context-block">
+            <h3>Transportation</h3>
+            <p class="school-counters" id="transportation-counters" hidden></p>
+          </div>
+        </div>
+        <p class="detail-actions"><button type="button" id="received-history-button" aria-haspopup="dialog">FY21–24 history</button>
+        <button type="button" id="school-button" aria-haspopup="dialog" hidden>Schools &amp; spending</button>
+        <button type="button" id="local-gov-button" aria-haspopup="dialog" hidden>Local government</button>
+        <button type="button" id="transportation-button" aria-haspopup="dialog" hidden>Transportation projects</button>
+        <button type="button" id="flow-button" aria-haspopup="dialog">Follow $100</button></p>
       </div>
     </section>
   </section>
@@ -779,6 +800,6 @@
   </div>
 </div>
 
-<script src="assets/app.js?v=20261210c" defer></script>
+<script src="assets/app.js?v=20261210d" defer></script>
 </body>
 </html>

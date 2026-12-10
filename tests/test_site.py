@@ -329,17 +329,58 @@ def test_region_labels_render_above_locality_paths():
     assert "paint-order: stroke" in label_css
 
 
-def test_map_and_detail_cards_natural_height_and_trimmed_detail():
-    # Natural card heights (no equal-height stretch: expanding detail
-    # content used to stretch the map card into an empty box); the map
-    # card sticks on desktop, stacks static on mobile.
+def test_horizontal_detail_strip_and_themed_scrollbars():
+    # Map full width (capped), detail below as a horizontal strip so
+    # selection grows sideways, not down; placeholder keeps footprint.
     layout_css = STYLE.split(".map-layout {")[1].split("}")[0]
-    assert "align-items: start" in layout_css
-    assert ".map-card {\n  position: sticky;" in STYLE
-    assert ".map-card { position: static; }" in STYLE
-    assert ".map-card, .detail-card { display: flex; flex-direction: column; }" in STYLE
-    assert "#detail-body { display: flex; flex-direction: column; flex: 1; }" in STYLE
+    assert "grid-template-columns: minmax(0, 1fr);" in layout_css
+    assert "20rem" not in layout_css
+    assert "position: sticky" not in STYLE
+    assert "width: min(100%, 1050px)" in STYLE
+    body_css = STYLE.split("#detail-body {")[1].split("}")[0]
+    assert "display: grid" in body_css
+    assert "1.15fr" in body_css and "1.25fr" in body_css
     assert "#detail-body[hidden] { display: none; }" in STYLE
+    assert ".detail-actions {" in STYLE
+    assert "grid-column: 1 / -1" in STYLE
+    assert "min-height: 29.75rem" in STYLE  # placeholder footprint
+    assert ".detail-placeholder {" in STYLE
+    assert 'id="detail-placeholder"' in INDEX
+    assert '"detail-placeholder").hidden = true' in APP_JS
+    assert '"detail-placeholder").hidden = false' in APP_JS
+    for cls in ("detail-rate-col", "detail-context", "detail-actions"):
+        assert cls in INDEX, cls
+    # Actions row holds all five modal buttons.
+    actions = INDEX.split('class="detail-actions"')[1].split("</p>")[0]
+    for btn in (
+        "received-history-button", "school-button", "local-gov-button",
+        "transportation-button", "flow-button",
+    ):
+        assert btn in actions, btn
+    # Thin themed scrollbars everywhere, stable gutter, contained
+    # overscroll on menus/modals/tables, both themes define the thumb.
+    assert STYLE.count("--scrollbar-thumb:") == 3
+    assert "scrollbar-gutter: stable" in STYLE
+    assert "scrollbar-width: thin" in STYLE
+    assert "scrollbar-color: var(--scrollbar-thumb) transparent" in STYLE
+    for sel in (
+        "html::-webkit-scrollbar",
+        ".combobox-listbox::-webkit-scrollbar-thumb",
+        ".modal::-webkit-scrollbar-thumb",
+        ".table-scroll::-webkit-scrollbar-thumb",
+        ".flow-scroll::-webkit-scrollbar-thumb",
+    ):
+        assert sel in STYLE, sel
+    assert "overscroll-behavior: contain" in STYLE
+    # Wide data modals (tables/state cards use the width), prose
+    # measure capped, mobile effectively full-width via 92vw.
+    assert "max-width: min(92vw, 61.25rem)" in STYLE
+    assert STYLE.count("max-width: min(92vw, 67.5rem)") == 2
+    assert ".modal p, .modal li, .modal dd { max-width: 72ch; }" in STYLE
+
+
+def test_map_and_detail_cards_natural_height_and_trimmed_detail():
+    assert ".map-card, .detail-card { display: flex; flex-direction: column; }" in STYLE
     # No copy-link control: the URL already tracks the selection, so
     # copying from the address bar is the shareable link.
     assert "Copy link to this locality" not in INDEX
@@ -362,7 +403,7 @@ def test_map_and_detail_cards_natural_height_and_trimmed_detail():
     assert 'class="detail-facts detail-stats"' in detail
     assert "<dt>Tax on $100</dt>" in detail
     assert "<dt>Groceries &amp; hygiene</dt>" in detail
-    stats_css = STYLE.split(".detail-stats {")[1].split("}")[0]
+    stats_css = STYLE.split("\n.detail-stats {")[1].split("}")[0]
     assert "grid-template-columns: 1fr 1fr" in stats_css
 
 

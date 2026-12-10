@@ -8,6 +8,19 @@ this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- Map card is full width (map capped at 1050px) and the locality
+  detail card moved below it as a horizontal dashboard strip —
+  rate breakdown, received dollars, and schools/local-government/
+  transportation counters in columns with the modal buttons in one
+  row — so selecting a locality grows sideways instead of growing a
+  sidebar card and shifting everything below it. The placeholder
+  keeps the same footprint (ghost preview columns) and the strip
+  height is near-constant across localities. Scrollbars are now
+  thin and themed (Ember thumb, transparent track, stable gutter)
+  on the page, combobox, modals, and tables. Data modals widened
+  to `min(92vw, 980–1080px)` so tables and the three state-split
+  cards sit side by side; prose keeps a 72ch measure.
+
 - Combobox chevron is now a real toggle button inside the input
   (rotates when open, `aria-expanded` synced) instead of a
   decorative span that did nothing when clicked, and a clear (×)

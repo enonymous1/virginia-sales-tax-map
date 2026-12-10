@@ -7,32 +7,32 @@
       "viewport": "1440x900",
       "theme": "dark",
       "page": "/?locality=spotsylvania-county",
-      "sha256": "95937120a71a747ab069a4bf1b4728b21c5a05f65885d9d1a16193704397f572",
-      "bytes": 216366
+      "sha256": "459f059419c94bb1c5e52a559cf8e2d3f57f3ab8b462d0e273005a44798ab6ee",
+      "bytes": 174981
     },
     {
       "file": "desktop-light.png",
       "viewport": "1440x900",
       "theme": "light",
       "page": "/?locality=spotsylvania-county",
-      "sha256": "3f03f2f0c82bbf010baa21730d08bd4c81456435916b27359550163bd16496d6",
-      "bytes": 207658
+      "sha256": "3e9509f40fb27c8f0447afe943e93c540c27a0781a6ac05add81b889d038dc36",
+      "bytes": 161999
     },
     {
       "file": "mobile-dark.png",
       "viewport": "390x844",
       "theme": "dark",
       "page": "/?locality=spotsylvania-county",
-      "sha256": "1c7dfe4db8f95cd04a34da93c761c002e27b34b1a0faa754324d29dbe79edf1a",
-      "bytes": 78681
+      "sha256": "657a28ca86454c4f1399f26d69e70699096600ca66b9d21ddfd8770d0c784968",
+      "bytes": 78766
     },
     {
       "file": "mobile-light.png",
       "viewport": "390x844",
       "theme": "light",
       "page": "/?locality=spotsylvania-county",
-      "sha256": "001c4ed098790bb49ec2aa17a5b4d3c95887210cab6b1e72f6baf0c2932794b7",
-      "bytes": 75310
+      "sha256": "a4c84768ae83387f2f179bbb568d9dd094c0376c50ce206896525826dc194bf6",
+      "bytes": 75367
     }
   ]
 }
