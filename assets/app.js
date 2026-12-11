@@ -617,7 +617,7 @@ function renderMap(pathsPayload) {
   localityLayer.appendChild(fragment);
   svg.appendChild(localityLayer);
 
-  // Region bounds (for chip zoom) and labels at each region's
+  // Region bounds (for Highlight zoom) and labels at each region's
   // union-bbox center.
   regionBounds = {};
   for (const loc of localities) {
@@ -2606,7 +2606,7 @@ function swapCompare() {
 
 /* Single selection path for map click/tap, keyboard, search, and
    deep links: every path syncs the detail panel, map highlight,
-   search box, region chips, and the ?locality= URL identically. */
+   search box, Highlight select, and the ?locality= URL identically. */
 /* ---------- Nov 2026 referenda tracker layer ----------
    Current-rate choropleth is unchanged; the referenda layer is a
    pattern+color overlay loaded lazily (toggle or section in view).
@@ -2969,8 +2969,7 @@ function selectLocality(slug,
   closeLocalityList();
   // If a region filter is active and this locality is outside it, follow
   // the selection (without forcing a zoom change) so the selected
-  // locality is never dimmed under a contradicting chip. On "All
-  // Virginia" there is nothing to contradict, so the chip stays put.
+  // locality is never dimmed under a contradicting highlight.
   if (activeRegion !== "all" && activeRegion !== loc.region) {
     setRegion(loc.region, { zoom: false });
   }
@@ -2998,7 +2997,7 @@ function selectLocality(slug,
 }
 
 /* Inverse of selectLocality: back to the placeholder state — detail
-   panel, map highlight, search text, region chip, and ?locality=
+   panel, map highlight, search text, Highlight select, and ?locality=
    all reset together. */
 function clearSelection() {
   if (selectedSlug && pathsBySlug.has(selectedSlug)) {
@@ -3030,11 +3029,9 @@ function clearSelection() {
 
 function setRegion(region, { zoom = true, announce = false } = {}) {
   activeRegion = region;
-  document.querySelectorAll(".region-chips .chip").forEach((chip) => {
-    const isActive = chip.dataset.region === region;
-    chip.classList.toggle("is-active", isActive);
-    chip.setAttribute("aria-pressed", String(isActive));
-  });
+  // Sync the Highlight select whichever path set the region.
+  const highlight = document.getElementById("region-highlight");
+  if (highlight && highlight.value !== region) highlight.value = region;
   for (const [slug, path] of pathsBySlug) {
     const loc = bySlug.get(slug);
     path.classList.toggle(
@@ -3680,10 +3677,9 @@ async function init() {
     if (loc) selectLocality(loc.slug, { focusDetail: true });
   });
 
-  document.querySelectorAll(".region-chips .chip").forEach((chip) =>
-    chip.addEventListener("click", () =>
-      setRegion(chip.dataset.region, { announce: true }))
-  );
+  document.getElementById("region-highlight")
+    .addEventListener("change", (event) =>
+      setRegion(event.target.value, { announce: true }));
 
   document.getElementById("zoom-in").addEventListener("click", () => zoomBy(0.6));
   document.getElementById("zoom-out").addEventListener("click", () => zoomBy(1 / 0.6));

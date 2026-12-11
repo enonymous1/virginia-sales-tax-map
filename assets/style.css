@@ -292,12 +292,12 @@ main {
   align-items: end;
   justify-content: space-between;
 }
-.search-box label {
+.search-box label, .highlight-box label {
   display: block;
   font-weight: 600;
   margin-bottom: 0.3rem;
 }
-.search-box input {
+.search-box input, .highlight-box select {
   font: inherit;
   color: var(--text);
   background: var(--surface);
@@ -312,7 +312,7 @@ main {
    pattern, adapted — no framework). Replaces the native datalist
    popup, which Chrome renders full-height and unstyled. The menu is
    anchored to the input and matches its width. The primary search
-   stretches full width with a multicolumn menu (3/2/1 columns by
+   has a multicolumn menu (3/2/1 columns by
    viewport, collapsing to one column for <=8 results); the compare
    picker stays a single-column 24rem box. */
 .controls { position: relative; z-index: 5; }
@@ -320,7 +320,20 @@ main {
   position: relative;
   width: min(24rem, calc(100vw - 2.5rem));
 }
-.search-box { flex: 1 1 100%; min-width: 0; }
+.search-box { flex: 1 1 20rem; min-width: 0; }
+.highlight-box { flex: 0 1 16rem; min-width: 0; }
+.highlight-box select { width: 100%; min-width: 0; cursor: pointer; }
+@media (max-width: 40rem) {
+  .search-box { flex-basis: 100%; }
+  .highlight-box {
+    flex: 1 1 100%;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+  .highlight-box label { margin-bottom: 0; }
+  .highlight-box select { flex: 1; min-width: 0; width: auto; }
+}
 .combobox-wide { width: 100%; }
 .combobox-field { position: relative; }
 .combobox input {
@@ -482,7 +495,6 @@ main {
 @media (max-width: 30rem) {
   .combobox-region { display: none; }
 }
-.region-chips { display: flex; flex-wrap: wrap; gap: 0.45rem; }
 .select-hint {
   flex-basis: 100%; margin: 0; color: var(--muted); font-size: 0.92rem;
 }
@@ -1116,7 +1128,7 @@ path.locality.is-dimmed { opacity: var(--dim-opacity); }
 /* Grid/flex children must be allowed to shrink below content size on
    narrow viewports, or long chip/legend rows force horizontal overflow. */
 main > *, .controls > *, .map-layout > *, .map-toolbar > * { min-width: 0; }
-.region-chips, .legend { max-width: 100%; }
+.legend { max-width: 100%; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {

@@ -901,10 +901,18 @@ def test_accessibility_guards():
     # Skip links past the map (detail + definitions).
     assert 'class="skip-link" href="#detail"' in INDEX
     assert ".skip-link:focus-visible" in STYLE
-    # Legend label needs a role to be exposed; chips expose state.
+    # Legend label needs a role to be exposed; layer chips expose state.
     assert 'id="legend" role="group"' in INDEX
-    # 6 region chips + referenda layer toggle (rates starts pressed).
-    assert INDEX.count('aria-pressed="false"') == 7
+    # Referenda layer toggle only (rates starts pressed); the region
+    # highlight is a native select now, not aria-pressed chips.
+    assert INDEX.count('aria-pressed="false"') == 1
+    assert '<label for="region-highlight">Highlight</label>' in INDEX
+    assert '<select id="region-highlight">' in INDEX
+    assert INDEX.count('<option value=') == 7
+    assert 'region-chips' not in INDEX and 'region-chips' not in STYLE
+    assert 'region-chips' not in APP_JS
+    assert 'getElementById("region-highlight")' in APP_JS
+    assert 'setRegion(event.target.value, { announce: true })' in APP_JS
     assert 'aria-pressed="true"' in INDEX
     assert 'setAttribute("aria-pressed"' in APP_JS
     # Concise live announcement instead of the whole detail panel.
@@ -972,12 +980,11 @@ def test_review_accessibility_and_polish():
     assert "Transportation plan ${plan}" in APP_JS  # years derive from data
     assert "Census FIPS code" in APP_JS
     assert "UPC is VDOT" in APP_JS
-    # Freshness + disclaimer near the tagline, hint under chips.
+    # Freshness + disclaimer near the tagline, hint under controls.
     assert 'class="freshness"' in INDEX
     assert "Rates checked December 9, 2026" in INDEX
     assert 'class="select-hint"' in INDEX
-    # Chip group renamed + live announcement.
-    assert 'aria-label="Highlight localities"' in INDEX
+    # Highlight select + live announcement of the highlighted count.
     assert 'id="region-status" class="sr-only" aria-live="polite"' in INDEX
     assert "localities highlighted" in APP_JS or "highlighted." in APP_JS
     # Sticky modal headers (title + close stay while scrolling).
@@ -1000,8 +1007,8 @@ def test_review_accessibility_and_polish():
     assert ".detail-actions { order: 3; }" in mobile
     assert ".detail-context { order: 4; }" in mobile
     # Cache-bust bumped with the markup/JS/CSS changes.
-    assert "style.css?v=20261211p" in INDEX
-    assert "app.js?v=20261211p" in INDEX
+    assert "style.css?v=20261211q" in INDEX
+    assert "app.js?v=20261211q" in INDEX
 
 
 def test_performance_lazy_layers():

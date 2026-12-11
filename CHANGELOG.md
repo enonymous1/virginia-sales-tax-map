@@ -7,6 +7,15 @@ this project adheres to [Semantic Versioning](https://semver.org/).
 ## Unreleased
 
 ### Changed
+- Region highlight chips replaced by a native Highlight select
+  beside the locality combobox (inline-label row on mobile):
+  controls shrink ~60px desktop / ~154px mobile and the map
+  starts above the fold on phones. Same regions, dim/zoom, and
+  live count announcement; selecting a locality outside the
+  active highlight and clearing the selection keep the select
+  in sync. Cache-bust 20261211q.
+
+### Changed
 - Header-integrated sticky nav replaces the floating pill:
   title, section nav, and theme in one 56px bar on desktop;
   on mobile the title row scrolls away and only the nav row

@@ -36,7 +36,7 @@
     } catch (e) { /* storage unavailable: Auto still applies */ }
   })();
 </script>
-<link rel="stylesheet" href="assets/style.css?v=20261211p">
+<link rel="stylesheet" href="assets/style.css?v=20261211q">
 <!-- Map-critical data starts downloading with the page instead of
      after app.js parses; full layer datasets stay lazy (dialogs). -->
 <link rel="preload" href="data/rates.json" as="fetch" crossorigin="anonymous">
@@ -110,14 +110,17 @@
         <p id="locality-search-status" class="sr-only" aria-live="polite"></p>
       </div>
     </div>
-    <div class="region-chips" role="group" aria-label="Highlight localities">
-      <button type="button" data-region="all" class="chip is-active" aria-pressed="true">All Virginia</button>
-      <button type="button" data-region="northern-virginia" class="chip" aria-pressed="false">Northern Virginia</button>
-      <button type="button" data-region="central-virginia" class="chip" aria-pressed="false">Central Virginia</button>
-      <button type="button" data-region="hampton-roads" class="chip" aria-pressed="false">Hampton Roads</button>
-      <button type="button" data-region="historic-triangle" class="chip" aria-pressed="false">Historic Triangle</button>
-      <button type="button" data-region="additional-local" class="chip" aria-pressed="false">Additional local tax</button>
-      <button type="button" data-region="general" class="chip" aria-pressed="false">General rate</button>
+    <div class="highlight-box">
+      <label for="region-highlight">Highlight</label>
+      <select id="region-highlight">
+        <option value="all" selected>All Virginia</option>
+        <option value="northern-virginia">Northern Virginia</option>
+        <option value="central-virginia">Central Virginia</option>
+        <option value="hampton-roads">Hampton Roads</option>
+        <option value="historic-triangle">Historic Triangle</option>
+        <option value="additional-local">Additional local tax</option>
+        <option value="general">General rate</option>
+      </select>
     </div>
     <p class="select-hint">Select a locality on the map or by search
     to see its rate breakdown and where the money goes ↓</p>
@@ -1203,6 +1206,6 @@
   </div>
 </div>
 
-<script src="assets/app.js?v=20261211p" defer></script>
+<script src="assets/app.js?v=20261211q" defer></script>
 </body>
 </html>
