@@ -70,6 +70,76 @@ choropleth unchanged; referenda map layer is pattern+color.
   `data/referenda_2026.json` generated, loaded lazily by the map
   layer / tracker section.
 
+## Meals + lodging stacking — Virginia Tax TOT chart + Weldon Cooper 2025
+
+Meals + lodging stacking (as of December 11, 2026): a restaurant
+meal pays the general sales tax plus a local meals (food and
+beverage) tax, and a hotel night pays sales tax plus a transient
+occupancy tax (TOT), added on the same charge (additive, never
+compounded). Flat bed taxes per night are modeled separately and
+never folded into a percentage. **Blank means not reported, never
+zero.**
+
+- **Lodging (all 133 reported):** Virginia Tax, *Transient
+  Occupancy Tax Rate Chart* (Excel from the facts & figures page,
+  site-labeled updated July 28, 2026; the sheet header still reads
+  July 1, 2025). Localities must report county/city/town TOT rates
+  to the Department under Va. Code 58.1-210.1 (Tax Bulletin 23-5);
+  changes take effect no earlier than the first day of the calendar
+  quarter after enactment, so unreported changes lag. Profile: 334
+  sheet rows = 133 map localities + ~194 towns + conditional rows
+  (Richmond Region Tourism Improvement District +2% for hotels
+  with 40+ rooms in Chesterfield, Hanover, Henrico, Colonial
+  Heights, Richmond; Virginia Beach Sandbridge 10.5%). Chart range
+  0–15% (Bristol City 15%); 9 explicit zeros. Footnotes carry flat
+  bed taxes ($1.25 Alexandria; $1 Chesapeake/Lynchburg/Newport
+  News/Suffolk; $2 James City/York/Hampton/Poquoson/Virginia
+  Beach/Williamsburg; $3 Danville/Norfolk/Portsmouth) and mark the
+  1% Hampton Roads regional TOT on six district cities. Whether a
+  chart rate already includes the regional TOT varies by row
+  (Northern Virginia rows mostly include the 3%; Fairfax City and
+  Manassas chart rates are local-only; Arlington's chart rate
+  omits its 0.25% tourism piece; Manassas Park's split is
+  unverified and stays blank). One spot error: the Henrico TID row
+  carries Henry County's FIPS. Chart SHA-256 is recorded in
+  `data/source_metadata.json` and watched monthly.
+- **Meals (82 reported, 51 not reported):** Weldon Cooper Center,
+  *Virginia Local Tax Rates 2025*, meals/TOT/cigarette/admissions
+  excise table. The book covers 79 counties, 29 cities, and 1 town
+  (Rocky Mount); it reports a meals rate for 81 of the 133 map
+  localities (10 explicit zeros, range 0–10%). The 2025 vintage is
+  stale for 2026 changes and its TOT column is inconsistent
+  (Spotsylvania blank; Stafford shown 11% where the chart has
+  Stafford 5% and Spotsylvania 11% from Jul 2026; Fairfax County
+  meals 0 pre-2026), so Cooper is used for meals only, labeled by
+  vintage, and five locality-verified overrides are layered on
+  top: Spotsylvania meals 6% (since Oct 2023) / TOT 11% (since
+  Jul 2026), Fairfax County meals 4% (since Jan 2026, excluding
+  Clifton/Herndon/Vienna) / TOT 9% including regional, York meals
+  6% (since Jul 2026) / TOT 5% + $2, Williamsburg meals 6.5% /
+  TOT 7% + $2 (Ordinance 25-02), Fairfax City meals 4.5%.
+  Virginia Tax's Local Tax Rates Survey covers property taxes
+  only and cannot fill the meals gap. VRLTA's January 2026 meals
+  & lodging study (data as of Nov 2025) was a cross-check only:
+  ranges agree (meals to 10%, TOT to 15%) but its "effective TOT"
+  is local-only for several Northern Virginia localities.
+- **Rules:** county meals tax capped at 6% (58.1-3833); city/town
+  meals uncapped by that section. County TOT has no rate cap;
+  the 2–5% band is earmarked for tourism promotion (pre-2020 uses
+  grandfathered), above 5% unrestricted. James City/York add a
+  flat $2/night (58.1-3823(C)). Regional TOT: 3% Northern Virginia
+  (9 localities, 58.1-1743/1744) and 1% in the six Hampton Roads
+  transportation-district cities — not the 11-locality sales
+  region or 14-member HRTAC; do not infer it from the sales-tax
+  region field. Towns inside counties may levy their own
+  meals/TOT (county/city level only here). Booking platforms have
+  collected/remitted TOT since October 1, 2022 (58.1-3826).
+- **Dataset:** [`data/meals_lodging.csv`](../data/meals_lodging.csv)
+  canonical (133 rows: meals rate/reported/source, TOT chart/local/
+  regional rates, chart-includes-regional flag, flat bed tax,
+  effective meal/lodging rates, conditional notes);
+  `data/meals_lodging.json` generated, loaded lazily on selection.
+
 ## Revenue amounts — Virginia Tax Annual Reports FY2021–FY2025
 
 - **Source:** Virginia Department of Taxation annual reports for

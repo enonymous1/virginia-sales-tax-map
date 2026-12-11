@@ -209,6 +209,32 @@ CHANGELOG entry, and re-shoot screenshots (updating
   (58.1-605.1) and calendar-quarter rule (58.1-605) conflict
   (May 1 / Apr 8 claims vs Jul 1 / Apr 1 quarter starts).
 
+## Meals + lodging stacking — TOT chart + Weldon Cooper
+
+- **Watch:** the checker downloads Virginia Tax's Transient
+  Occupancy Tax Rate Chart Excel and hashes it (SHA-256 recorded
+  in `data/source_metadata.json` under `meals_lodging`), and
+  existence-probes the Weldon Cooper excise table. A hash change
+  or a moved Cooper table flags; neither auto-updates figures.
+- **Refresh:** on a chart change, re-profile the workbook before
+  editing (county/city/town rows, footnotes for flat bed taxes
+  and the Hampton Roads 1%, conditional TID/Sandbridge rows,
+  effective dates) and re-derive the local/regional split per row
+  — whether a chart rate includes the regional TOT varies and
+  must never be assumed. On a new Cooper vintage, refresh meals
+  from the excise table only (its TOT column stays unused), keep
+  blank = not reported (never zero), and re-verify the five
+  locality overrides (Spotsylvania, Fairfax County, York,
+  Williamsburg, Fairfax City) plus Manassas Park's blank split.
+  Update `data/meals_lodging.csv`, constants in
+  `tools/meals_lodging_data.py`, and `meals_lodging` in
+  `data/source_metadata.json` together; regenerate JSON.
+- **Honesty checks:** county meals never above the 6% cap
+  (58.1-3833); regional TOT only for the 9 Northern Virginia and
+  6 Hampton Roads district localities, never inferred from the
+  sales-tax region; flat bed tax stays out of every percentage;
+  effective rates recompute from `data/rates.csv`.
+
 ## Taxable sales — Virginia Tax by locality
 
 - **Watch:** the Virginia Open Data Portal CKAN catalog

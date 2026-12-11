@@ -135,6 +135,10 @@ def _fetchers(
             url: 200
             for url in METADATA["referenda_2026"]["probe_urls"]
         }},
+        "meals_lodging": lambda: {
+            "tot_chart_sha256": METADATA["meals_lodging"]["tot_chart_sha256"],
+            "cooper_status": 200,
+        },
         "bls_oews": lambda: probe_next_year(2025, "https://x/{year}", lambda u: 404),
         "boundaries": lambda: probe_next_year(
             2025, "https://x/{year}", lambda u: 404
@@ -391,3 +395,17 @@ def test_moved_referenda_probe_url_is_change():
     by_source = {r["source"]: r for r in results}
     assert by_source["referenda_2026"]["status"] == "change"
     assert "manual" in by_source["referenda_2026"]["changes"][0]
+
+
+def test_changed_tot_chart_hash_is_change():
+    assert METADATA["meals_lodging"]["meals_reported"] == 82
+    assert METADATA["meals_lodging"]["meals_not_reported"] == 51
+    assert METADATA["meals_lodging"]["tot_chart_updated"] == "2026-07-28"
+    fetchers = _fetchers()
+    fetchers["meals_lodging"] = lambda: {
+        "tot_chart_sha256": "0" * 64, "cooper_status": 200}
+    exit_code, results = run_checks(METADATA, fetchers)
+    assert exit_code == EXIT_CHANGE
+    by_source = {r["source"]: r for r in results}
+    assert by_source["meals_lodging"]["status"] == "change"
+    assert "re-profile" in by_source["meals_lodging"]["changes"][0]

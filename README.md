@@ -152,6 +152,20 @@ xychart-beta
   120-day vs calendar-quarter conflict labeled unresolved.
   Authorized ≠ adopted ≠ collecting; current-rate choropleth
   unchanged.
+- Meals + lodging stacking: per-locality detail rows and a
+  $50 meal / $150 night calculator (sales + meals, sales +
+  TOT-local + TOT-regional + flat bed tax, additive, flat never
+  folded into a percentage), plus a panel with worked examples
+  (Spotsylvania $55.65 / $174.45, Fairfax County $55.00 / $172.50,
+  York $56.50 / $170.00). Lodging reported for all 133 localities
+  (Virginia Tax TOT chart, updated Jul 28, 2026; 9 explicit zeros,
+  range 0–15%); meals for 82 of 133 (Weldon Cooper 2025 plus five
+  locality-verified overrides; 51 blank = not reported, never
+  zero; range 0–10%). County meals capped at 6%, county TOT
+  uncapped with a 2–5% tourism earmark, regional TOT 3% Northern
+  Virginia / 1% six Hampton Roads district cities (not the sales
+  region), town overlay noted, platforms collect TOT since
+  Oct 2022.
 - Plain-language definitions in expandable accordion sections — what
   the tax applies to, who sets and enforces each component, and where
   the money goes (including the split inside the state 4.3% and
@@ -201,6 +215,8 @@ xychart-beta
 | [`data/regional_authority_projects.csv`](data/regional_authority_projects.csv) | Largest authority projects: authority portion vs total cost (where stated), status, UPC |
 | [`data/referenda_2026.csv`](data/referenda_2026.csv) | Nov 2026 additional-tax referenda tracker as of 2026-12-11: 47 voted (15 passed / 32 failed, certified ELECT votes + yes %), ordinance status (5 adopted / 5 pending / 5 unknown), effective-date claims labeled unresolved, collecting = no everywhere, plus Washington County scheduled 2027-04-06 |
 | [`data/referenda_2026.json`](data/referenda_2026.json) | Generated from the referenda CSV for the map layer/tracker table, loaded lazily (do not hand-edit) |
+| [`data/meals_lodging.csv`](data/meals_lodging.csv) | Meals + lodging stacking as of 2026-12-11: meals rate/reported/source (82 reported, 51 blank = not reported, never zero; Weldon Cooper 2025 + five locality overrides), TOT chart/local/regional rates with chart-includes-regional flag (all 133 reported, Virginia Tax TOT chart updated 2026-07-28), flat bed tax per night kept separate, effective meal/lodging rates, conditional notes (Richmond TID +2%, Sandbridge 10.5%) |
+| [`data/meals_lodging.json`](data/meals_lodging.json) | Generated from the meals+lodging CSV for the detail calculator, loaded lazily on selection (do not hand-edit) |
 | [`data/regional_authorities.json`](data/regional_authorities.json) | Generated from the regional-authority CSVs for the transportation dialog, loaded lazily on open (do not hand-edit) |
 | [`data/taxable_sales.csv`](data/taxable_sales.csv) | Reported taxable sales per locality, CY2022–CY2025, with dealers and rank of 133 (Virginia Tax annual workbooks via data.virginia.gov; dealer-reported, does not reconcile with local-option distributions — see dialog caveat) |
 | [`data/taxable_sales_top_categories.csv`](data/taxable_sales_top_categories.csv) | Eight largest dealer NAICS business classifications per locality, CY2025 (1,064 rows) |
@@ -210,7 +226,7 @@ xychart-beta
 | [`data/detail_summary.json`](data/detail_summary.json) | Generated compact detail-strip counters for all 133 localities (latest received dollars, school/local-government/transportation/taxable-sales lines); the full layer JSONs above load lazily when a dialog opens (do not hand-edit) |
 | [`data/general_fund.csv`](data/general_fund.csv) | State General Fund FY2025 actuals: audited expenditures by function (DOA ACFR, $34,099,267,000), preliminary cash-basis service areas (Comptroller RD451, $34,025,179,000), and context (sales-tax slice, income tax, transfers, rebate commitment) with per-row source/basis |
 | [`data/general_fund.json`](data/general_fund.json) | Generated from the General Fund CSV for the General Fund dialog, loaded lazily on open (do not hand-edit) |
-| [`data/source_metadata.json`](data/source_metadata.json) | Recorded vintages of the annual context layers (schools, school capital, local government, transportation, regional authorities, Nov 2026 referenda, taxable sales, state General Fund, BLS OEWS wages, Census boundaries); the monthly data watcher diffs live sources against it |
+| [`data/source_metadata.json`](data/source_metadata.json) | Recorded vintages of the annual context layers (schools, school capital, local government, transportation, regional authorities, Nov 2026 referenda, meals + lodging, taxable sales, state General Fund, BLS OEWS wages, Census boundaries); the monthly data watcher diffs live sources against it |
 
 The CSVs and GeoJSON are the canonical open-data downloads. The
 generated JSON the website fetches is columnar (`{columns, rows}`

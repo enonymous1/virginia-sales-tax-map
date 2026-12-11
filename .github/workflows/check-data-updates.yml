@@ -5,7 +5,8 @@ name: Check for data updates
 # Report (local government), the VDOT SYIP dataset
 # (transportation), Virginia Tax taxable sales by locality
 # (CKAN catalog), state General Fund (DOA ACFR), BLS OEWS payroll
-# wages, and Census boundaries
+# wages, Census boundaries, the Nov 2026 referenda probes, and
+# meals + lodging (TOT chart Excel hash + Weldon Cooper table)
 # (next-year existence probes; NCES/nutrition ride the schools
 # checklist). The checker (tools/check_data_updates.py)
 # compares each live source with the vintage recorded in

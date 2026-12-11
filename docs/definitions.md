@@ -463,3 +463,37 @@ tax, is not in Virginia Tax's current 6.3% list and remains at 5.3%.
 See [updating-rates.md](updating-rates.md) for how rate changes are
 caught and applied, and [updating-data.md](updating-data.md) for the
 tracker refresh runbook.
+
+## Meals + lodging stacking
+
+A restaurant meal and a hotel night each pay the general sales tax
+*plus* a local excise tax, added on the same charge: a meals (food
+and beverage) tax and a transient occupancy tax (TOT). The stack
+is additive, never compounded. Worked examples (as of December 11,
+2026): a $50 meal in Spotsylvania County is 5.3% sales + 6% meals
+= 11.3%, $55.65; in York County 7% + 6% = 13%, $56.50. A $150
+night in Spotsylvania is 5.3% + 11% TOT = 16.3%, $174.45; in York
+7% + 5% TOT = 12% plus a flat $2 bed tax, $170.00 — flat bed taxes
+($1–$3 per night where levied; James City and York $2 for Historic
+Triangle advertising) are kept separate and never folded into a
+percentage. County meals tax is capped at 6% (Va. Code 58.1-3833);
+city/town meals taxes are not capped by that section (reported
+range 0–10%). County TOT has no rate cap; the portion of the rate
+between 2% and 5% is earmarked for tourism promotion (older
+authorized uses grandfathered) and revenue above 5% is
+unrestricted (chart range 0–15%). Regional TOT adds 3% in Northern
+Virginia and 1% in the six Hampton Roads transportation-district
+cities (Chesapeake, Hampton, Newport News, Norfolk, Portsmouth,
+Virginia Beach) under 58.1-1743/1744 — that is not the sales-tax
+region: York and James City pay the Hampton Roads sales add-on but
+no regional TOT. Fairfax County's 4% meals tax (since January
+2026) does not apply in Clifton, Herndon, or Vienna, and its TOT
+is 9% including regional in the unincorporated county, 5%
+including regional in those towns before any town tax: incorporated
+towns may levy their own meals/TOT, and this layer is county/city
+level only. Booking platforms have collected and remitted TOT
+since October 1, 2022 (58.1-3826). Coverage is uneven by source:
+lodging is reported for all 133 localities (Virginia Tax TOT chart,
+updated July 28, 2026), meals for 82 of 133 (Weldon Cooper 2025
+plus locality-verified overrides); a blank meals rate means not
+reported, never zero, and no $50 total is shown for it.

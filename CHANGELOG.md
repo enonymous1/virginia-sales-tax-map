@@ -7,6 +7,29 @@ this project adheres to [Semantic Versioning](https://semver.org/).
 ## Unreleased
 
 ### Added
+- Meals + lodging stacking layer (as of 2026-12-11): per-locality
+  detail rows and a $50 meal / $150 night calculator (additive
+  stacking; flat bed tax separate, never folded into a
+  percentage), a panel with worked examples (Spotsylvania 11.3%
+  $55.65 / 16.3% $174.45; Fairfax County 10% $55.00 / 15%
+  $172.50; York 13% $56.50 / 12% + $2 $170.00), and dataset
+  `data/meals_lodging.csv` + lazy JSON. Lodging from Virginia
+  Tax's TOT Rate Chart (Excel updated 2026-07-28, sheet header
+  2025-07-01; 133/133 reported, 9 explicit zeros, range 0–15%,
+  flat bed taxes from footnotes, regional-inclusion flagged per
+  row, Manassas Park split blank/unverified, Richmond TID and
+  Sandbridge conditional notes). Meals from Weldon Cooper 2025
+  (81/133 reported, stale, blank = not reported never zero) plus
+  five locality-verified overrides (Spotsylvania, Fairfax County,
+  York, Williamsburg, Fairfax City) for 82 reported / 51 not
+  reported, range 0–10%; Virginia Tax Local Survey is
+  property-only, VRLTA Jan 2026 cross-check only. County meals
+  cap 6% (§58.1-3833), county TOT uncapped with 2–5% tourism
+  earmark, James City/York +$2/night, regional TOT 3% Northern
+  Virginia / 1% six Hampton Roads district cities (§§58.1-1743/
+  1744, never inferred from the sales region), town overlay
+  noted, platforms collect TOT since Oct 2022. Monthly watcher
+  hashes the TOT chart and probes the Cooper table.
 
 - November 2026 additional-tax referendum tracker (layer 1 of 3):
   pattern+color map layer (passed-adopted / pending / unknown /

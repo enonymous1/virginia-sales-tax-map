@@ -12,7 +12,7 @@
     "source_url": "https://www2.census.gov/geo/tiger/GENZ2025/shp/cb_2025_us_county_500k.zip",
     "year": 2025
   },
-  "description": "Recorded source vintages for the annual context layers (schools, school capital + additional-tax profiles, local government, transportation, taxable sales, state General Fund, regional authorities, Nov 2026 referenda tracker) plus BLS OEWS payroll wages and Census boundaries. tools/check_data_updates.py compares each live source against this file monthly and opens one tracking issue when a newer year, amended report, or dataset edit appears. Update this file in the same commit that refreshes a layer's CSVs; tools/validate_data.py checks it against the datasets. The watcher never edits data.",
+  "description": "Recorded source vintages for the annual context layers (schools, school capital + additional-tax profiles, local government, transportation, taxable sales, state General Fund, regional authorities, Nov 2026 referenda tracker, meals+lodging stacking) plus BLS OEWS payroll wages and Census boundaries. tools/check_data_updates.py compares each live source against this file monthly and opens one tracking issue when a newer year, amended report, or dataset edit appears. Update this file in the same commit that refreshes a layer's CSVs; tools/validate_data.py checks it against the datasets. The watcher never edits data.",
   "general_fund": {
     "acfr_page_url": "https://www.doa.virginia.gov/reports/ACFReport/2025-ACFReport.shtml",
     "acfr_url": "https://www.doa.virginia.gov/reports/ACFReport/2025/G_Major_Governmental_Funds.pdf",
@@ -35,6 +35,19 @@
     "report_id": 24854,
     "source": "Virginia Auditor of Public Accounts Comparative Report of Local Government Revenues and Expenditures",
     "source_url": "https://www.apa.virginia.gov/local-government/reports/comparative-reports/24854"
+  },
+  "meals_lodging": {
+    "as_of": "2026-12-11",
+    "cooper_table_url": "https://www.coopercenter.org/meals-transient-occupancy-cigarette-and-admissions-excise-taxes",
+    "cooper_url": "https://www.coopercenter.org/virginia-local-tax-rates",
+    "cooper_vintage": "2025",
+    "dataset": "data/meals_lodging.csv",
+    "meals_not_reported": 51,
+    "meals_reported": 82,
+    "source": "Meals: Weldon Cooper Center Virginia Local Tax Rates 2025 excise table (109 rows; meals reported for 81 of 133 map localities, blank/absent = not reported never zero) plus five locality-verified overrides (Spotsylvania, Fairfax County, York, Williamsburg, Fairfax City). Lodging: Virginia Tax Transient Occupancy Tax Rate Chart Excel (site label updated Jul 28, 2026; sheet header Jul 1, 2025), all 133 reported; regional TOT 3% Northern Virginia / 1% six Hampton Roads district cities per Va. Code 58.1-1743/1744 modeled separately, chart inclusion flagged per row. Virginia Tax Local Tax Rates Survey is property-tax only and is not a source here. VRLTA Jan 2026 study cross-check only. Watcher hashes the TOT chart file and probes the Cooper table; a hash move means re-profile every row, never auto-edit rates.",
+    "tot_chart_sha256": "d73cc122987f53dbd0712440bbdcb3cbc698c1267d689bf91759e9ba3bfe98d1",
+    "tot_chart_updated": "2026-07-28",
+    "tot_chart_url": "https://www.tax.virginia.gov/sites/default/files/inline-files/transient-occupancy-tax-rate-chart_18.xlsx"
   },
   "referenda_2026": {
     "as_of": "2026-12-11",

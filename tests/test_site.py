@@ -957,8 +957,8 @@ def test_review_accessibility_and_polish():
     assert ".detail-actions { order: 3; }" in mobile
     assert ".detail-context { order: 4; }" in mobile
     # Cache-bust bumped with the markup/JS/CSS changes.
-    assert "style.css?v=20261211k" in INDEX
-    assert "app.js?v=20261211k" in INDEX
+    assert "style.css?v=20261211l" in INDEX
+    assert "app.js?v=20261211l" in INDEX
 
 
 def test_performance_lazy_layers():
@@ -1181,3 +1181,23 @@ def test_referenda_tracker_layer():
     assert "IntersectionObserver" in APP_JS
     # Current-rate choropleth unchanged: rates stay the default.
     assert 'let mapLayer = "rates"' in APP_JS
+
+
+def test_meals_lodging_layer():
+    # Detail rows + $50/$150 calculator, panel with worked
+    # examples, blank-never-zero and town-overlay honesty text.
+    assert 'id="meals-lodging"' in INDEX
+    assert 'id="meals-lodging-counters"' in INDEX
+    assert "Blank means not reported, never zero" in INDEX
+    assert "82 reported and 51 not reported" in INDEX
+    for marker in ("$55.65", "$174.45", "$56.50", "$170.00",
+                   "58.1-3833", "58.1-1743", "October 1, 2022",
+                   "Clifton, Herndon, or Vienna",
+                   "data/meals_lodging.csv"):
+        assert marker in INDEX, marker
+    assert "data/meals_lodging.json" in APP_JS
+    assert "renderMealsLodging" in APP_JS
+    assert "not reported (blank is never zero)" in APP_JS
+    assert "split " in APP_JS and "unverified" in APP_JS
+    # Lazy: dataset is not preloaded for first paint.
+    assert 'rel="preload" href="data/meals_lodging.json"' not in INDEX

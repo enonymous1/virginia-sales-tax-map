@@ -44,6 +44,11 @@ from local_gov_data import (  # noqa: E402
     render_local_gov_json,
 )
 from map_paths import MAP_PATHS_JSON_PATH, render_map_paths_json  # noqa: E402
+from meals_lodging_data import (  # noqa: E402
+    MEALS_LODGING_JSON_PATH,
+    load_meals_lodging_rows,
+    render_meals_lodging_json,
+)
 from referenda_data import (  # noqa: E402
     REFERENDA_JSON_PATH,
     load_referenda_rows,
@@ -199,6 +204,11 @@ def main(argv: list[str] | None = None) -> int:
                 load_project_rows()
             ),
             "data/regional_authorities.csv + members/projects",
+        ),
+        (
+            MEALS_LODGING_JSON_PATH,
+            render_meals_lodging_json(load_meals_lodging_rows()),
+            "data/meals_lodging.csv",
         ),
         (
             REFERENDA_JSON_PATH,

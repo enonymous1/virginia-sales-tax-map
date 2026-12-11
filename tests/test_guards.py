@@ -53,6 +53,7 @@ LAZY_DATASETS = [
     "data/school_capital.json",
     "data/regional_authorities.json",
     "data/referenda_2026.json",
+    "data/meals_lodging.json",
 ]
 
 

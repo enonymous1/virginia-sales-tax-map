@@ -35,6 +35,10 @@ from local_gov_data import (  # noqa: E402
     render_local_gov_json,
 )
 from map_paths import render_map_paths_json  # noqa: E402
+from meals_lodging_data import (  # noqa: E402
+    load_meals_lodging_rows,
+    render_meals_lodging_json,
+)
 from referenda_data import (  # noqa: E402
     MAP_STATUS_COUNTS,
     ORDINANCE_COUNTS,
@@ -725,6 +729,7 @@ def test_generated_web_json_minified_columnar():
         "transportation_projects.json", "map_paths.json",
         "general_fund.json", "school_capital.json",
         "regional_authorities.json", "referenda_2026.json",
+        "meals_lodging.json",
     ):
         text = (REPO_ROOT / "data" / name).read_text(encoding="utf-8")
         assert text.count("\n") == 1 and text.endswith("\n"), name
@@ -1118,3 +1123,81 @@ def test_referenda_json_sync_and_description():
     assert "not adopted is not collecting" in payload["description"]
     assert payload["counts"]["passed"] == 15
     assert payload["counts"]["map_none"] == 85
+
+
+MEALS_LODGING = load_meals_lodging_rows()
+
+
+def test_meals_lodging_universe_and_blank_never_zero():
+    assert len(MEALS_LODGING) == 133
+    reported = [r for r in MEALS_LODGING if r["meals_reported"] == "yes"]
+    assert len(reported) == 82
+    assert len(MEALS_LODGING) - len(reported) == 51
+    for row in MEALS_LODGING:
+        # Blank means not reported, never zero; explicit 0 is reported.
+        assert (row["meals_rate"] is None) == (row["meals_reported"] == "no")
+        assert row["tot_reported"] == "yes"
+        assert row["tot_chart_rate"] is not None
+    assert sum(r["meals_rate"] == 0 for r in MEALS_LODGING) == 10
+    assert sum(r["tot_chart_rate"] == 0 for r in MEALS_LODGING) == 9
+    assert (min(r["meals_rate"] for r in reported),
+            max(r["meals_rate"] for r in reported)) == (0, 10)
+    assert (min(r["tot_chart_rate"] for r in MEALS_LODGING),
+            max(r["tot_chart_rate"] for r in MEALS_LODGING)) == (0, 15)
+    # County meals cap 6% (58.1-3833); cities may exceed it.
+    assert all(r["meals_rate"] <= 6 for r in reported
+               if r["locality_type"] == "county")
+    assert any(r["meals_rate"] > 6 for r in reported
+               if r["locality_type"] == "city")
+
+
+def test_meals_lodging_regional_split_and_examples():
+    assert Counter(r["tot_regional_rate"] for r in MEALS_LODGING) == {
+        3: 9, 1: 6, 0: 118}
+    by_slug = {r["slug"]: r for r in MEALS_LODGING}
+    # Hampton Roads regional TOT is six district cities only --
+    # not the 11 sales-region or 14 HRTAC localities.
+    assert {s for s, r in by_slug.items()
+            if r["tot_regional_rate"] == 1} == {
+        "chesapeake-city", "hampton-city", "newport-news-city",
+        "norfolk-city", "portsmouth-city", "virginia-beach-city"}
+    assert by_slug["york-county"]["tot_regional_rate"] == 0
+    # Worked examples: additive stacking, flat bed tax separate.
+    spotsy = by_slug["spotsylvania-county"]
+    assert (spotsy["meals_rate"], spotsy["tot_local_rate"]) == (6, 11)
+    assert spotsy["effective_meal_rate"] == 11.3
+    assert round(50 * (1 + spotsy["effective_meal_rate"] / 100), 2) == 55.65
+    assert spotsy["effective_lodging_rate"] == 16.3
+    assert round(150 * (1 + spotsy["effective_lodging_rate"] / 100), 2) == 174.45
+    fairfax = by_slug["fairfax-county"]
+    assert (fairfax["meals_rate"], fairfax["tot_local_rate"],
+            fairfax["tot_regional_rate"]) == (4, 6, 3)
+    assert fairfax["meals_effective_from"] == "2026-01-01"
+    assert "Clifton" in fairfax["notes"]
+    york = by_slug["york-county"]
+    assert (york["meals_rate"], york["tot_local_rate"],
+            york["bed_flat_per_night"]) == (6, 5, 2)
+    assert york["effective_meal_rate"] == 13
+    assert round(50 * (1 + york["effective_meal_rate"] / 100), 2) == 56.50
+    assert york["effective_lodging_rate"] == 12
+    assert round(150 * (1 + york["effective_lodging_rate"] / 100)
+                 + york["bed_flat_per_night"], 2) == 170.00
+    # Unverified split stays blank; conditional rows stay out.
+    assert by_slug["manassas-park-city"]["tot_local_rate"] is None
+    assert by_slug["manassas-park-city"]["effective_lodging_rate"] is None
+    assert "40+ rooms" in by_slug["richmond-city"]["conditional_note"]
+    assert "Sandbridge" in by_slug["virginia-beach-city"]["conditional_note"]
+    assert by_slug["james-city-county"]["bed_flat_per_night"] == 2
+
+
+def test_meals_lodging_json_sync_and_description():
+    current = (REPO_ROOT / "data" / "meals_lodging.json").read_text(
+        encoding="utf-8")
+    assert current == render_meals_lodging_json(MEALS_LODGING)
+    payload = decode_payload(json.loads(current))
+    assert payload["as_of"] == "2026-12-11"
+    assert len(payload["localities"]) == 133
+    assert payload["counts"]["meals_reported"] == 82
+    assert payload["counts"]["meals_not_reported"] == 51
+    assert "never zero" in payload["description"]
+    assert "never folded" in payload["description"]

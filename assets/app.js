@@ -239,6 +239,7 @@ let schoolCapitalStatewide = null; // APA/VDOE/additional-tax totals
 let regionalAuthoritiesData = null; // HRTAC/NVTA/CVTA/Historic Triangle
 let referendaTable = null; // Nov 2026 tracker rows by slug
 let referendaData = null;
+let mealsLodgingTable = null; // meals+lodging stacking rows by slug
 let mapLayer = "rates"; // "rates" (current) | "referenda" (tracker)
 let activeRegion = "all";
 // Assigned by initCombobox once data loads; selectLocality calls it so
@@ -350,6 +351,10 @@ const LAYERS = {
       referendaData = payload;
     },
   },
+  mealsLodging: {
+    url: "data/meals_lodging.json",
+    apply(payload) { mealsLodgingTable = indexTable(payload.localities); },
+  },
   generalFund: {
     url: "data/general_fund.json",
     // Statewide tables, not slug-keyed localities.
@@ -398,6 +403,7 @@ function loadRegionalAuthorities() {
   return loadLayer("regionalAuthorities");
 }
 function loadReferenda() { return loadLayer("referenda"); }
+function loadMealsLodging() { return loadLayer("mealsLodging"); }
 function prefetchLayers(names) {
   for (const name of names) loadLayer(name).catch(() => {});
 }
@@ -2672,6 +2678,73 @@ function initReferenda() {
   }
 }
 
+/* ---------- Meals + lodging stacking ----------
+   Additive on the same charge: sales + meals, or sales +
+   TOT-local + TOT-regional + flat bed tax (never folded into
+   a percentage). Blank meals = not reported, never zero; an
+   unverified TOT split (Manassas Park) shows no total. */
+function formatRateExact(rate) {
+  return `${Number(rate.toFixed(2))}%`;
+}
+function mealsLodgingEntry(loc) {
+  return mealsLodgingTable ? tableEntry(mealsLodgingTable, loc) : null;
+}
+function renderMealsLodging(loc) {
+  const el = document.getElementById("meals-lodging-counters");
+  if (!el || !loc) return;
+  if (!mealsLodgingTable) {
+    el.textContent = "Loading meals + lodging…";
+    loadMealsLodging()
+      .then(() => {
+        if (selectedSlug === loc.slug) renderMealsLodging(loc);
+      })
+      .catch(() => {
+        if (selectedSlug === loc.slug) {
+          el.textContent = "Meals + lodging data failed to load.";
+        }
+      });
+    return;
+  }
+  const e = mealsLodgingEntry(loc);
+  if (!e) { el.textContent = "Not in the meals + lodging dataset."; return; }
+  const sales = loc.combined_rate;
+  const rows = [];
+  if (e.meals_rate === null) {
+    rows.push("Meals tax: not reported (blank is never zero) — " +
+      "$50 meal total not computed.");
+  } else {
+    const total = 50 * (1 + e.effective_meal_rate / 100);
+    rows.push(`Meals ${formatRateExact(e.meals_rate)} ` +
+      `(${e.meals_source === "locality" ? "locality-verified" : "Weldon Cooper 2025"}` +
+      `${e.meals_effective_from ? `, from ${e.meals_effective_from}` : ""}): ` +
+      `$50 meal = ${formatRateExact(sales)} sales + ` +
+      `${formatRateExact(e.meals_rate)} meals = ` +
+      `${formatRateExact(e.effective_meal_rate)} · ` +
+      `${formatDollarsExact(total)}.`);
+  }
+  if (e.tot_local_rate === null) {
+    rows.push(`Lodging TOT chart ${formatRateExact(e.tot_chart_rate)} + ` +
+      `${formatRateExact(e.tot_regional_rate)} regional: split ` +
+      "unverified — $150 night total not computed.");
+  } else {
+    const flat = e.bed_flat_per_night || 0;
+    const total = 150 * (1 + e.effective_lodging_rate / 100) + flat;
+    const parts = [`${formatRateExact(sales)} sales`,
+      `${formatRateExact(e.tot_local_rate)} local TOT`];
+    if (e.tot_regional_rate) {
+      parts.push(`${formatRateExact(e.tot_regional_rate)} regional TOT`);
+    }
+    rows.push(`Lodging: $150 night = ${parts.join(" + ")} = ` +
+      `${formatRateExact(e.effective_lodging_rate)}` +
+      `${flat ? ` + ${formatDollarsExact(flat)}/night bed tax` : ""} · ` +
+      `${formatDollarsExact(total)}.`);
+  }
+  if (e.conditional_note) rows.push(e.conditional_note);
+  if (e.notes) rows.push(e.notes);
+  el.innerHTML = rows.map((row) =>
+    `<span class="meals-lodging-row">${escapeHtml(row)}</span>`).join("");
+}
+
 function selectLocality(slug,
     { scrollIfOffscreen = true, focusDetail = false } = {}) {
   const loc = bySlug.get(slug);
@@ -2741,6 +2814,7 @@ function selectLocality(slug,
   renderTransportation(loc);
   renderTaxableSales(loc);
   renderReferendum(loc);
+  renderMealsLodging(loc);
   // Dialog bodies (incl. Follow $100) render on open, cached per
   // locality -- building all five here made every selection pay
   // for dialogs the reader may never open.

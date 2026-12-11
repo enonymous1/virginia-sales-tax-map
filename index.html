@@ -36,7 +36,7 @@
     } catch (e) { /* storage unavailable: Auto still applies */ }
   })();
 </script>
-<link rel="stylesheet" href="assets/style.css?v=20261211k">
+<link rel="stylesheet" href="assets/style.css?v=20261211l">
 <!-- Map-critical data starts downloading with the page instead of
      after app.js parses; full layer datasets stay lazy (dialogs). -->
 <link rel="preload" href="data/rates.json" as="fetch" crossorigin="anonymous">
@@ -203,6 +203,10 @@
             <p class="school-counters" id="referendum-counters">Tracker loads with the referenda layer or section below.</p>
           </div>
           <div class="detail-context-block">
+            <h3>Meals + lodging</h3>
+            <div class="school-counters" id="meals-lodging-counters">Stacking loads on selection.</div>
+          </div>
+          <div class="detail-context-block">
             <h3>Taxable sales</h3>
             <p class="school-counters" id="taxable-sales-counters" hidden></p>
           </div>
@@ -333,6 +337,87 @@
     “Unknown” means no ordinance action was found by December 11, 2026.
     Dataset: <a href="data/referenda_2026.csv">referenda_2026.csv</a> ·
     <a href="data/referenda_2026.json">referenda_2026.json</a>.</p>
+  </section>
+
+
+  <section class="panel" id="meals-lodging" aria-labelledby="meals-lodging-title">
+    <h2 id="meals-lodging-title">Meals + lodging: what stacks on the sales tax</h2>
+    <p class="freshness">As of <strong>December 11, 2026</strong> ·
+    <strong>Blank means not reported, never zero.</strong> Select a locality
+    above for its detail rows and the $50 meal / $150 night calculator.</p>
+    <p>A restaurant meal and a hotel night each pay the general sales tax
+    <em>plus</em> a local excise tax, added on the same charge (additive,
+    never compounded): a <strong>meals (food and beverage) tax</strong> and a
+    <strong>transient occupancy tax (TOT)</strong>. Some localities also add a
+    <strong>flat bed tax per night</strong>, which is kept separate here and
+    never folded into a percentage, and two regions add a
+    <strong>regional TOT</strong> on top of the local one.</p>
+    <div class="table-scroll" tabindex="0" role="region" aria-label="Meals and lodging stacking examples (scrollable)">
+      <table class="referenda-table meals-lodging-table">
+        <caption class="sr-only">Worked stacking examples: Spotsylvania County, Fairfax County, and York County</caption>
+        <thead><tr><th scope="col">Locality</th><th scope="col">$50 meal</th><th scope="col">$150 night</th></tr></thead>
+        <tbody>
+          <tr><td>Spotsylvania County</td>
+            <td>5.3% sales + 6% meals (since Oct 2023) = <strong>11.3% · $55.65</strong></td>
+            <td>5.3% sales + 11% TOT (since Jul 2026) = <strong>16.3% · $174.45</strong></td></tr>
+          <tr><td>Fairfax County</td>
+            <td>6% sales + 4% meals (since Jan 2026; not in Clifton, Herndon, or Vienna) = <strong>10% · $55.00</strong></td>
+            <td>6% sales + 6% county TOT + 3% regional TOT = <strong>15% · $172.50</strong> (county TOT 9% including regional)</td></tr>
+          <tr><td>York County</td>
+            <td>7% sales + 6% meals (since Jul 2026) = <strong>13% · $56.50</strong></td>
+            <td>7% sales + 5% TOT = <strong>12% + $2/night · $170.00</strong></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <h3>Rules and limits</h3>
+    <ul>
+      <li><strong>County meals tax is capped at 6%</strong>
+        (<a href="https://law.lis.virginia.gov/vacode/58.1-3833/" target="_blank" rel="noopener noreferrer">Va. Code §&nbsp;58.1-3833</a>);
+        city and town meals taxes are not capped by that section
+        (reported meals range 0–10%; Bristol City is 10%).</li>
+      <li><strong>County TOT has no rate cap</strong> in current law; the
+        portion of the rate between 2% and 5% is earmarked for tourism
+        promotion (older authorized uses grandfathered), and revenue above
+        5% is unrestricted. Chart TOT range is 0–15% (Bristol City).</li>
+      <li><strong>James City and York Counties add a flat $2 per room per
+        night</strong> for Historic Triangle advertising, on top of the
+        percentage TOT; other flat bed taxes run $1–$3 per night.</li>
+      <li><strong>Regional TOT:</strong> 3% in Northern Virginia and 1% in
+        the six Hampton Roads transportation-district cities (Chesapeake,
+        Hampton, Newport News, Norfolk, Portsmouth, Virginia Beach) under
+        Va. Code §§&nbsp;58.1-1743/1744. That is <em>not</em> the sales-tax
+        region: 11 localities pay the Hampton Roads sales add-on and 14 sit
+        in HRTAC, but only those six pay the 1% regional TOT — York and
+        James City do not.</li>
+      <li><strong>Town overlay:</strong> incorporated towns inside a county
+        may levy their own meals/TOT instead of or on top of the county tax
+        (Fairfax County’s meals tax excludes Clifton, Herndon, and Vienna;
+        its TOT there is 5% including regional, before any town tax). This
+        layer is county/city level only — check the town for an exact
+        address.</li>
+      <li>Booking platforms (accommodations intermediaries) have collected
+        and remitted TOT since <strong>October 1, 2022</strong>
+        (§&nbsp;58.1-3826); direct bookings remain the provider’s filing.</li>
+    </ul>
+    <h3>How complete is this?</h3>
+    <p>Lodging comes from Virginia Tax’s
+    <a href="https://www.tax.virginia.gov/facts-figures" target="_blank" rel="noopener noreferrer">Transient
+    Occupancy Tax Rate Chart</a> (Excel, updated July 28, 2026; the sheet
+    header still reads July 1, 2025), which localities must report to the
+    Department under §&nbsp;58.1-210.1 (Tax Bulletin 23-5) — all 133 map
+    localities are reported, including 9 explicit zeros, plus town and
+    conditional rows (Richmond-area hotels with 40+ rooms pay +2%;
+    Virginia Beach’s Sandbridge district is 10.5%). Whether a chart rate
+    already includes the regional TOT varies by row, so the dataset flags
+    it per locality and leaves Manassas Park’s split blank rather than
+    guessing. Meals come from the Weldon Cooper Center’s 2025 local tax
+    table, which reports a meals rate for only 81 of the 133 localities;
+    five locality-verified 2026-era overrides are layered on top, for
+    <strong>82 reported and 51 not reported</strong>. Virginia Tax’s Local
+    Tax Rates Survey covers property taxes only, so it cannot fill the
+    meals gap. Dataset:
+    <a href="data/meals_lodging.csv">meals_lodging.csv</a> ·
+    <a href="data/meals_lodging.json">meals_lodging.json</a>.</p>
   </section>
 
   <section class="panel" id="how-rates-work" aria-labelledby="how-rates-title">
@@ -900,6 +985,18 @@
         is not adopted is not collecting. Datasets:
         <a href="data/referenda_2026.csv">referenda_2026.csv</a> ·
         <a href="data/referenda_2026.json">referenda_2026.json</a>.</li>
+      <li>Meals + lodging stacking (as of December 11, 2026): lodging from
+        Virginia Tax, <a href="https://www.tax.virginia.gov/facts-figures" target="_blank" rel="noopener noreferrer">Transient
+        Occupancy Tax Rate Chart</a> (Excel updated July 28, 2026; all 133
+        reported, 9 explicit zeros, flat bed taxes in footnotes, regional
+        TOT inclusion flagged per row); meals from the Weldon Cooper
+        Center, <a href="https://www.coopercenter.org/virginia-local-tax-rates" target="_blank" rel="noopener noreferrer">Virginia
+        Local Tax Rates 2025</a> excise table (81 of 133 reported; blank =
+        not reported, never zero) plus five locality-verified overrides
+        (82 reported, 51 not reported). VRLTA’s January 2026 meals &amp;
+        lodging study was a cross-check only. Datasets:
+        <a href="data/meals_lodging.csv">meals_lodging.csv</a> ·
+        <a href="data/meals_lodging.json">meals_lodging.json</a>.</li>
       <li>Boundaries: U.S. Census Bureau, Cartographic Boundary Files 2025
         (<code>cb_2025_us_county_500k</code>), Virginia county-equivalents,
         simplified for web display. Census TIGER/Line products are not
@@ -1051,6 +1148,6 @@
   </div>
 </div>
 
-<script src="assets/app.js?v=20261211k" defer></script>
+<script src="assets/app.js?v=20261211l" defer></script>
 </body>
 </html>

@@ -1335,3 +1335,6 @@ main > *, .controls > *, .map-layout > *, .map-toolbar > * { min-width: 0; }
 }
 .referenda-table td { font-variant-numeric: tabular-nums; }
 .ref-badge { font-weight: 700; white-space: nowrap; }
+
+.meals-lodging-row { display: block; margin: 0.25rem 0; }
+.meals-lodging-table td { font-variant-numeric: tabular-nums; }

@@ -46,6 +46,10 @@ Checks (also covered by tests/test_data.py):
     headlines match fiscal_history.csv, NVTA distributions sum to
     RD856 Table 4, CVTA/Historic Triangle per-locality splits stay
     blank (not published), and regional_authorities.json is in sync
+  * meals_lodging.csv: 133 localities, meals reported 82 /
+    not reported 51 (blank never zero), TOT chart reported 133
+    (9 explicit zeros), regional TOT 3% x9 / 1% x6 / 0 x118,
+    effective rates recompute from rates.csv, JSON in sync
   * referenda_2026.csv: 47 Nov 3, 2026 voters (32 counties,
     15 cities), 15 passed / 32 failed certified, ordinance
     statuses 5 adopted / 5 pending / 5 unknown, none collecting,
@@ -116,6 +120,24 @@ from local_gov_data import (  # noqa: E402
     render_local_gov_json,
 )
 from map_paths import MAP_PATHS_JSON_PATH, render_map_paths_json  # noqa: E402
+from meals_lodging_data import (  # noqa: E402
+    AS_OF as MEALS_LODGING_AS_OF,
+)
+from meals_lodging_data import (  # noqa: E402
+    MEALS_EXPLICIT_ZERO,
+    MEALS_LODGING_JSON_PATH,
+    MEALS_NOT_REPORTED,
+    MEALS_RANGE,
+    MEALS_REPORTED,
+    REGIONAL_TOT_COUNTS,
+    TOT_CHART_RANGE,
+    TOT_CHART_SHA256,
+    TOT_CHART_UPDATED,
+    TOT_EXPLICIT_ZERO,
+    TOT_LOCAL_KNOWN,
+    load_meals_lodging_rows,
+    render_meals_lodging_json,
+)
 from referenda_data import (  # noqa: E402
     AS_OF as REFERENDA_AS_OF,
 )
@@ -304,6 +326,7 @@ def validate() -> list[str]:
     errors.extend(_validate_general_fund())
     errors.extend(_validate_regional_authorities(rows))
     errors.extend(_validate_referenda(rows))
+    errors.extend(_validate_meals_lodging(rows))
     summary = render_detail_summary_json(
         load_locality_rows(),
         load_division_rows(),
@@ -457,6 +480,17 @@ def _validate_source_metadata() -> list[str]:
         errors.append(
             "source_metadata referenda_2026 != referenda_data constants"
         )
+    meals_lodging = metadata.get("meals_lodging", {})
+    if (
+        meals_lodging.get("as_of") != MEALS_LODGING_AS_OF
+        or meals_lodging.get("tot_chart_updated") != TOT_CHART_UPDATED
+        or meals_lodging.get("tot_chart_sha256") != TOT_CHART_SHA256
+        or meals_lodging.get("meals_reported") != MEALS_REPORTED
+        or meals_lodging.get("meals_not_reported") != MEALS_NOT_REPORTED
+    ):
+        errors.append(
+            "source_metadata meals_lodging != meals_lodging_data constants"
+        )
     schools_meta = metadata.get("schools", {})
     if not schools_meta.get("nces_ccd_year") or not schools_meta.get(
         "nutrition_eligibility_date"
@@ -528,6 +562,90 @@ def _validate_referenda(rate_rows: list[dict]) -> list[str]:
     washington = next(r for r in rows if r["slug"] == "washington-county")
     if washington["election_date"] != "2027-04-06":
         errors.append("Washington County election date changed")
+    return errors
+
+
+
+def _validate_meals_lodging(rate_rows: list[dict]) -> list[str]:
+    errors: list[str] = []
+    rows = load_meals_lodging_rows()
+    if (
+        not MEALS_LODGING_JSON_PATH.exists()
+        or MEALS_LODGING_JSON_PATH.read_text(encoding="utf-8")
+        != render_meals_lodging_json(rows)
+    ):
+        errors.append(
+            "data/meals_lodging.json is stale; "
+            "run python3 tools/build_data.py"
+        )
+    sales = {r["slug"]: r["combined_rate"] for r in rate_rows}
+    if len(rows) != 133 or {r["slug"] for r in rows} != set(sales):
+        errors.append("meals_lodging.csv must resolve all 133 slugs")
+    reported = [r for r in rows if r["meals_reported"] == "yes"]
+    if len(reported) != MEALS_REPORTED:
+        errors.append(f"meals reported {len(reported)} != {MEALS_REPORTED}")
+    if len(rows) - len(reported) != MEALS_NOT_REPORTED:
+        errors.append("meals not-reported count changed")
+    if sum(r["meals_rate"] == 0 for r in rows) != MEALS_EXPLICIT_ZERO:
+        errors.append("meals explicit-zero count changed")
+    if sum(r["tot_chart_rate"] == 0 for r in rows) != TOT_EXPLICIT_ZERO:
+        errors.append("TOT explicit-zero count changed")
+    if sum(r["tot_local_rate"] is not None for r in rows) != TOT_LOCAL_KNOWN:
+        errors.append("TOT local-known count changed")
+    regional = Counter(
+        str(int(r["tot_regional_rate"])) for r in rows
+    )
+    if dict(regional) != REGIONAL_TOT_COUNTS:
+        errors.append(f"regional TOT counts {dict(regional)}")
+    meals_values = [r["meals_rate"] for r in reported]
+    if (min(meals_values), max(meals_values)) != MEALS_RANGE:
+        errors.append("meals reported range changed")
+    chart_values = [r["tot_chart_rate"] for r in rows]
+    if (min(chart_values), max(chart_values)) != TOT_CHART_RANGE:
+        errors.append("TOT chart range changed")
+    for row in rows:
+        slug = row["slug"]
+        # Blank means not reported, never zero.
+        if (row["meals_rate"] is None) != (row["meals_reported"] == "no"):
+            errors.append(f"{slug}: meals blank/reported mismatch")
+        if row["meals_reported"] == "yes" and not row["meals_source"]:
+            errors.append(f"{slug}: meals reported without source")
+        if row["tot_reported"] != "yes" or row["tot_chart_rate"] is None:
+            errors.append(f"{slug}: TOT must be reported for all 133")
+        if row["locality_type"] == "county" and row["meals_rate"] is not None \
+                and row["meals_rate"] > 6:
+            errors.append(f"{slug}: county meals above 6% cap (58.1-3833)")
+        expected_meal = (
+            round(sales[slug] + row["meals_rate"], 4)
+            if row["meals_rate"] is not None else None
+        )
+        if row["effective_meal_rate"] != expected_meal:
+            errors.append(f"{slug}: effective meal rate does not recompute")
+        expected_lodging = (
+            round(sales[slug] + row["tot_local_rate"]
+                  + row["tot_regional_rate"], 4)
+            if row["tot_local_rate"] is not None else None
+        )
+        if row["effective_lodging_rate"] != expected_lodging:
+            errors.append(f"{slug}: effective lodging rate does not recompute")
+        if row["bed_flat_per_night"] is None or row["bed_flat_per_night"] < 0:
+            errors.append(f"{slug}: bed flat must be a separate amount")
+    by_slug = {r["slug"]: r for r in rows}
+    examples = {
+        # slug: (meals, tot_local, regional, flat, eff_meal, eff_lodging)
+        "spotsylvania-county": (6, 11, 0, 0, 11.3, 16.3),
+        "fairfax-county": (4, 6, 3, 0, 10, 15),
+        "york-county": (6, 5, 0, 2, 13, 12),
+    }
+    for slug, expected in examples.items():
+        r = by_slug[slug]
+        got = (r["meals_rate"], r["tot_local_rate"],
+               r["tot_regional_rate"], r["bed_flat_per_night"],
+               r["effective_meal_rate"], r["effective_lodging_rate"])
+        if got != expected:
+            errors.append(f"{slug}: example stack {got} != {expected}")
+    if by_slug["manassas-park-city"]["tot_local_rate"] is not None:
+        errors.append("Manassas Park TOT split must stay unverified/blank")
     return errors
 
 
@@ -1205,6 +1323,7 @@ def main() -> int:
         "school capital APA/VDOE figures match their source CSVs and "
         "additional-tax profiles sum to the recorded cumulative; "
         "referenda 47 voted / 15 passed / 32 failed, none collecting; "
+        "meals reported 82/133 (blank not zero), TOT chart 133/133; "
         "regional authorities resolve 31 map localities with sourced "
         "distributions only; General Fund functions/service areas sum "
         "to the ACFR/RD451 "

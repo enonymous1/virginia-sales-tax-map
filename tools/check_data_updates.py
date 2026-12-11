@@ -59,6 +59,11 @@ metadata queries):
   removal flags) and the runbook carries the manual ordinance +
   Virginia Tax 2027 effective-date check. It never flips a
   locality to collecting on its own.
+* Meals + lodging: the Virginia Tax TOT rate chart Excel is
+  hashed (SHA-256) against the recorded file -- any republication
+  flags a full row re-profile -- and the Weldon Cooper excise
+  table URL is existence-probed. Meals vintages move yearly;
+  blank stays not reported, never zero.
 * Transportation: the SYIP ArcGIS FeatureServer summary layer
   reports editingInfo.lastEditDate, and a statistics query returns
   the project count and CURRENT_YEAR. Any of those moving means the
@@ -84,6 +89,7 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import re
 import sys
@@ -479,6 +485,28 @@ def compare_referenda_2026(recorded: dict, observed: dict) -> list[str]:
     return []
 
 
+def compare_meals_lodging(recorded: dict, observed: dict) -> list[str]:
+    changes = []
+    if observed["tot_chart_sha256"] != recorded["tot_chart_sha256"]:
+        changes.append(
+            "Virginia Tax TOT rate chart file changed (SHA-256 "
+            f"{observed['tot_chart_sha256'][:12]}... != recorded "
+            f"{recorded['tot_chart_sha256'][:12]}..., chart updated "
+            f"{recorded['tot_chart_updated']}): re-profile all 133 "
+            "rows plus town/conditional rows and footnotes by hand; "
+            "chart inclusion of regional TOT varies by row"
+        )
+    if observed["cooper_status"] != 200:
+        changes.append(
+            "Weldon Cooper meals/TOT excise table no longer returns "
+            f"200 (got {observed['cooper_status']}): check for the "
+            f"next Virginia Local Tax Rates vintage by hand "
+            f"(recorded {recorded['cooper_vintage']}); blank meals "
+            "stays not reported, never zero"
+        )
+    return changes
+
+
 def compare_bls_oews(recorded: dict, observed: dict) -> list[str]:
     if observed["latest_year"] != recorded["year"]:
         return [
@@ -659,6 +687,29 @@ RUNBOOKS = {
         "unresolved (120-day/first-of-month vs calendar-quarter "
         "conflict) until Virginia Tax publishes the date.",
     ],
+    "meals_lodging": [
+        "Download the Virginia Tax TOT rate chart Excel from "
+        "tax.virginia.gov/facts-figures; record its site-label "
+        "updated date, sheet-header as-of date, and SHA-256. "
+        "Re-profile: 133 county/city rows, town rows, conditional "
+        "rows (Richmond TID, Sandbridge), footnote flat bed taxes, "
+        "and which rows include regional TOT (3% Northern Virginia "
+        "58.1-1743(A)/1744, 1% six Hampton Roads district cities "
+        "58.1-1743(B) -- never infer from the sales-tax region).",
+        "Check Weldon Cooper Virginia Local Tax Rates for a newer "
+        "vintage; re-extract the meals excise table. Blank/absent "
+        "meals = not reported, never zero; keep locality-verified "
+        "overrides with effective dates and re-verify each one.",
+        "Re-extract into data/meals_lodging.csv; update constants "
+        "in tools/meals_lodging_data.py and meals_lodging in "
+        "data/source_metadata.json (hash, dates, counts) together; "
+        "regenerate JSON. VRLTA study is cross-check only.",
+        "Honesty checks: county meals cap 6% (58.1-3833), "
+        "city/town uncapped; county TOT uncapped with tourism "
+        "earmark band; flat bed tax never folded into a "
+        "percentage; town overlays noted, not modeled as county "
+        "rates; unverified TOT splits stay blank.",
+    ],
     "transportation": [
         "Re-download both SYIP layers (point summary + line) from "
         "the ArcGIS FeatureServer; dedupe by UPC preferring the "
@@ -682,6 +733,7 @@ SOURCE_LABELS = {
     "transportation": "Transportation — VDOT SYIP",
     "regional_authorities": "Regional authorities — HRTAC/NVTA/CVTA/Historic Triangle",
     "referenda_2026": "Nov 2026 referenda — ELECT + Virginia Tax",
+    "meals_lodging": "Meals + lodging — Virginia Tax TOT chart + Weldon Cooper",
     "taxable_sales": "Taxable sales — Virginia Tax by locality",
     "general_fund": "State General Fund — DOA ACFR + Comptroller RD451",
     "bls_oews": "Payroll wages — BLS OEWS Virginia statewide means",
@@ -709,6 +761,7 @@ def check_source(key: str, recorded: dict, fetch) -> dict:
         "general_fund": compare_general_fund,
         "regional_authorities": compare_regional_authorities,
         "referenda_2026": compare_referenda_2026,
+        "meals_lodging": compare_meals_lodging,
         "bls_oews": compare_bls_oews,
         "boundaries": compare_boundaries,
     }[key]
@@ -724,7 +777,7 @@ def run_checks(metadata: dict, fetchers: dict) -> tuple[int, list[dict]]:
         for key in (
             "schools", "local_government", "transportation",
             "taxable_sales", "general_fund", "regional_authorities",
-            "referenda_2026", "bls_oews", "boundaries",
+            "referenda_2026", "meals_lodging", "bls_oews", "boundaries",
         )
     ]
     statuses = {result["status"] for result in results}
@@ -743,7 +796,8 @@ def render_markdown(exit_code: int, results: list[dict]) -> str:
         lines.append(
             "No change: VDOE, APA, SYIP, taxable-sales, General "
             "Fund, regional-authority report URLs, referenda probe "
-            "URLs, BLS OEWS, and "
+            "URLs, meals/lodging TOT chart hash + Cooper table, "
+            "BLS OEWS, and "
             "Census boundary sources all match the "
             "vintages recorded in `data/source_metadata.json`."
         )
@@ -805,6 +859,14 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--referenda-status", type=int,
         help="offline HTTP status for recorded referenda probes",
+    )
+    parser.add_argument(
+        "--meals-lodging-sha256", type=str,
+        help="offline SHA-256 of the Virginia Tax TOT chart file",
+    )
+    parser.add_argument(
+        "--cooper-status", type=int,
+        help="offline HTTP status for the Weldon Cooper excise table",
     )
     parser.add_argument(
         "--census-status", type=int,
@@ -886,6 +948,20 @@ def main(argv: list[str] | None = None) -> int:
             statuses = {url: fetch_status(url) for url in urls}
         return {"probe_statuses": statuses}
 
+    def fetch_meals_lodging() -> dict:
+        recorded = metadata["meals_lodging"]
+        if args.meals_lodging_sha256 is not None:
+            digest = args.meals_lodging_sha256
+        else:
+            digest = hashlib.sha256(
+                fetch_bytes(recorded["tot_chart_url"])
+            ).hexdigest()
+        status = (
+            args.cooper_status if args.cooper_status is not None
+            else fetch_status(recorded["cooper_table_url"])
+        )
+        return {"tot_chart_sha256": digest, "cooper_status": status}
+
     def fetch_boundaries() -> dict:
         probe = (
             (lambda url: args.census_status)
@@ -908,6 +984,7 @@ def main(argv: list[str] | None = None) -> int:
             "general_fund": fetch_general_fund,
             "regional_authorities": fetch_regional_authorities,
             "referenda_2026": fetch_referenda,
+            "meals_lodging": fetch_meals_lodging,
             "bls_oews": fetch_bls,
             "boundaries": fetch_boundaries,
         },
