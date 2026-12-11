@@ -7,6 +7,17 @@ this project adheres to [Semantic Versioning](https://semver.org/).
 ## Unreleased
 
 ### Changed
+- Header-integrated sticky nav replaces the floating pill:
+  title, section nav, and theme in one 56px bar on desktop;
+  on mobile the title row scrolls away and only the nav row
+  stays pinned. Tagline and rates-checked line moved to a
+  non-sticky intro under the bar. Follow-the-money, detail,
+  compare, and definitions dialog buttons unified on one shared
+  action-button class (the strip's Follow $100 sat 3px lower
+  and wider than the same button in the detail card).
+  Cache-bust 20261211p.
+
+### Changed
 - Minimal reorganization for the grown page: panels reordered to
   reader order (How each rate is built → Referenda → Meals +
   lodging → Definitions → Sources; core explanation before folded

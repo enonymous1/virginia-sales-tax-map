@@ -1000,8 +1000,8 @@ def test_review_accessibility_and_polish():
     assert ".detail-actions { order: 3; }" in mobile
     assert ".detail-context { order: 4; }" in mobile
     # Cache-bust bumped with the markup/JS/CSS changes.
-    assert "style.css?v=20261211o" in INDEX
-    assert "app.js?v=20261211o" in INDEX
+    assert "style.css?v=20261211p" in INDEX
+    assert "app.js?v=20261211p" in INDEX
 
 
 def test_performance_lazy_layers():
@@ -1252,20 +1252,30 @@ def test_minimal_reorg_nav_order_and_entries():
         "map-section", "how-rates-work", "referenda",
         "meals-lodging", "definitions", "sources")]
     assert order == sorted(order), order
-    # Sticky pill section nav, mobile single-row horizontal scroll,
-    # scroll-margin keeps anchored headings clear of the bar,
-    # print hides the nav.
+    # Header-integrated sticky nav (title/nav/theme one bar;
+    # mobile pins only the nav row via negative top offset),
+    # intro tagline/freshness non-sticky, print hides nav+theme.
     nav = INDEX.split('class="section-nav"')[1].split("</nav>")[0]
     for href in ("#map-section", "#how-rates-work", "#referenda",
                  "#meals-lodging", "#definitions", "#sources"):
         assert f'href="{href}"' in nav, href
     assert 'aria-label="Page sections"' in INDEX
     nav_css = STYLE.rsplit("\n.section-nav {", 1)[1].split("}")[0]
-    assert "position: sticky" in nav_css
     assert "overflow-x: auto" in nav_css
     assert "flex-wrap" not in nav_css  # never a two-row block
-    assert "scroll-margin-top" in STYLE
-    assert ".section-nav { display: none; }" in STYLE
+    header_css = STYLE.split(".site-header {")[1].split("}")[0]
+    assert "position: sticky" in header_css
+    assert "top: -3.45rem" in STYLE  # mobile: nav row only pinned
+    assert INDEX.index('class="section-nav"') < INDEX.index("</header>")
+    assert INDEX.index('class="site-intro"') > INDEX.index("</header>")
+    assert "scroll-margin-top: 4rem" in STYLE
+    assert ".section-nav, .theme-picker { display: none; }" in STYLE
+    # One shared button class: explore strip, detail, compare, and
+    # definitions openers all match (no gf/flow duplicates, no
+    # stray margin-top misalignment).
+    assert "gf-open" not in INDEX and "flow-open" not in INDEX
+    assert ".gf-open" not in STYLE and ".flow-open" not in STYLE
+    assert INDEX.count('class="action-button"') == 12
     # Scrollspy is IntersectionObserver-only (no scroll listener),
     # nav clicks open folded panels even on a repeat hash.
     assert "initSectionNav" in APP_JS
@@ -1276,6 +1286,7 @@ def test_minimal_reorg_nav_order_and_entries():
     # second Follow opener explains itself with no locality picked.
     how = INDEX.split('id="how-rates-work"')[1].split('id="referenda"')[0]
     assert "explore-strip" in how
+    assert 'class="action-button"' in how
     assert "data-general-fund-open" in how
     assert 'id="flow-button-how"' in how
     assert 'buttonIds: ["flow-button", "flow-button-how"]' in APP_JS

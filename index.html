@@ -36,7 +36,7 @@
     } catch (e) { /* storage unavailable: Auto still applies */ }
   })();
 </script>
-<link rel="stylesheet" href="assets/style.css?v=20261211o">
+<link rel="stylesheet" href="assets/style.css?v=20261211p">
 <!-- Map-critical data starts downloading with the page instead of
      after app.js parses; full layer datasets stay lazy (dialogs). -->
 <link rel="preload" href="data/rates.json" as="fetch" crossorigin="anonymous">
@@ -48,13 +48,15 @@
 <a class="skip-link" href="#definitions">Skip to definitions</a>
 <header class="site-header">
   <div class="header-inner">
-    <div>
-      <h1>Virginia Sales Tax Map</h1>
-      <p class="tagline">General retail sales &amp; use tax rates for all 133 Virginia
-      counties and independent cities.</p>
-      <p class="freshness">Rates checked December 9, 2026 · Unofficial
-      reference — not tax advice.</p>
-    </div>
+    <h1>Virginia Sales Tax Map</h1>
+    <nav class="section-nav" aria-label="Page sections">
+      <a href="#map-section" aria-current="true">Map</a>
+      <a href="#how-rates-work">How rates work</a>
+      <a href="#referenda">Referenda</a>
+      <a href="#meals-lodging">Meals + lodging</a>
+      <a href="#definitions">Definitions</a>
+      <a href="#sources">Sources</a>
+    </nav>
     <div class="theme-picker">
       <button id="theme-button" type="button" aria-haspopup="menu" aria-expanded="false"
               aria-label="Theme: Auto" title="Theme: Auto">
@@ -73,16 +75,16 @@
   </div>
 </header>
 
-<main>
-  <nav class="section-nav" aria-label="Page sections">
-    <a href="#map-section" aria-current="true">Map</a>
-    <a href="#how-rates-work">How rates work</a>
-    <a href="#referenda">Referenda</a>
-    <a href="#meals-lodging">Meals + lodging</a>
-    <a href="#definitions">Definitions</a>
-    <a href="#sources">Sources</a>
-  </nav>
+<section class="site-intro" aria-label="About this map">
+  <div class="intro-inner">
+    <p class="tagline">General retail sales &amp; use tax rates for all 133 Virginia
+    counties and independent cities.</p>
+    <p class="freshness">Rates checked December 9, 2026 · Unofficial
+    reference — not tax advice.</p>
+  </div>
+</section>
 
+<main>
   <section class="controls" aria-label="Map controls">
     <div class="search-box">
       <label for="locality-search">Find a locality</label>
@@ -223,17 +225,17 @@
         <div class="detail-actions">
           <div class="detail-action-group" role="group" aria-label="Money">
             <span class="detail-action-label" aria-hidden="true">Money</span>
-            <button type="button" id="received-history-button" aria-haspopup="dialog">History FY21–25</button>
-            <button type="button" id="flow-button" aria-haspopup="dialog">Follow $100</button>
-            <button type="button" id="compare-button" aria-expanded="false"
+            <button type="button" id="received-history-button" class="action-button" aria-haspopup="dialog">History FY21–25</button>
+            <button type="button" id="flow-button" class="action-button" aria-haspopup="dialog">Follow $100</button>
+            <button type="button" id="compare-button" class="action-button" aria-expanded="false"
                     aria-controls="compare-panel">Compare…</button>
           </div>
           <div class="detail-action-group" role="group" aria-label="Locality">
             <span class="detail-action-label" aria-hidden="true">Locality</span>
-            <button type="button" id="school-button" aria-haspopup="dialog" hidden>Schools &amp; spending</button>
-            <button type="button" id="local-gov-button" aria-haspopup="dialog" hidden>Local government</button>
-            <button type="button" id="transportation-button" aria-haspopup="dialog" hidden>Transportation projects</button>
-            <button type="button" id="taxable-sales-button" aria-haspopup="dialog" hidden>Taxable sales</button>
+            <button type="button" id="school-button" class="action-button" aria-haspopup="dialog" hidden>Schools &amp; spending</button>
+            <button type="button" id="local-gov-button" class="action-button" aria-haspopup="dialog" hidden>Local government</button>
+            <button type="button" id="transportation-button" class="action-button" aria-haspopup="dialog" hidden>Transportation projects</button>
+            <button type="button" id="taxable-sales-button" class="action-button" aria-haspopup="dialog" hidden>Taxable sales</button>
           </div>
         </div>
       </div>
@@ -269,8 +271,8 @@
             </div>
           </div>
           <p class="compare-buttons">
-            <button type="button" id="compare-swap" hidden>Swap</button>
-            <button type="button" id="compare-clear-button" hidden>Clear comparison</button>
+            <button type="button" id="compare-swap" class="action-button" hidden>Swap</button>
+            <button type="button" id="compare-clear-button" class="action-button" hidden>Clear comparison</button>
           </p>
         </div>
       </div>
@@ -350,9 +352,9 @@
     </div>
     <div class="explore-strip" role="group" aria-label="Follow the money">
       <span class="explore-label">Follow the money</span>
-      <button type="button" class="gf-open" data-general-fund-open
+      <button type="button" class="action-button" data-general-fund-open
               aria-haspopup="dialog">State General Fund FY2025</button>
-      <button type="button" class="flow-open" id="flow-button-how"
+      <button type="button" class="action-button" id="flow-button-how"
               aria-haspopup="dialog">Follow $100</button>
       <span class="explore-note">General Fund is statewide; Follow $100
       uses the locality selected on the map (pick one first if none is
@@ -752,7 +754,7 @@
             previously quoted here: adopted operating spending is
             not audited total expenditures, and the two are not
             the same basis or scope.</p>
-            <p><button type="button" class="gf-open"
+            <p><button type="button" class="action-button"
               data-general-fund-open aria-haspopup="dialog">State
               General Fund FY2025 — functions &amp; service
               areas</button></p>
@@ -1201,6 +1203,6 @@
   </div>
 </div>
 
-<script src="assets/app.js?v=20261211o" defer></script>
+<script src="assets/app.js?v=20261211p" defer></script>
 </body>
 </html>

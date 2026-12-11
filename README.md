@@ -179,9 +179,11 @@ xychart-beta
   Virginia / 1% six Hampton Roads district cities (not the sales
   region), town overlay noted, platforms collect TOT since
   Oct 2022.
-- Page organization: sticky pill section nav (Map · How rates
-  work · Referenda · Meals + lodging · Definitions · Sources,
-  horizontal-scroll on mobile, scrollspy via IntersectionObserver),
+- Page organization: header-integrated sticky section nav
+  (title · Map · How rates work · Referenda · Meals + lodging ·
+  Definitions · Sources · theme in one bar; on mobile only the
+  nav row stays pinned, horizontal-scroll, scrollspy via
+  IntersectionObserver; tagline/freshness intro scrolls away),
   core explanation before the folded reference panels, General
   Fund + Follow $100 entry points in "How each rate is built",
   and detail dialog buttons grouped Money / Locality.
