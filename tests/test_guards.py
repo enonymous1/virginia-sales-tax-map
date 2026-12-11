@@ -108,3 +108,25 @@ def test_lazy_datasets_not_eagerly_loaded():
         assert app_js.count(f'"{name}"') == 1, name
     # Fiscal history refresh stays idle-scheduled, not on init path.
     assert "requestIdleCallback(() => renderFiscalHistory()" in app_js
+
+
+def test_modal_scroll_trap_css():
+    """Inner horizontal scrollers must chain vertical overscroll.
+
+    overflow-x:auto makes computed overflow-y auto, so a plain
+    overscroll-behavior:contain on .table-scroll/.flow-scroll
+    swallows vertical wheel/touch over diagrams/tables instead of
+    chaining to the modal. Split value contains x, chains y.
+    Modal/combobox keep full contain; page locks while modal open.
+    """
+    css = (REPO_ROOT / "assets" / "style.css").read_text(encoding="utf-8")
+    assert ".table-scroll, .flow-scroll { overscroll-behavior: contain auto; }" in css
+    assert ".combobox-listbox, .modal { overscroll-behavior: contain; }" in css
+    assert "html.modal-open, body.modal-open { overflow: hidden; }" in css
+    # No blanket contain rule may re-trap the inner scrollers.
+    for selector, body in re.findall(r"([^{}]+)\{([^{}]*)\}", css):
+        if "overscroll-behavior: contain;" in body:
+            assert ".table-scroll" not in selector, selector
+            assert ".flow-scroll" not in selector, selector
+    app_js = (REPO_ROOT / "assets" / "app.js").read_text(encoding="utf-8")
+    assert 'classList.toggle("modal-open"' in app_js

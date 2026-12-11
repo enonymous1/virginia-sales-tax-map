@@ -6,6 +6,18 @@ this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## 1.1.0 - 2026-12-10
 
+### Fixed
+
+- Modal scroll trap: inner horizontal scrollers (Follow-$100
+  diagram, data tables) carried `overscroll-behavior: contain`,
+  and `overflow-x: auto` makes computed `overflow-y` auto too, so
+  vertical wheel/touch over them was swallowed instead of chaining
+  to the modal -- the dialog felt stuck/unresponsive. They now use
+  the split value `contain auto` (contain horizontally, chain
+  vertically); modal/combobox keep full `contain`, and the page
+  behind is scroll-locked while a modal is open (restored on
+  button/backdrop/Escape close, no layout shift).
+
 ### Changed
 
 - Data-format pass (measured, gzip): the map now draws precomputed

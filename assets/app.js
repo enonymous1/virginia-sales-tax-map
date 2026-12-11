@@ -2959,18 +2959,33 @@ function openAccordionFor(target) {
 })();
 
 /* Shared modal behavior: Escape/backdrop close, focus trap that skips
-   links hidden inside closed <details>, focus return to the opener. */
+   links hidden inside closed <details>, focus return to the opener.
+   Page scroll is locked while any modal is open (refcounted, so
+   overlapping opens can't unlock early); every close path --
+   button, backdrop, Escape -- goes through close() and restores. */
+let openModalCount = 0;
+function setPageScrollLocked(locked) {
+  document.documentElement.classList.toggle("modal-open", locked);
+  document.body.classList.toggle("modal-open", locked);
+}
 function wireModal(backdrop, closeButton) {
   let opener = null;
   function close() {
+    if (backdrop.hidden) return;
     backdrop.hidden = true;
+    openModalCount = Math.max(0, openModalCount - 1);
+    if (openModalCount === 0) setPageScrollLocked(false);
     if (opener) opener.focus();
     opener = null;
   }
   function open(button) {
     opener = button;
     annotateExternalLinks(backdrop);
-    backdrop.hidden = false;
+    if (backdrop.hidden) {
+      backdrop.hidden = false;
+      openModalCount += 1;
+      setPageScrollLocked(true);
+    }
     closeButton.focus();
   }
   closeButton.addEventListener("click", close);

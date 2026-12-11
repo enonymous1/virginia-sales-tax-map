@@ -933,8 +933,8 @@ def test_review_accessibility_and_polish():
     assert ".detail-actions { order: 3; }" in mobile
     assert ".detail-context { order: 4; }" in mobile
     # Cache-bust bumped with the markup/JS/CSS changes.
-    assert "style.css?v=20261211a" in INDEX
-    assert "app.js?v=20261211a" in INDEX
+    assert "style.css?v=20261211b" in INDEX
+    assert "app.js?v=20261211b" in INDEX
 
 
 def test_performance_lazy_layers():

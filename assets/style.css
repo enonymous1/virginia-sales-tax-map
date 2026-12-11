@@ -98,8 +98,19 @@ html {
 .combobox-listbox, .modal, .table-scroll, .flow-scroll {
   scrollbar-width: thin;
   scrollbar-color: var(--scrollbar-thumb) transparent;
-  overscroll-behavior: contain;
 }
+/* Modal/combobox contain overscroll so the page behind never moves.
+   Inner horizontal scrollers must NOT: overflow-x:auto makes
+   computed overflow-y auto too, so plain `contain` swallows
+   vertical wheel/touch over diagrams/tables with no chaining to
+   the modal (the scroll trap). Split value: contain horizontally,
+   chain vertically. */
+.combobox-listbox, .modal { overscroll-behavior: contain; }
+.table-scroll, .flow-scroll { overscroll-behavior: contain auto; }
+/* Page scroll lock while a modal is open (wireModal toggles the
+   class on <html> and <body>). scrollbar-gutter:stable above keeps
+   the gutter reserved, so locking causes no layout shift. */
+html.modal-open, body.modal-open { overflow: hidden; }
 html::-webkit-scrollbar,
 .combobox-listbox::-webkit-scrollbar,
 .modal::-webkit-scrollbar,
