@@ -1,6 +1,6 @@
 # Workflows
 
-Six GitHub Actions workflows live in `.github/workflows/`. Every action
+Seven GitHub Actions workflows live in `.github/workflows/`. Every action
 below was verified against its real repository and current major version
 before shipping (checked 2026-12-09).
 

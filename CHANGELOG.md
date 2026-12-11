@@ -36,6 +36,15 @@ this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- Automation additions: monthly external-link checker
+  (`tools/check_links.py`, stdlib only; doe.virginia.gov's
+  datacenter-IP 403 is allowlisted as verify-by-hand) opening one
+  tracking issue on breakage, and the data-refresh watcher now
+  also existence-probes the next BLS OEWS May wage table and
+  Census cartographic boundary file, with NCES CCD and VDOE
+  nutrition eligibility as explicit schools sub-checks; all
+  vintages recorded in `data/source_metadata.json` and
+  validator-checked against the code constants.
 - CI guards: the visible "Rates checked" date must match
   `data/rates.csv` checked_at everywhere it appears and stay under
   120 days old (quarterly human re-verification even when the

@@ -3,8 +3,10 @@ name: Check for data updates
 # Monthly watcher for newer vintages of the annual context layers:
 # VDOE Superintendent's Annual Report (schools), APA Comparative
 # Report (local government), the VDOT SYIP dataset
-# (transportation), and Virginia Tax taxable sales by locality
-# (CKAN catalog). The checker (tools/check_data_updates.py)
+# (transportation), Virginia Tax taxable sales by locality
+# (CKAN catalog), BLS OEWS payroll wages, and Census boundaries
+# (next-year existence probes; NCES/nutrition ride the schools
+# checklist). The checker (tools/check_data_updates.py)
 # compares each live source with the vintage recorded in
 # data/source_metadata.json.
 #
@@ -37,7 +39,7 @@ concurrency:
 
 jobs:
   check:
-    name: Check VDOE / APA / SYIP source vintages
+    name: Check annual source vintages
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7

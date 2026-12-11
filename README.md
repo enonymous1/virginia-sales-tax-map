@@ -264,10 +264,15 @@ report, parses its Tables 4.1/4.3, and opens a tracking issue with
 the proposed fiscal-history row; it never edits figures itself — see
 [docs/updating-fiscal-data.md](docs/updating-fiscal-data.md). A
 third workflow checks monthly for newer vintages of the annual
-context layers (VDOE schools, APA local government, VDOT SYIP
-transportation, Virginia Tax taxable sales) against `data/source_metadata.json` and opens a
-tracking issue with the refresh checklist; it never edits figures
-itself — see [docs/updating-data.md](docs/updating-data.md).
+context layers (VDOE schools with NCES/nutrition sub-checks, APA
+local government, VDOT SYIP transportation, Virginia Tax taxable
+sales, BLS OEWS payroll wages, Census boundaries) against
+`data/source_metadata.json` and opens a tracking issue with the
+refresh checklist; it never edits figures itself — see
+[docs/updating-data.md](docs/updating-data.md). A fourth monthly
+workflow checks every external link in the page, README, and docs
+for rot (bot-blocked official hosts are verify-by-hand, not
+breakage).
 Workflows (CI, split validate/build/deploy Pages, tag releases) are
 documented in [docs/workflows.md](docs/workflows.md).
 

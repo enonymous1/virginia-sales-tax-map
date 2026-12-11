@@ -32,6 +32,15 @@ metadata queries):
   informational only. The
   recorded year's dataset metadata_modified moving also flags a
   re-publication worth checking.
+* BLS OEWS wages (payroll-estimate statewide tier): the May
+  release URL for the year after the recorded vintage is probed;
+  HTTP 200 means a newer wage table exists, 404 means not yet.
+* Census boundaries: the cartographic boundary zip URL for the
+  year after the recorded vintage is probed the same way (the
+  file rarely changes Virginia shapes, but the check is one HEAD).
+* NCES CCD directory and VDOE nutrition eligibility ride along
+  with the schools refresh; they are explicit checklist sub-checks
+  in the schools runbook, with vintages recorded in the metadata.
 * Transportation: the SYIP ArcGIS FeatureServer summary layer
   reports editingInfo.lastEditDate, and a statistics query returns
   the project count and CURRENT_YEAR. Any of those moving means the
@@ -92,6 +101,11 @@ TAXABLE_SALES_CKAN_URL = (
     "https://data.virginia.gov/api/3/action/package_search"
     "?q=name:taxable-sales-data-by-locality-year-*&rows=100"
 )
+BLS_OEWS_URL_TEMPLATE = "https://www.bls.gov/oes/{year}/may/oessrcst.htm"
+CENSUS_BOUNDARY_URL_TEMPLATE = (
+    "https://www2.census.gov/geo/tiger/GENZ{year}/shp/"
+    "cb_{year}_us_county_500k.zip"
+)
 SYIP_FEATURESERVER_URL = (
     "https://services.arcgis.com/p5v98VHDX9Atv3l7/arcgis/rest/"
     "services/SYIP_Approved_Projects/FeatureServer"
@@ -132,6 +146,42 @@ def fetch_bytes(url: str) -> bytes:
             if attempt == 0:
                 time.sleep(5)
     raise FetchError(f"could not fetch {url}: {last_error}")
+
+
+def fetch_status(url: str) -> int:
+    """HEAD probe returning the HTTP status (404 is an answer)."""
+    if not url.startswith("https://"):
+        raise FetchError(f"refusing non-HTTPS URL: {url}")
+    last_error: Exception | None = None
+    for attempt in range(2):
+        request = urllib.request.Request(  # noqa: S310 - HTTPS enforced
+            url, method="HEAD", headers={"User-Agent": USER_AGENT}
+        )
+        try:
+            with urllib.request.urlopen(  # noqa: S310
+                request, timeout=TIMEOUT_SECONDS
+            ) as response:
+                return response.status
+        except urllib.error.HTTPError as error:
+            return error.code
+        except (urllib.error.URLError, TimeoutError, OSError) as error:
+            last_error = error
+            if attempt == 0:
+                time.sleep(5)
+    raise FetchError(f"could not probe {url}: {last_error}")
+
+
+def probe_next_year(recorded_year: int, url_template: str, probe) -> dict:
+    """Observed vintage from an existence probe of recorded+1."""
+    next_year = recorded_year + 1
+    status = probe(url_template.format(year=next_year))
+    if status == 200:
+        return {"latest_year": next_year, "probe_status": status}
+    if status == 404:
+        return {"latest_year": recorded_year, "probe_status": status}
+    raise FetchError(
+        f"existence probe for {next_year} returned HTTP {status}"
+    )
 
 
 def load_metadata(path: Path = METADATA_PATH) -> dict:
@@ -356,11 +406,38 @@ def compare_transportation(recorded: dict, observed: dict) -> list[str]:
     return changes
 
 
+def compare_bls_oews(recorded: dict, observed: dict) -> list[str]:
+    if observed["latest_year"] != recorded["year"]:
+        return [
+            f"BLS OEWS May {observed['latest_year']} state table is "
+            f"published; payroll wages record {recorded['vintage']}"
+        ]
+    return []
+
+
+def compare_boundaries(recorded: dict, observed: dict) -> list[str]:
+    if observed["latest_year"] != recorded["year"]:
+        return [
+            f"Census cartographic boundary file for "
+            f"{observed['latest_year']} is published; map records "
+            f"{recorded['year']}"
+        ]
+    return []
+
+
 RUNBOOKS = {
     "schools": [
         "Download the new year's Tables 1, 12, 13, 15, 17b, 18, 19 "
-        "(XLSX) from the VDOE page, plus the matching NCES CCD school "
-        "directory and VDOE School Nutrition eligibility report.",
+        "(XLSX) from the VDOE page.",
+        "Sub-check NCES CCD: download the matching school-year "
+        "Common Core of Data school directory (school counts) and "
+        "update nces_ccd_year in data/source_metadata.json; if the "
+        "new directory is not out yet, keep the recorded vintage "
+        "and say so in the refresh commit.",
+        "Sub-check nutrition: download the VDOE School Nutrition "
+        "free/reduced-price eligibility report for the matching "
+        "fall (Oct 31) and update nutrition_eligibility_date; "
+        "eligibility %, never meals served.",
         "Re-extract into data/school_divisions.csv (one row per "
         "operating division); re-check the 133-locality crosswalk in "
         "data/locality_schools.csv and EXPECTED_RELATIONSHIPS in "
@@ -407,6 +484,28 @@ RUNBOOKS = {
         "per-resident uses APA population, unavailable where the "
         "locality had not reported.",
     ],
+    "bls_oews": [
+        "Read the Virginia statewide mean annual wages for Bus "
+        "Drivers, School (53-3051) and Janitors and Cleaners "
+        "(37-2011) from the new May OEWS state table.",
+        "Update the statewide-tier wages + BLS_OEWS_VINTAGE/URL in "
+        "tools/school_data.py and bls_oews in "
+        "data/source_metadata.json together; regenerate JSON. "
+        "Statewide proxies, never division pay -- labels unchanged.",
+        "If bls.gov returned 403, the existence probe could not "
+        "tell published from unpublished (known bot block, verified "
+        "2026-12-11): open the next May OEWS state table in a "
+        "browser by hand; a 404 there means not yet released.",
+    ],
+    "boundaries": [
+        "Download the new cb_YYYY_us_county_500k.zip and rebuild "
+        "via tools/build_boundaries.py; diff Virginia shapes/"
+        "GEOIDs against the recorded file before replacing.",
+        "Honesty checks: 133 county-equivalents, 1:1 FIPS join to "
+        "rates.csv, Bedford City still absent; update boundaries "
+        "in data/source_metadata.json and the Census attribution "
+        "year on the page/README in the same commit.",
+    ],
     "transportation": [
         "Re-download both SYIP layers (point summary + line) from "
         "the ArcGIS FeatureServer; dedupe by UPC preferring the "
@@ -429,6 +528,8 @@ SOURCE_LABELS = {
     "local_government": "Local government — APA Comparative Report",
     "transportation": "Transportation — VDOT SYIP",
     "taxable_sales": "Taxable sales — Virginia Tax by locality",
+    "bls_oews": "Payroll wages — BLS OEWS Virginia statewide means",
+    "boundaries": "Boundaries — Census cartographic boundary file",
 }
 
 
@@ -449,6 +550,8 @@ def check_source(key: str, recorded: dict, fetch) -> dict:
         "local_government": compare_local_government,
         "transportation": compare_transportation,
         "taxable_sales": compare_taxable_sales,
+        "bls_oews": compare_bls_oews,
+        "boundaries": compare_boundaries,
     }[key]
     changes = comparer(recorded, observed)
     if changes:
@@ -460,7 +563,8 @@ def run_checks(metadata: dict, fetchers: dict) -> tuple[int, list[dict]]:
     results = [
         check_source(key, metadata[key], fetchers[key])
         for key in (
-            "schools", "local_government", "transportation", "taxable_sales"
+            "schools", "local_government", "transportation",
+            "taxable_sales", "bls_oews", "boundaries",
         )
     ]
     statuses = {result["status"] for result in results}
@@ -477,8 +581,8 @@ def render_markdown(exit_code: int, results: list[dict]) -> str:
     lines = ["# Annual data-refresh check", ""]
     if exit_code == EXIT_OK:
         lines.append(
-            "No change: VDOE, APA, SYIP, and taxable-sales sources "
-            "all match the "
+            "No change: VDOE, APA, SYIP, taxable-sales, BLS OEWS, "
+            "and Census boundary sources all match the "
             "vintages recorded in `data/source_metadata.json`."
         )
     for result in results:
@@ -524,6 +628,14 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--taxable-sales-file", type=Path, help="offline CKAN search JSON"
     )
+    parser.add_argument(
+        "--bls-status", type=int,
+        help="offline HTTP status for the next-year BLS probe",
+    )
+    parser.add_argument(
+        "--census-status", type=int,
+        help="offline HTTP status for the next-year Census probe",
+    )
     args = parser.parse_args(argv)
 
     try:
@@ -560,6 +672,28 @@ def main(argv: list[str] | None = None) -> int:
             payload = json.loads(fetch_bytes(TAXABLE_SALES_CKAN_URL))
         return parse_taxable_sales(payload)
 
+    def fetch_bls() -> dict:
+        probe = (
+            (lambda url: args.bls_status)
+            if args.bls_status is not None
+            else fetch_status
+        )
+        return probe_next_year(
+            metadata["bls_oews"]["year"], BLS_OEWS_URL_TEMPLATE, probe
+        )
+
+    def fetch_boundaries() -> dict:
+        probe = (
+            (lambda url: args.census_status)
+            if args.census_status is not None
+            else fetch_status
+        )
+        return probe_next_year(
+            metadata["boundaries"]["year"],
+            CENSUS_BOUNDARY_URL_TEMPLATE,
+            probe,
+        )
+
     exit_code, results = run_checks(
         metadata,
         {
@@ -567,6 +701,8 @@ def main(argv: list[str] | None = None) -> int:
             "local_government": fetch_apa,
             "transportation": fetch_syip,
             "taxable_sales": fetch_taxable_sales,
+            "bls_oews": fetch_bls,
+            "boundaries": fetch_boundaries,
         },
     )
     markdown = render_markdown(exit_code, results)

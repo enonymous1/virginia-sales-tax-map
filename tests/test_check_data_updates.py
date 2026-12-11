@@ -24,6 +24,7 @@ from check_data_updates import (  # noqa: E402
     parse_syip,
     parse_taxable_sales,
     parse_vdoe,
+    probe_next_year,
     run_checks,
 )
 
@@ -123,6 +124,10 @@ def _fetchers(
         "taxable_sales": lambda: parse_taxable_sales(
             taxable or TAXABLE_CURRENT
         ),
+        "bls_oews": lambda: probe_next_year(2025, "https://x/{year}", lambda u: 404),
+        "boundaries": lambda: probe_next_year(
+            2025, "https://x/{year}", lambda u: 404
+        ),
     }
 
 
@@ -133,6 +138,10 @@ def test_recorded_metadata_matches_datasets():
     assert METADATA["transportation"]["syip_last_year"] == 2032
     assert METADATA["taxable_sales"]["latest_calendar_year"] == 2025
     assert METADATA["taxable_sales"]["first_calendar_year"] == 2022
+    assert METADATA["bls_oews"]["vintage"] == "May 2025"
+    assert METADATA["boundaries"]["year"] == 2025
+    assert METADATA["schools"]["nces_ccd_year"] == "2024-25"
+    assert METADATA["schools"]["nutrition_eligibility_date"] == "2024-10-31"
 
 
 def test_parse_vdoe_newest_year_and_tables():
@@ -283,7 +292,42 @@ def test_main_offline_no_change(tmp_path, capsys):
             str(stats),
             "--taxable-sales-file",
             str(taxable),
+            "--bls-status",
+            "404",
+            "--census-status",
+            "404",
         ]
     )
     assert code == EXIT_OK
     assert "No change" in capsys.readouterr().out
+
+
+def test_probe_next_year_existence():
+    assert probe_next_year(2025, "https://x/{year}", lambda u: 404) == {
+        "latest_year": 2025,
+        "probe_status": 404,
+    }
+    assert probe_next_year(2025, "https://x/{year}", lambda u: 200)[
+        "latest_year"
+    ] == 2026
+    try:
+        probe_next_year(2025, "https://x/{year}", lambda u: 403)
+    except FetchError:
+        pass
+    else:
+        raise AssertionError("expected FetchError")
+
+
+def test_newer_bls_and_census_are_changes():
+    fetchers = _fetchers()
+    fetchers["bls_oews"] = lambda: probe_next_year(
+        2025, "https://x/{year}", lambda u: 200
+    )
+    fetchers["boundaries"] = lambda: probe_next_year(
+        2025, "https://x/{year}", lambda u: 200
+    )
+    exit_code, results = run_checks(METADATA, fetchers)
+    assert exit_code == EXIT_CHANGE
+    by_source = {r["source"]: r for r in results}
+    assert "May 2026" in by_source["bls_oews"]["changes"][0]
+    assert "2026" in by_source["boundaries"]["changes"][0]

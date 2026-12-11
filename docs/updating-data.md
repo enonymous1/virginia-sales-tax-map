@@ -41,9 +41,14 @@ if figures on the page changed.
   doe.virginia.gov bot-blocks some datacenter IPs with HTTP 403, so
   the scheduled run may land as a fetch failure — open the page in
   a browser and compare the newest section by hand.
+- **Sub-checks:** NCES Common Core of Data school directory
+  (recorded `nces_ccd_year`) and VDOE School Nutrition
+  free/reduced-price eligibility (recorded
+  `nutrition_eligibility_date`) refresh with the school year; if
+  either lags the VDOE tables, keep its recorded vintage and say
+  so in the refresh commit rather than mixing silently.
 - **Refresh:** download the new year's Tables 1, 12, 13, 15, 17b,
-  18, 19 (XLSX), the matching NCES Common Core of Data school
-  directory, and the VDOE School Nutrition free/reduced-price
+  18, 19 (XLSX), the matching NCES directory, and the nutrition
   eligibility report. Re-extract into `data/school_divisions.csv`
   (one row per operating division), re-check the 133-locality
   crosswalk in `data/locality_schools.csv` and
@@ -150,3 +155,30 @@ if figures on the page changed.
   next to the distribution dollars; per-resident uses APA
   population and stays unavailable for not-reported localities;
   ranks are computed, not published.
+
+## Payroll wages — BLS OEWS
+
+- **Watch:** existence probe of the next May release's Virginia
+  state table (`bls.gov/oes/<year>/may/oessrcst.htm`); 200 is the
+  signal, 404 means not yet published. Note bls.gov 403s
+  datacenter probes (verified 2026-12-11), so the scheduled run
+  may land as a fetch failure — open the next May table in a
+  browser by hand. Recorded vintage:
+  `bls_oews` in `data/source_metadata.json`, mirrored by
+  `BLS_OEWS_VINTAGE`/`BLS_OEWS_URL` in `tools/school_data.py`
+  (validator-enforced).
+- **Refresh:** update the two statewide-tier wages (53-3051 bus
+  drivers, 37-2011 janitors/cleaners) and the vintage constants
+  together, regenerate JSON. Statewide proxies, never division
+  pay; labels unchanged.
+
+## Boundaries — Census cartographic boundary file
+
+- **Watch:** existence probe of next year's
+  `cb_<year>_us_county_500k.zip`; recorded `boundaries.year`.
+- **Refresh:** rebuild via `tools/build_boundaries.py`, diff
+  Virginia shapes/GEOIDs first, keep the 133-locality 1:1 FIPS
+  join (Bedford City absent), and update the metadata + Census
+  attribution year in the same commit. Virginia shapes rarely
+  change; a no-op diff still bumps the recorded year only if the
+  file was actually re-extracted.

@@ -1,5 +1,18 @@
 {
-  "description": "Recorded source vintages for the annual context layers (schools, local government, transportation, taxable sales). tools/check_data_updates.py compares each live source against this file monthly and opens one tracking issue when a newer year, amended report, or dataset edit appears. Update this file in the same commit that refreshes a layer's CSVs; tools/validate_data.py checks it against the datasets. The watcher never edits data.",
+  "bls_oews": {
+    "dataset": "tools/school_data.py PAYROLL_ROLES (statewide tier)",
+    "source": "U.S. Bureau of Labor Statistics, Occupational Employment and Wage Statistics, Virginia statewide mean annual wages",
+    "source_url": "https://www.bls.gov/oes/2025/may/oessrcst.htm",
+    "vintage": "May 2025",
+    "year": 2025
+  },
+  "boundaries": {
+    "dataset": "data/virginia-localities.geojson",
+    "source": "U.S. Census Bureau Cartographic Boundary Files, cb_2025_us_county_500k (1:500,000, shoreline-clipped)",
+    "source_url": "https://www2.census.gov/geo/tiger/GENZ2025/shp/cb_2025_us_county_500k.zip",
+    "year": 2025
+  },
+  "description": "Recorded source vintages for the annual context layers (schools, local government, transportation, taxable sales) plus BLS OEWS payroll wages and Census boundaries. tools/check_data_updates.py compares each live source against this file monthly and opens one tracking issue when a newer year, amended report, or dataset edit appears. Update this file in the same commit that refreshes a layer's CSVs; tools/validate_data.py checks it against the datasets. The watcher never edits data.",
   "local_government": {
     "amended_date": "2026-10-05",
     "dataset": "data/local_government.csv",
@@ -16,6 +29,8 @@
     "also": "NCES Common Core of Data 2024-25 school directory; VDOE School Nutrition free/reduced-price eligibility, Oct 31 2024",
     "dataset": "data/school_divisions.csv + data/locality_schools.csv",
     "fiscal_year": 2025,
+    "nces_ccd_year": "2024-25",
+    "nutrition_eligibility_date": "2024-10-31",
     "school_year": "2024-2025",
     "source": "Virginia Department of Education Superintendent's Annual Report",
     "source_url": "https://www.doe.virginia.gov/data-policy-funding/data-reports/statistics-reports/superintendent-s-annual-report",

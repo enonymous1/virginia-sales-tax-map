@@ -75,6 +75,8 @@ from local_gov_data import (  # noqa: E402
     render_local_gov_json,
 )
 from school_data import (  # noqa: E402
+    BLS_OEWS_URL,
+    BLS_OEWS_VINTAGE,
     EXPECTED_RELATIONSHIPS,
     SCHOOL_JSON_PATH,
     SPEND_FIELDS,
@@ -249,6 +251,25 @@ def _validate_source_metadata() -> list[str]:
         errors.append(
             "source_metadata taxable_sales first_calendar_year != "
             "taxable_sales_data.FIRST_YEAR"
+        )
+    bls = metadata.get("bls_oews", {})
+    if bls.get("vintage") != BLS_OEWS_VINTAGE or bls.get("source_url") != BLS_OEWS_URL:
+        errors.append(
+            "source_metadata bls_oews vintage/url != school_data constants"
+        )
+    boundaries = metadata.get("boundaries", {})
+    if boundaries.get("year") != 2025 or "GENZ2025" not in boundaries.get(
+        "source_url", ""
+    ):
+        errors.append(
+            "source_metadata boundaries year/url != recorded 2025 file"
+        )
+    schools_meta = metadata.get("schools", {})
+    if not schools_meta.get("nces_ccd_year") or not schools_meta.get(
+        "nutrition_eligibility_date"
+    ):
+        errors.append(
+            "source_metadata schools missing NCES/nutrition sub-vintages"
         )
     return errors
 
