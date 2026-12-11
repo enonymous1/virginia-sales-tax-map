@@ -36,7 +36,7 @@
     } catch (e) { /* storage unavailable: Auto still applies */ }
   })();
 </script>
-<link rel="stylesheet" href="assets/style.css?v=20261211c">
+<link rel="stylesheet" href="assets/style.css?v=20261211d">
 <!-- Map-critical data starts downloading with the page instead of
      after app.js parses; full layer datasets stay lazy (dialogs). -->
 <link rel="preload" href="data/rates.json" as="fetch" crossorigin="anonymous">
@@ -78,7 +78,7 @@
   <section class="controls" aria-label="Map controls">
     <div class="search-box">
       <label for="locality-search">Find a locality</label>
-      <div class="combobox" id="locality-combobox">
+      <div class="combobox combobox-wide" id="locality-combobox">
         <div class="combobox-field">
           <input id="locality-search" type="text" role="combobox"
                  aria-expanded="false" aria-controls="locality-listbox"
@@ -931,6 +931,6 @@
   </div>
 </div>
 
-<script src="assets/app.js?v=20261211c" defer></script>
+<script src="assets/app.js?v=20261211d" defer></script>
 </body>
 </html>

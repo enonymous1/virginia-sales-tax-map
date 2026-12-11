@@ -6,6 +6,15 @@ this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## 1.1.0 - 2026-12-11
 
+### Changed
+
+- Primary locality combobox stretches full width with a
+  multicolumn menu (3 columns on desktop, 2 on tablet, 1 on
+  mobile; short result lists collapse to one column), grid
+  arrow-key navigation, and the same listbox semantics; the
+  compare picker stays single-column. README intro/grammar/
+  cross-reference fixes.
+
 ### Added
 
 - Automation additions: monthly external-link checker

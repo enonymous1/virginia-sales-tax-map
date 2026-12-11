@@ -7,7 +7,10 @@
 An interactive choropleth map of Virginia's general retail sales and use
 tax rates for all **133 localities** — 95 counties and 38 independent
 cities — colorized by combined rate, with the rate-component breakdown
-and definitions for every locality.
+and definitions for every locality, plus where the money goes:
+what each locality received, its schools and local-government
+spending, programmed transportation projects, and reported taxable
+sales, with compare-two and validated open datasets.
 
 **Live demo:** https://enonymous1.github.io/virginia-sales-tax-map/
 
@@ -30,7 +33,7 @@ but there was no clean statewide view of how the four combined rates —
 are distributed, or how each one is built from state, local, regional,
 and additional components. This map fills that gap, with the underlying
 dataset published alongside it — and then follows the money: what each
-locality received, what its schools and local government spend, and
+locality received, what its schools and local government spend,
 which transportation projects are programmed there, and how much
 taxable sales dealers report there.
 
@@ -51,8 +54,9 @@ xychart-beta
   Hampton Roads, Historic Triangle, additional-local-tax localities,
   general rate) that dim the rest, zoom, and announce the count.
 - Find a locality three ways, kept in sync: click/tap the map, a
-  custom search combobox (filter-as-you-type with rate chips, clear
-  button, full keyboard support), or the collapsible, filterable A–Z
+  custom search combobox (full-width, multicolumn menu on wider
+  viewports; filter-as-you-type with rate chips, clear button, full
+  keyboard support), or the collapsible, filterable A–Z
   index of all 133 localities. Shareable
   `?locality=spotsylvania-county` deep links (a bad slug shows a
   notice instead of failing silently).
@@ -60,7 +64,7 @@ xychart-beta
   Compare button: rate and stacked components, tax on $100,
   received dollars (latest year + five-year total), school
   counters and per-pupil figures, local-government spending, and
-  programmed transportation projects, and reported taxable sales,
+  programmed transportation projects, and reported taxable sales —
   with a Difference column,
   swap/clear controls, and both localities outlined on the map
   (solid vs dashed blue). Shareable as
@@ -153,7 +157,7 @@ xychart-beta
 | [`data/taxable_sales.json`](data/taxable_sales.json) | Generated from the taxable-sales CSVs for the taxable-sales dialog, loaded lazily on open (do not hand-edit) |
 | [`data/virginia-localities.geojson`](data/virginia-localities.geojson) | Canonical simplified locality boundaries (download; joined to rates on FIPS/GEOID) |
 | [`data/map_paths.json`](data/map_paths.json) | Generated precomputed SVG paths + bounding boxes the map actually draws, derived from the GeoJSON (do not hand-edit) |
-| [`data/detail_summary.json`](data/detail_summary.json) | Generated compact detail-strip counters for all 133 localities (latest received dollars, school/local-government/transportation/taxable-sales lines); the full layer JSONs below load lazily when a dialog opens (do not hand-edit) |
+| [`data/detail_summary.json`](data/detail_summary.json) | Generated compact detail-strip counters for all 133 localities (latest received dollars, school/local-government/transportation/taxable-sales lines); the full layer JSONs above load lazily when a dialog opens (do not hand-edit) |
 | [`data/source_metadata.json`](data/source_metadata.json) | Recorded vintages of the annual context layers (schools, local government, transportation, taxable sales, BLS OEWS wages, Census boundaries); the monthly data watcher diffs live sources against it |
 
 The CSVs and GeoJSON are the canonical open-data downloads. The
@@ -282,13 +286,15 @@ local government, VDOT SYIP transportation, Virginia Tax taxable
 sales, BLS OEWS payroll wages, Census boundaries) against
 `data/source_metadata.json` and opens a tracking issue with the
 refresh checklist; it never edits figures itself — see
-[docs/updating-data.md](docs/updating-data.md). A fourth monthly
-workflow checks monthly (17th) every external link in the page,
+[docs/updating-data.md](docs/updating-data.md). A fourth workflow
+checks monthly (17th) every external link in the page,
 README, and docs for rot; bot-blocked hosts (doe.virginia.gov,
 data.virginia.gov, bls.gov) are verify-by-hand, not breakage —
 see [docs/workflows.md](docs/workflows.md).
 Workflows (CI, split validate/build/deploy Pages, tag releases) are
-documented in [docs/workflows.md](docs/workflows.md).
+documented in [docs/workflows.md](docs/workflows.md). Contributions
+welcome — see [CONTRIBUTING.md](CONTRIBUTING.md); security reports
+go through [SECURITY.md](SECURITY.md).
 
 ## License
 

@@ -2451,7 +2451,8 @@ const REGION_SHORT_LABELS = {
    and the compare picker. getSelectedSlug is the slug this box
    checkmarks/syncs to; onChoose/onClear are the instance's actions. */
 function createCombobox({ boxId, inputId, listboxId, toggleId, clearId,
-    statusId, optionPrefix, getSelectedSlug, onChoose, onClear }) {
+    statusId, optionPrefix, getSelectedSlug, onChoose, onClear,
+    multicolumn = false }) {
   const box = document.getElementById(boxId);
   const input = document.getElementById(inputId);
   const listbox = document.getElementById(listboxId);
@@ -2461,6 +2462,35 @@ function createCombobox({ boxId, inputId, listboxId, toggleId, clearId,
   let filtered = localities;
   let activeIndex = -1;
   let isOpen = false;
+  let lastQuery = "";
+
+  // Multicolumn primary menu (compare picker stays single-column):
+  // 3 columns >=64rem, 2 at 48-64rem, 1 below; <=8 results
+  // collapse to one column so short lists don't sprawl. The
+  // matchMedia breakpoints mirror style.css exactly so the JS
+  // arrow-key step and the CSS grid never disagree.
+  const mqThreeCol = window.matchMedia("(min-width: 64rem)");
+  const mqTwoCol = window.matchMedia("(min-width: 48rem)");
+  function columnCount() {
+    if (!multicolumn || filtered.length <= 8) return 1;
+    if (mqThreeCol.matches) return 3;
+    if (mqTwoCol.matches) return 2;
+    return 1;
+  }
+  function syncColumns() {
+    const cols = columnCount();
+    listbox.classList.toggle("is-multicolumn", cols > 1);
+    listbox.dataset.columns = String(cols);
+    return cols;
+  }
+  if (multicolumn) {
+    const onBreakpointChange = () => {
+      syncColumns();
+      if (isOpen) scrollActiveIntoList();
+    };
+    mqThreeCol.addEventListener("change", onBreakpointChange);
+    mqTwoCol.addEventListener("change", onBreakpointChange);
+  }
 
   function highlightedName(loc, query) {
     const name = loc.locality;
@@ -2506,7 +2536,7 @@ function createCombobox({ boxId, inputId, listboxId, toggleId, clearId,
         `<span class="combobox-check" aria-hidden="true"></span>` +
         `<span class="combobox-name">${escapeHtml(loc.locality)}</span>` +
         `<span class="combobox-meta">` +
-        `<span class="combobox-region">${REGION_SHORT_LABELS[loc.region]}</span>` +
+        `<span class="combobox-region${loc.region === "general" ? " combobox-region-general" : ""}">${REGION_SHORT_LABELS[loc.region]}</span>` +
         `<span class="combobox-rate"><span class="combobox-dot swatch-${tier}" ` +
         `aria-hidden="true"></span>${formatRate(loc.combined_rate)}</span>` +
         `</span>`;
@@ -2539,7 +2569,9 @@ function createCombobox({ boxId, inputId, listboxId, toggleId, clearId,
     }
   }
   function render(query) {
+    lastQuery = query;
     buildRows();
+    syncColumns();
     const visible = new Set(filtered.map((loc) => loc.slug));
     const orderKey = filtered.map((loc) => loc.slug).join(",");
     const reorder = orderKey !== lastOrderKey;
@@ -2712,17 +2744,24 @@ function createCombobox({ boxId, inputId, listboxId, toggleId, clearId,
     if (event.key === "ArrowDown") {
       event.preventDefault();
       if (!isOpen) open();
-      else setActive(activeIndex + 1);
+      else setActive(activeIndex + columnCount());
     } else if (event.key === "ArrowUp") {
       event.preventDefault();
       if (!isOpen) open();
-      else setActive(activeIndex - 1);
+      else setActive(activeIndex - columnCount());
+    } else if (event.key === "ArrowRight" && isOpen && multicolumn) {
+      event.preventDefault();
+      setActive(activeIndex + 1);
+    } else if (event.key === "ArrowLeft" && isOpen && multicolumn) {
+      event.preventDefault();
+      setActive(activeIndex - 1);
     } else if (event.key === "PageDown" && isOpen) {
       event.preventDefault();
-      setActive(Math.min(activeIndex + 10, filtered.length - 1));
+      setActive(Math.min(
+        activeIndex + 10 * columnCount(), filtered.length - 1));
     } else if (event.key === "PageUp" && isOpen) {
       event.preventDefault();
-      setActive(Math.max(activeIndex - 10, 0));
+      setActive(Math.max(activeIndex - 10 * columnCount(), 0));
     } else if (event.key === "Home" && isOpen) {
       event.preventDefault();
       setActive(0);
@@ -2803,6 +2842,7 @@ function initCombobox() {
     clearId: "locality-clear",
     statusId: "locality-search-status",
     optionPrefix: "locality",
+    multicolumn: true,
     getSelectedSlug: () => selectedSlug,
     onChoose: (loc) => selectLocality(loc.slug, { focusDetail: true }),
     onClear: () => clearSelection(),

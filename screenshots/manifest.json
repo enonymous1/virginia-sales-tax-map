@@ -7,7 +7,7 @@
       "viewport": "1440x1560 viewport, cropped to 1440x1540",
       "theme": "dark",
       "page": "/?locality=spotsylvania-county",
-      "sha256": "9b0d604a6c5d28436ed1181409573d4ebd1a094115099cb0b2b6a72f06685bbb",
+      "sha256": "0b31a56bed71c399c57d456bb8ec6e9197ec60f38a249fda42a13d77513eb1b7",
       "bytes": 308851,
       "captured_at": "2026-12-11"
     },
@@ -16,7 +16,7 @@
       "viewport": "1440x1560 viewport, cropped to 1440x1540",
       "theme": "light",
       "page": "/?locality=spotsylvania-county",
-      "sha256": "e21ce81efb6fa1d078f43d424b238961359b954842c733ecd2ee5ff1689fcce5",
+      "sha256": "f801f40f50ac9d2611b054e3dbe7071436e014c3e5f1a39897322c7d9e60bf80",
       "bytes": 294309,
       "captured_at": "2026-12-11"
     },

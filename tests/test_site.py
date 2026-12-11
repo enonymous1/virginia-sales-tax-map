@@ -304,6 +304,23 @@ def test_locality_search_is_custom_combobox_not_datalist():
         'window.location.pathname',
     ):
         assert token in APP_JS, token
+    # Primary combobox is full-width multicolumn; compare stays
+    # single-column. CSS grid breakpoints and JS matchMedia must
+    # agree, <=8 results collapse, listbox semantics retained.
+    assert 'class="combobox combobox-wide" id="locality-combobox"' in INDEX
+    assert ".combobox-wide { width: 100%; }" in STYLE
+    assert "grid-template-columns: repeat(3, minmax(0, 1fr))" in STYLE
+    assert "grid-template-columns: repeat(2, minmax(0, 1fr))" in STYLE
+    assert ".combobox-region-general { display: none; }" in STYLE
+    assert 'window.matchMedia("(min-width: 64rem)")' in APP_JS
+    assert 'window.matchMedia("(min-width: 48rem)")' in APP_JS
+    assert "filtered.length <= 8" in APP_JS
+    assert "multicolumn: true" in APP_JS
+    assert APP_JS.count("multicolumn: true") == 1
+    assert '"ArrowRight" && isOpen && multicolumn' in APP_JS
+    assert '"ArrowLeft" && isOpen && multicolumn' in APP_JS
+    assert "activeIndex + columnCount()" in APP_JS
+    assert "10 * columnCount()" in APP_JS
     # Cache-busted asset URLs so a stale stylesheet can't strand the
     # new markup unstyled (chevron outside the input).
     assert 'assets/style.css?v=' in INDEX
@@ -933,8 +950,8 @@ def test_review_accessibility_and_polish():
     assert ".detail-actions { order: 3; }" in mobile
     assert ".detail-context { order: 4; }" in mobile
     # Cache-bust bumped with the markup/JS/CSS changes.
-    assert "style.css?v=20261211c" in INDEX
-    assert "app.js?v=20261211c" in INDEX
+    assert "style.css?v=20261211d" in INDEX
+    assert "app.js?v=20261211d" in INDEX
 
 
 def test_performance_lazy_layers():

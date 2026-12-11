@@ -278,12 +278,17 @@ main {
 /* Custom locality combobox (AdminLTE/Bootstrap dropdown + list-group
    pattern, adapted — no framework). Replaces the native datalist
    popup, which Chrome renders full-height and unstyled. The menu is
-   anchored to the input, matches its width, and caps at ~8 rows. */
+   anchored to the input and matches its width. The primary search
+   stretches full width with a multicolumn menu (3/2/1 columns by
+   viewport, collapsing to one column for <=8 results); the compare
+   picker stays a single-column 24rem box. */
 .controls { position: relative; z-index: 5; }
 .combobox {
   position: relative;
   width: min(24rem, calc(100vw - 2.5rem));
 }
+.search-box { flex: 1 1 100%; min-width: 0; }
+.combobox-wide { width: 100%; }
 .combobox-field { position: relative; }
 .combobox input {
   display: block;
@@ -349,6 +354,32 @@ main {
   box-shadow: var(--shadow);
   z-index: 40;
 }
+.combobox-listbox[hidden] { display: none; }
+/* Multicolumn primary menu: JS adds .is-multicolumn only when the
+   viewport breakpoint and result count (>8) call for it, keeping
+   the CSS grid and the JS column count (matchMedia, same
+   breakpoints) in sync. */
+.combobox-wide .combobox-listbox.is-multicolumn {
+  display: grid;
+  gap: 0.15rem 0.5rem;
+  max-height: calc(8 * 3.55rem + 0.6rem); /* 8 real rows (~57px) x 3 cols */
+}
+@media (min-width: 48rem) {
+  .combobox-wide .combobox-listbox.is-multicolumn {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 64rem) {
+  .combobox-wide .combobox-listbox.is-multicolumn {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  /* "General rate" is the unmarked default; hiding it in the
+     3-column menu leaves room for long locality names. Named
+     regions stay. */
+  .combobox-wide .combobox-listbox.is-multicolumn
+    .combobox-region-general { display: none; }
+}
+.combobox-empty { grid-column: 1 / -1; }
 .combobox-option {
   display: flex;
   align-items: center;
