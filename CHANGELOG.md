@@ -7,6 +7,23 @@ this project adheres to [Semantic Versioning](https://semver.org/).
 ## Unreleased
 
 ### Changed
+- Minimal reorganization for the grown page: panels reordered to
+  reader order (How each rate is built → Referenda → Meals +
+  lodging → Definitions → Sources; core explanation before folded
+  reference), sticky pill section nav (Map · How rates work ·
+  Referenda · Meals + lodging · Definitions · Sources;
+  single-row horizontal scroll on mobile, IntersectionObserver
+  scrollspy with aria-current, scroll-margin on anchored
+  sections, hidden in print, nav clicks open folded panels),
+  State General Fund + Follow $100 entry strip in "How each rate
+  is built" (GF was buried in a collapsed definitions accordion;
+  Follow $100 was detail-only and now explains itself when no
+  locality is selected), and detail dialog buttons grouped
+  Money (History / Follow $100 / Compare) / Locality (Schools /
+  Local government / Transportation / Taxable sales) with visible
+  labels. No data or URL changes. Cache-bust 20261211o.
+
+### Changed
 - Referenda tracker and meals + lodging panels are now foldable
   accordions like Definitions/Sources: collapsed by default with
   headline counts in the summary (47 voted · 15 passed · 5 adopted;

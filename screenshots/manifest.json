@@ -7,8 +7,8 @@
       "viewport": "1440x1560 viewport, cropped to 1440x1540",
       "theme": "dark",
       "page": "/?locality=spotsylvania-county",
-      "sha256": "0b31a56bed71c399c57d456bb8ec6e9197ec60f38a249fda42a13d77513eb1b7",
-      "bytes": 308851,
+      "sha256": "704dbaacaeedf6932e63d8d3619a858945f67bfa20d00d09eeaab9d4379a0689",
+      "bytes": 309686,
       "captured_at": "2026-12-11"
     },
     {
@@ -16,8 +16,8 @@
       "viewport": "1440x1560 viewport, cropped to 1440x1540",
       "theme": "light",
       "page": "/?locality=spotsylvania-county",
-      "sha256": "f801f40f50ac9d2611b054e3dbe7071436e014c3e5f1a39897322c7d9e60bf80",
-      "bytes": 294309,
+      "sha256": "28ca4ee3d5b071c084954cf209ac64b057f17f84259ef1ecd883d50d7f48606f",
+      "bytes": 294681,
       "captured_at": "2026-12-11"
     },
     {
@@ -25,8 +25,8 @@
       "viewport": "390x844",
       "theme": "dark",
       "page": "/?locality=spotsylvania-county",
-      "sha256": "1f2148379a50669a7a2a3c42d7abf85e51f54620ce1bb276cbcba13bae72f193",
-      "bytes": 67842,
+      "sha256": "2b67b34a48a38a72c12ffb9f0793aa90c3054f675471fc4b7168f8af26020dcb",
+      "bytes": 67331,
       "captured_at": "2026-12-11"
     },
     {
@@ -34,8 +34,8 @@
       "viewport": "390x844",
       "theme": "light",
       "page": "/?locality=spotsylvania-county",
-      "sha256": "b26a2885a3d7df174eecf763d815110d05e3436103511c4f5a1dd6abb802b608",
-      "bytes": 66187,
+      "sha256": "6b648e6f9bb4fd1bdda1581009fabb5acfb65727323b15b098d71977c8f424a5",
+      "bytes": 66062,
       "captured_at": "2026-12-11"
     },
     {
@@ -43,8 +43,8 @@
       "viewport": "796x844 composite of mobile-dark + mobile-light, 16px gap",
       "theme": "dark + light",
       "page": "/?locality=spotsylvania-county",
-      "sha256": "205ed5a85e1442fb43830685a1a22ce280955b2d7e6ca75c4fb91ca351292945",
-      "bytes": 142763,
+      "sha256": "8e3273133ed76c589802eebe08680285eb75b322849c44856487578e96fbd2f9",
+      "bytes": 141940,
       "captured_at": "2026-12-11"
     },
     {
@@ -52,8 +52,8 @@
       "viewport": "1440x1200",
       "theme": "dark",
       "page": "/?locality=spotsylvania-county&compare=york-county",
-      "sha256": "7811b240196ce3cbcd538f18c2a7c8c81eb1c9cd8086ab8f776a9d7541a24866",
-      "bytes": 235657,
+      "sha256": "dc92dfe0591fb564a372859203e6f92c43226367ff4e1afa775e7add85c44f45",
+      "bytes": 232775,
       "captured_at": "2026-12-11"
     }
   ]

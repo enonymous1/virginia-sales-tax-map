@@ -382,7 +382,8 @@ def test_horizontal_detail_strip_and_themed_scrollbars():
     for cls in ("detail-rate-col", "detail-context", "detail-actions"):
         assert cls in INDEX, cls
     # Actions row holds all five modal buttons.
-    actions = INDEX.split('class="detail-actions"')[1].split("</p>")[0]
+    actions = INDEX.split('class="detail-actions"')[1].split(
+        'class="compare-card"')[0]
     for btn in (
         "received-history-button", "school-button", "local-gov-button",
         "transportation-button", "flow-button",
@@ -826,7 +827,7 @@ def test_bottom_accordions():
     assert 'id="accordion-expand-all"' in INDEX
     assert 'id="accordion-collapse-all"' in INDEX
     assert "Expand all" in INDEX and "Collapse all" in INDEX
-    how = INDEX.split('id="how-rates-work"')[1].split('id="definitions"')[0]
+    how = INDEX.split('id="how-rates-work"')[1].split('id="referenda"')[0]
     assert "accordion-item" not in how
     # JS: expand/collapse, hash auto-open, print expand/restore.
     for hook in ("accordion-expand-all", "accordion-collapse-all",
@@ -999,8 +1000,8 @@ def test_review_accessibility_and_polish():
     assert ".detail-actions { order: 3; }" in mobile
     assert ".detail-context { order: 4; }" in mobile
     # Cache-bust bumped with the markup/JS/CSS changes.
-    assert "style.css?v=20261211n" in INDEX
-    assert "app.js?v=20261211n" in INDEX
+    assert "style.css?v=20261211o" in INDEX
+    assert "app.js?v=20261211o" in INDEX
 
 
 def test_performance_lazy_layers():
@@ -1243,3 +1244,47 @@ def test_meals_lodging_layer():
     assert "split " in APP_JS and "unverified" in APP_JS
     # Lazy: dataset is not preloaded for first paint.
     assert 'rel="preload" href="data/meals_lodging.json"' not in INDEX
+
+
+def test_minimal_reorg_nav_order_and_entries():
+    # Reader order: core explanation before reference panels.
+    order = [INDEX.index(f'id="{sid}"') for sid in (
+        "map-section", "how-rates-work", "referenda",
+        "meals-lodging", "definitions", "sources")]
+    assert order == sorted(order), order
+    # Sticky pill section nav, mobile single-row horizontal scroll,
+    # scroll-margin keeps anchored headings clear of the bar,
+    # print hides the nav.
+    nav = INDEX.split('class="section-nav"')[1].split("</nav>")[0]
+    for href in ("#map-section", "#how-rates-work", "#referenda",
+                 "#meals-lodging", "#definitions", "#sources"):
+        assert f'href="{href}"' in nav, href
+    assert 'aria-label="Page sections"' in INDEX
+    nav_css = STYLE.rsplit("\n.section-nav {", 1)[1].split("}")[0]
+    assert "position: sticky" in nav_css
+    assert "overflow-x: auto" in nav_css
+    assert "flex-wrap" not in nav_css  # never a two-row block
+    assert "scroll-margin-top" in STYLE
+    assert ".section-nav { display: none; }" in STYLE
+    # Scrollspy is IntersectionObserver-only (no scroll listener),
+    # nav clicks open folded panels even on a repeat hash.
+    assert "initSectionNav" in APP_JS
+    assert "IntersectionObserver" in APP_JS
+    assert 'addEventListener("scroll"' not in APP_JS
+    assert "aria-current" in APP_JS
+    # GF + Follow $100 surfaced in How each rate is built; the
+    # second Follow opener explains itself with no locality picked.
+    how = INDEX.split('id="how-rates-work"')[1].split('id="referenda"')[0]
+    assert "explore-strip" in how
+    assert "data-general-fund-open" in how
+    assert 'id="flow-button-how"' in how
+    assert 'buttonIds: ["flow-button", "flow-button-how"]' in APP_JS
+    assert "needs a locality" in APP_JS
+    # Detail buttons grouped Money / Locality with labels.
+    actions = INDEX.split('class="detail-actions"')[1].split(
+        'class="compare-card"')[0]
+    assert 'aria-label="Money"' in actions
+    assert 'aria-label="Locality"' in actions
+    assert actions.index("Money") < actions.index("flow-button")
+    assert actions.index("Locality") < actions.index("school-button")
+    assert actions.index("compare-button") < actions.index("Locality")

@@ -148,7 +148,8 @@ xychart-beta
     under-captured), so they do not multiply out to the
     local-option dollars.
   - **History FY21–25**: five years of received dollars.
-  - **State General Fund FY2025** (from the 2.025% state card):
+  - **State General Fund FY2025** (from "How each rate is built"
+    or the 2.025% state card):
     audited expenditures by function ($34.10B, Department of
     Accounts ACFR) and preliminary cash-basis service areas
     ($34.03B, Comptroller RD451), each with share bars against its
@@ -178,6 +179,12 @@ xychart-beta
   Virginia / 1% six Hampton Roads district cities (not the sales
   region), town overlay noted, platforms collect TOT since
   Oct 2022.
+- Page organization: sticky pill section nav (Map · How rates
+  work · Referenda · Meals + lodging · Definitions · Sources,
+  horizontal-scroll on mobile, scrollspy via IntersectionObserver),
+  core explanation before the folded reference panels, General
+  Fund + Follow $100 entry points in "How each rate is built",
+  and detail dialog buttons grouped Money / Locality.
 - Plain-language definitions in expandable accordion sections — what
   the tax applies to, who sets and enforces each component, and where
   the money goes (including the split inside the state 4.3% and

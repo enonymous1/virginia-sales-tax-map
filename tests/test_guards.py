@@ -22,10 +22,11 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parent.parent
 
 MAX_CHECKED_AGE_DAYS = 120
-# Load set measured ~126.5 KB gzip after the Nov 2026 referenda
-# tracker toggle/section/table code (dataset itself stays lazy;
-# prior cap 126 KB). Cap leaves ~5% headroom so a layer rejoining
-# eager load (or geometry regressing to GeoJSON) still fails.
+# Load set measured ~132.9 KiB gzip after the minimal reorg
+# (sticky section nav + entry strip; datasets stay lazy). Cap
+# unchanged at 133 KiB: a layer rejoining eager load (or geometry
+# regressing to GeoJSON) still fails, and new chrome must trim
+# or explicitly re-justify the cap.
 LOAD_BUDGET_GZIP_BYTES = 133 * 1024
 
 # Everything fetched for first paint / map render. The full layer

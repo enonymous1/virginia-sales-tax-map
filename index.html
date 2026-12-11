@@ -36,7 +36,7 @@
     } catch (e) { /* storage unavailable: Auto still applies */ }
   })();
 </script>
-<link rel="stylesheet" href="assets/style.css?v=20261211n">
+<link rel="stylesheet" href="assets/style.css?v=20261211o">
 <!-- Map-critical data starts downloading with the page instead of
      after app.js parses; full layer datasets stay lazy (dialogs). -->
 <link rel="preload" href="data/rates.json" as="fetch" crossorigin="anonymous">
@@ -74,6 +74,15 @@
 </header>
 
 <main>
+  <nav class="section-nav" aria-label="Page sections">
+    <a href="#map-section" aria-current="true">Map</a>
+    <a href="#how-rates-work">How rates work</a>
+    <a href="#referenda">Referenda</a>
+    <a href="#meals-lodging">Meals + lodging</a>
+    <a href="#definitions">Definitions</a>
+    <a href="#sources">Sources</a>
+  </nav>
+
   <section class="controls" aria-label="Map controls">
     <div class="search-box">
       <label for="locality-search">Find a locality</label>
@@ -114,7 +123,7 @@
     <p id="deep-link-notice" class="deep-link-notice" role="status" hidden></p>
   </section>
 
-  <section class="map-layout" aria-label="Map and locality details">
+  <section class="map-layout" id="map-section" aria-label="Map and locality details">
     <div class="map-card">
       <div class="map-toolbar">
         <div class="layer-toggle" role="group" aria-label="Map layer">
@@ -211,14 +220,22 @@
             <p class="school-counters" id="taxable-sales-counters" hidden></p>
           </div>
         </div>
-        <p class="detail-actions"><button type="button" id="received-history-button" aria-haspopup="dialog">History FY21–25</button>
-        <button type="button" id="school-button" aria-haspopup="dialog" hidden>Schools &amp; spending</button>
-        <button type="button" id="local-gov-button" aria-haspopup="dialog" hidden>Local government</button>
-        <button type="button" id="transportation-button" aria-haspopup="dialog" hidden>Transportation projects</button>
-        <button type="button" id="taxable-sales-button" aria-haspopup="dialog" hidden>Taxable sales</button>
-        <button type="button" id="flow-button" aria-haspopup="dialog">Follow $100</button>
-        <button type="button" id="compare-button" aria-expanded="false"
-                aria-controls="compare-panel">Compare…</button></p>
+        <div class="detail-actions">
+          <div class="detail-action-group" role="group" aria-label="Money">
+            <span class="detail-action-label" aria-hidden="true">Money</span>
+            <button type="button" id="received-history-button" aria-haspopup="dialog">History FY21–25</button>
+            <button type="button" id="flow-button" aria-haspopup="dialog">Follow $100</button>
+            <button type="button" id="compare-button" aria-expanded="false"
+                    aria-controls="compare-panel">Compare…</button>
+          </div>
+          <div class="detail-action-group" role="group" aria-label="Locality">
+            <span class="detail-action-label" aria-hidden="true">Locality</span>
+            <button type="button" id="school-button" aria-haspopup="dialog" hidden>Schools &amp; spending</button>
+            <button type="button" id="local-gov-button" aria-haspopup="dialog" hidden>Local government</button>
+            <button type="button" id="transportation-button" aria-haspopup="dialog" hidden>Transportation projects</button>
+            <button type="button" id="taxable-sales-button" aria-haspopup="dialog" hidden>Taxable sales</button>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -291,6 +308,59 @@
         comparison locality a dashed blue outline.</p>
       </div>
     </section>
+  </section>
+
+  <section class="panel" id="how-rates-work" aria-labelledby="how-rates-title">
+    <h2 id="how-rates-title">How each rate is built</h2>
+    <p>Every Virginia locality starts from the same base: a <strong>4.3% state</strong>
+    tax plus a <strong>1.0% local</strong> tax. Regional and additional local levies
+    stack on top of that base in some places, which is why the state has four
+    combined general rates instead of one.</p>
+    <div class="table-scroll" tabindex="0" role="region" aria-label="Combined rate table (scrollable)">
+    <table class="rates-table">
+      <thead>
+        <tr><th scope="col">Combined</th><th scope="col">Where</th><th scope="col">Localities</th><th scope="col">Breakdown</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><span class="swatch swatch-53"></span>5.3%</td>
+          <td>Everywhere else in Virginia (the general rate)</td><td>94</td>
+          <td class="breakdown-pills"><button type="button" class="component-pill" data-component="state"><span class="pill-dot seg-state" aria-hidden="true"></span>4.3% state</button> <span class="pill-plus" aria-hidden="true">+</span> <button type="button" class="component-pill" data-component="local"><span class="pill-dot seg-local" aria-hidden="true"></span>1.0% local</button></td>
+        </tr>
+        <tr>
+          <td><span class="swatch swatch-60"></span>6.0%</td>
+          <td>Northern Virginia, Hampton Roads, and Central Virginia
+              transportation regions</td><td>28</td>
+          <td class="breakdown-pills"><button type="button" class="component-pill" data-component="state"><span class="pill-dot seg-state" aria-hidden="true"></span>4.3% state</button> <span class="pill-plus" aria-hidden="true">+</span> <button type="button" class="component-pill" data-component="regional"><span class="pill-dot seg-regional" aria-hidden="true"></span>0.7% regional transportation</button> <span class="pill-plus" aria-hidden="true">+</span> <button type="button" class="component-pill" data-component="local"><span class="pill-dot seg-local" aria-hidden="true"></span>1.0% local</button></td>
+        </tr>
+        <tr>
+          <td><span class="swatch swatch-63"></span>6.3%</td>
+          <td>Charlotte, Gloucester, Halifax, Henry, Northampton, Patrick, and
+              Pittsylvania Counties, and the City of Danville</td><td>8</td>
+          <td class="breakdown-pills"><button type="button" class="component-pill" data-component="state"><span class="pill-dot seg-state" aria-hidden="true"></span>4.3% state</button> <span class="pill-plus" aria-hidden="true">+</span> <button type="button" class="component-pill" data-component="local"><span class="pill-dot seg-local" aria-hidden="true"></span>1.0% local</button> <span class="pill-plus" aria-hidden="true">+</span> <button type="button" class="component-pill" data-component="additional"><span class="pill-dot seg-additional" aria-hidden="true"></span>1.0% additional local tax for school construction/renovation</button></td>
+        </tr>
+        <tr>
+          <td><span class="swatch swatch-70"></span>7.0%</td>
+          <td>Historic Triangle: James City County, York County, and the
+              City of Williamsburg</td><td>3</td>
+          <td class="breakdown-pills"><button type="button" class="component-pill" data-component="state"><span class="pill-dot seg-state" aria-hidden="true"></span>4.3% state</button> <span class="pill-plus" aria-hidden="true">+</span> <button type="button" class="component-pill" data-component="regional"><span class="pill-dot seg-regional" aria-hidden="true"></span>0.7% Hampton Roads regional</button> <span class="pill-plus" aria-hidden="true">+</span> <button type="button" class="component-pill" data-component="historic"><span class="pill-dot seg-additional" aria-hidden="true"></span>1.0% Historic Triangle</button> <span class="pill-plus" aria-hidden="true">+</span> <button type="button" class="component-pill" data-component="local"><span class="pill-dot seg-local" aria-hidden="true"></span>1.0% local</button></td>
+        </tr>
+      </tbody>
+    </table>
+    </div>
+    <div class="explore-strip" role="group" aria-label="Follow the money">
+      <span class="explore-label">Follow the money</span>
+      <button type="button" class="gf-open" data-general-fund-open
+              aria-haspopup="dialog">State General Fund FY2025</button>
+      <button type="button" class="flow-open" id="flow-button-how"
+              aria-haspopup="dialog">Follow $100</button>
+      <span class="explore-note">General Fund is statewide; Follow $100
+      uses the locality selected on the map (pick one first if none is
+      selected).</span>
+    </div>
+    <p>Food for home consumption and essential personal hygiene products are taxed
+    at a reduced <strong>1% statewide</strong>, with no regional or additional
+    add-on, in every locality on this map.</p>
   </section>
 
   <section class="panel" id="referenda" aria-labelledby="referenda-title">
@@ -432,49 +502,6 @@
     <a href="data/meals_lodging.json">meals_lodging.json</a>.</p>
       </div>
     </details>
-  </section>
-
-  <section class="panel" id="how-rates-work" aria-labelledby="how-rates-title">
-    <h2 id="how-rates-title">How each rate is built</h2>
-    <p>Every Virginia locality starts from the same base: a <strong>4.3% state</strong>
-    tax plus a <strong>1.0% local</strong> tax. Regional and additional local levies
-    stack on top of that base in some places, which is why the state has four
-    combined general rates instead of one.</p>
-    <div class="table-scroll" tabindex="0" role="region" aria-label="Combined rate table (scrollable)">
-    <table class="rates-table">
-      <thead>
-        <tr><th scope="col">Combined</th><th scope="col">Where</th><th scope="col">Localities</th><th scope="col">Breakdown</th></tr>
-      </thead>
-      <tbody>
-        <tr>
-          <td><span class="swatch swatch-53"></span>5.3%</td>
-          <td>Everywhere else in Virginia (the general rate)</td><td>94</td>
-          <td class="breakdown-pills"><button type="button" class="component-pill" data-component="state"><span class="pill-dot seg-state" aria-hidden="true"></span>4.3% state</button> <span class="pill-plus" aria-hidden="true">+</span> <button type="button" class="component-pill" data-component="local"><span class="pill-dot seg-local" aria-hidden="true"></span>1.0% local</button></td>
-        </tr>
-        <tr>
-          <td><span class="swatch swatch-60"></span>6.0%</td>
-          <td>Northern Virginia, Hampton Roads, and Central Virginia
-              transportation regions</td><td>28</td>
-          <td class="breakdown-pills"><button type="button" class="component-pill" data-component="state"><span class="pill-dot seg-state" aria-hidden="true"></span>4.3% state</button> <span class="pill-plus" aria-hidden="true">+</span> <button type="button" class="component-pill" data-component="regional"><span class="pill-dot seg-regional" aria-hidden="true"></span>0.7% regional transportation</button> <span class="pill-plus" aria-hidden="true">+</span> <button type="button" class="component-pill" data-component="local"><span class="pill-dot seg-local" aria-hidden="true"></span>1.0% local</button></td>
-        </tr>
-        <tr>
-          <td><span class="swatch swatch-63"></span>6.3%</td>
-          <td>Charlotte, Gloucester, Halifax, Henry, Northampton, Patrick, and
-              Pittsylvania Counties, and the City of Danville</td><td>8</td>
-          <td class="breakdown-pills"><button type="button" class="component-pill" data-component="state"><span class="pill-dot seg-state" aria-hidden="true"></span>4.3% state</button> <span class="pill-plus" aria-hidden="true">+</span> <button type="button" class="component-pill" data-component="local"><span class="pill-dot seg-local" aria-hidden="true"></span>1.0% local</button> <span class="pill-plus" aria-hidden="true">+</span> <button type="button" class="component-pill" data-component="additional"><span class="pill-dot seg-additional" aria-hidden="true"></span>1.0% additional local tax for school construction/renovation</button></td>
-        </tr>
-        <tr>
-          <td><span class="swatch swatch-70"></span>7.0%</td>
-          <td>Historic Triangle: James City County, York County, and the
-              City of Williamsburg</td><td>3</td>
-          <td class="breakdown-pills"><button type="button" class="component-pill" data-component="state"><span class="pill-dot seg-state" aria-hidden="true"></span>4.3% state</button> <span class="pill-plus" aria-hidden="true">+</span> <button type="button" class="component-pill" data-component="regional"><span class="pill-dot seg-regional" aria-hidden="true"></span>0.7% Hampton Roads regional</button> <span class="pill-plus" aria-hidden="true">+</span> <button type="button" class="component-pill" data-component="historic"><span class="pill-dot seg-additional" aria-hidden="true"></span>1.0% Historic Triangle</button> <span class="pill-plus" aria-hidden="true">+</span> <button type="button" class="component-pill" data-component="local"><span class="pill-dot seg-local" aria-hidden="true"></span>1.0% local</button></td>
-        </tr>
-      </tbody>
-    </table>
-    </div>
-    <p>Food for home consumption and essential personal hygiene products are taxed
-    at a reduced <strong>1% statewide</strong>, with no regional or additional
-    add-on, in every locality on this map.</p>
   </section>
 
   <section class="panel" id="definitions" aria-labelledby="definitions-title">
@@ -1174,6 +1201,6 @@
   </div>
 </div>
 
-<script src="assets/app.js?v=20261211n" defer></script>
+<script src="assets/app.js?v=20261211o" defer></script>
 </body>
 </html>

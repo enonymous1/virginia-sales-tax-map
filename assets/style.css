@@ -116,7 +116,8 @@ html {
   scrollbar-width: thin;
   scrollbar-color: var(--scrollbar-thumb) transparent;
 }
-.combobox-listbox, .modal, .table-scroll, .flow-scroll {
+.combobox-listbox, .modal, .table-scroll, .flow-scroll,
+.section-nav {
   scrollbar-width: thin;
   scrollbar-color: var(--scrollbar-thumb) transparent;
 }
@@ -1263,7 +1264,7 @@ main > *, .controls > *, .map-layout > *, .map-toolbar > * { min-width: 0; }
 /* State General Fund dialog: share bars use the stated
    denominator (bar length = share of total, not of the largest
    row), so small functions stay honestly small. */
-.gf-open {
+.gf-open, .flow-open {
   background: var(--surface);
   color: var(--accent);
   border: 1px solid var(--border-strong);
@@ -1276,8 +1277,8 @@ main > *, .controls > *, .map-layout > *, .map-toolbar > * { min-width: 0; }
   cursor: pointer;
   margin-top: 0.4rem;
 }
-.gf-open:hover { background: var(--surface-muted); }
-.gf-open:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.gf-open:hover, .flow-open:hover { background: var(--surface-muted); }
+.gf-open:focus-visible, .flow-open:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 .gf-table {
   width: 100%; border-collapse: collapse; font-size: 0.9rem;
   font-variant-numeric: tabular-nums;
@@ -1345,3 +1346,90 @@ main > *, .controls > *, .map-layout > *, .map-toolbar > * { min-width: 0; }
 
 .meals-lodging-row { display: block; margin: 0.25rem 0; }
 .meals-lodging-table td { font-variant-numeric: tabular-nums; }
+
+/* Sticky pill section nav: single-row horizontal scroll on
+   narrow screens; scroll-margin keeps anchors clear of it. */
+.section-nav {
+  position: sticky;
+  top: 0.5rem;
+  z-index: 45;
+  display: flex;
+  gap: 0.4rem;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-thumb) transparent;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  box-shadow: var(--shadow);
+  padding: 0.35rem;
+}
+.section-nav a {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0.35rem 0.85rem;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  color: var(--text);
+  font-weight: 600;
+  font-size: 0.92rem;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.section-nav a:hover { background: var(--surface-muted); }
+.section-nav a[aria-current="true"] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #ffffff;
+}
+:root[data-theme="dark"] .section-nav a[aria-current="true"] { color: #16140f; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .section-nav a[aria-current="true"] {
+    color: #16140f;
+  }
+}
+.map-layout, .panel, #detail { scroll-margin-top: 4.75rem; }
+
+/* Follow-the-money entry strip in "How each rate is built". */
+.explore-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  margin: 1rem 0;
+  padding: 0.75rem 1rem;
+  background: var(--surface-muted);
+  border: 1px solid var(--border);
+  border-radius: 0.6rem;
+}
+.explore-label {
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+.explore-strip .gf-open { margin-top: 0; }
+.explore-note { color: var(--muted); font-size: 0.88rem; flex-basis: 100%; }
+
+/* Detail buttons grouped Money / Locality. */
+.detail-actions { gap: 0.6rem 1.5rem; }
+.detail-action-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+}
+.detail-action-label {
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  font-size: 0.78rem;
+  color: var(--muted);
+  margin-right: 0.15rem;
+}
+@media print {
+  .section-nav { display: none; }
+}

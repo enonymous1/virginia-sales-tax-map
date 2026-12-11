@@ -4015,12 +4015,13 @@ function wireModal(backdrop, closeButton) {
    them. Loading and error states live in the dialog body; a failed
    load can be retried without closing. */
 const modalBodyCache = new Map();
-function initLazyModal({ key, buttonId, backdropId, closeId, titleId,
-    bodyId, layers, loadingTitle, render }) {
+function initLazyModal({ key, buttonId, buttonIds, backdropId, closeId,
+    titleId, bodyId, layers, loadingTitle, render, noLocality }) {
   const backdrop = document.getElementById(backdropId);
   const title = document.getElementById(titleId);
   const body = document.getElementById(bodyId);
-  const button = document.getElementById(buttonId);
+  const buttons = (buttonIds || [buttonId])
+    .map((id) => document.getElementById(id)).filter(Boolean);
   const modal = wireModal(backdrop, document.getElementById(closeId));
   // History dialog's static explanation lives in the body; the
   // loading state replaces it, so restore before rendering.
@@ -4029,7 +4030,16 @@ function initLazyModal({ key, buttonId, backdropId, closeId, titleId,
 
   async function prepare() {
     const loc = bySlug.get(selectedSlug);
-    if (!loc) return;
+    if (!loc) {
+      // Second entry points can precede any selection: explain
+      // instead of opening an empty dialog.
+      if (noLocality) {
+        title.textContent = noLocality.title;
+        body.innerHTML = noLocality.html;
+        annotateExternalLinks(backdrop);
+      }
+      return;
+    }
     const token = ++openToken;
     const cacheKey = `${key}:${loc.slug}`;
     const cached = modalBodyCache.get(cacheKey);
@@ -4080,14 +4090,16 @@ function initLazyModal({ key, buttonId, backdropId, closeId, titleId,
     modalBodyCache.set(cacheKey, { title: title.textContent, html: body.innerHTML });
   }
 
-  button.addEventListener("click", (event) => {
-    modal.open(event.currentTarget);
-    prepare();
+  buttons.forEach((button) => {
+    button.addEventListener("click", (event) => {
+      modal.open(event.currentTarget);
+      prepare();
+    });
+    // Anticipate the open: hover/focus starts the fetch so the
+    // dialog usually renders instantly on click/Enter.
+    button.addEventListener("pointerenter", () => prefetchLayers(layers));
+    button.addEventListener("focus", () => prefetchLayers(layers));
   });
-  // Anticipate the open: hover/focus starts the fetch so the dialog
-  // usually renders instantly on click/Enter.
-  button.addEventListener("pointerenter", () => prefetchLayers(layers));
-  button.addEventListener("focus", () => prefetchLayers(layers));
 }
 
 initLazyModal({
@@ -4150,7 +4162,15 @@ initLazyModal({
 });
 initLazyModal({
   key: "flow",
-  buttonId: "flow-button",
+  buttonIds: ["flow-button", "flow-button-how"],
+  noLocality: {
+    title: "Follow $100",
+    html: "<p>Follow $100 traces a $100 purchase through the " +
+      "selected locality's rate stack, so it needs a locality " +
+      "first. Close this dialog, pick a locality on the map or " +
+      "in the search box at the top of the page, then use " +
+      "Follow $100 again.</p>",
+  },
   backdropId: "flow-modal-backdrop",
   closeId: "flow-modal-close",
   titleId: "flow-modal-title",
@@ -4446,6 +4466,51 @@ function renderGeneralFundModal() {
       .getElementById("definitions")
       .scrollIntoView({ behavior: scrollBehavior(), block: "start" });
   });
+})();
+
+
+/* Sticky section nav: click opens folded panels (hashchange
+   alone misses repeat clicks); IO scrollspy, no scroll listener. */
+(function initSectionNav() {
+  const links = [...document.querySelectorAll(".section-nav a")];
+  if (!links.length) return;
+  const byId = new Map();
+  links.forEach((link) => {
+    const id = link.getAttribute("href").slice(1);
+    const target = document.getElementById(id);
+    if (!target) return;
+    byId.set(id, link);
+    link.addEventListener("click", () => openAccordionFor(target));
+  });
+  if (!("IntersectionObserver" in window)) return;
+  const visible = new Set();
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (entry.isIntersecting) visible.add(entry.target.id);
+      else visible.delete(entry.target.id);
+    });
+    // First visible in nav order wins.
+    const current = [...byId.keys()].find((id) => visible.has(id));
+    if (!current) return;
+    byId.forEach((link, id) => {
+      if (id === current) link.setAttribute("aria-current", "true");
+      else link.removeAttribute("aria-current");
+    });
+    // Keep active pill visible in the mobile scroller (nav
+    // scrollLeft only; scrollIntoView would fight page scroll).
+    const nav = links[0].closest(".section-nav");
+    const active = byId.get(current);
+    if (nav && active && nav.scrollWidth > nav.clientWidth) {
+      const left = active.offsetLeft;
+      const right = left + active.offsetWidth;
+      if (left < nav.scrollLeft) nav.scrollLeft = left - 8;
+      else if (right > nav.scrollLeft + nav.clientWidth) {
+        nav.scrollLeft = right - nav.clientWidth + 8;
+      }
+    }
+  }, { rootMargin: "-30% 0px -55% 0px" });
+  byId.forEach((link, id) =>
+    observer.observe(document.getElementById(id)));
 })();
 
 init();
