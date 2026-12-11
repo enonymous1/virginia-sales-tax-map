@@ -267,7 +267,7 @@ def test_locality_search_is_custom_combobox_not_datalist():
         '"Escape"',
         '"Tab"',
         "aria-activedescendant",
-        "closeLocalityList = close",
+        "closeLocalityList = primary.close",
         "closeLocalityList();",
         "initCombobox();",
     ):
@@ -906,8 +906,8 @@ def test_review_accessibility_and_polish():
     assert ".detail-actions { order: 3; }" in mobile
     assert ".detail-context { order: 4; }" in mobile
     # Cache-bust bumped with the markup/JS/CSS changes.
-    assert "style.css?v=20261210j" in INDEX
-    assert "app.js?v=20261210j" in INDEX
+    assert "style.css?v=20261210k" in INDEX
+    assert "app.js?v=20261210k" in INDEX
 
 
 def test_performance_lazy_layers():
@@ -942,3 +942,46 @@ def test_performance_lazy_layers():
     # Off-screen panels/dialog tables skip layout/paint.
     assert "content-visibility: auto" in STYLE
     assert ".combobox-option[hidden]" in STYLE
+
+
+def test_compare_two_localities():
+    # Compare button in the detail strip opens a panel with a second
+    # combobox (same factory as the primary search); the pair is a
+    # shareable ?locality=a&compare=b deep link with bad-param
+    # notices, swap/clear, and distinct map outlines.
+    assert 'id="compare-button"' in INDEX
+    assert 'aria-controls="compare-panel"' in INDEX
+    assert 'id="compare-panel"' in INDEX
+    assert 'id="compare-search"' in INDEX
+    assert 'role="combobox"' in INDEX.split('id="compare-search"')[1][:400]
+    assert 'id="compare-swap"' in INDEX
+    assert 'id="compare-clear-button"' in INDEX
+    assert "function createCombobox(" in APP_JS
+    assert "function initCompare()" in APP_JS
+    assert "function renderCompare()" in APP_JS
+    assert 'params.set("compare", compareSlug)' in APP_JS
+    assert "comparison locality called" in APP_JS
+    assert "can't be compared with itself" in APP_JS
+    assert "already the selected locality" in APP_JS
+    # Distinct outline: dashed blue vs solid selected.
+    assert "path.locality.is-compare" in STYLE
+    assert "stroke-dasharray" in STYLE
+    assert "--compare-stroke" in STYLE
+    # Compare reads only rates + the compact summary: no lazy layer
+    # loads are triggered by rendering the comparison.
+    compare = APP_JS.split("function renderCompare()")[1].split(
+        "function syncCompareMap()")[0]
+    for lazy in ("loadLayer", "loadSchools", "loadLocalGov",
+                 "loadTransportation", "loadDistributions", "fetch("):
+        assert lazy not in compare
+    # Table covers rate/components, received, schools, local
+    # government, transportation, and a difference column.
+    for label in ("Combined general rate", "Rate components",
+                  "Tax on $100", "Groceries & hygiene",
+                  "Total received", "year total received",
+                  "Sales tax per pupil",
+                  "Operating spending per pupil",
+                  "Total spending", "Spending per resident",
+                  "Programmed projects", "Programmed allocations",
+                  "Difference"):
+        assert label in compare, label

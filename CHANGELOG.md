@@ -36,6 +36,21 @@ this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- Compare two localities: the detail strip's Compare button opens
+  a panel with a second combobox (the search combobox, factored
+  into a shared factory) and a side-by-side table -- combined rate
+  and stacked components, tax on $100, groceries, FY2025 received
+  dollars plus the five-year total, school counters and per-pupil
+  figures, local-government spending (total and per resident),
+  and programmed transportation projects/allocations -- with a
+  Difference column (second minus first). Shareable as
+  `?locality=a&compare=b`; bad, missing-primary, and
+  same-locality params get a notice instead of failing silently.
+  Both localities are outlined on the map (solid = first, dashed
+  blue = comparison); swap and clear controls included. The table
+  reads only rates plus the compact detail summary (extended with
+  the multi-year received total and per-pupil school figures), so
+  comparing never triggers the lazy full-dataset loads.
 - Payroll estimate panel in the Schools & spending dialog:
   positions × average pay by role. Instructional roles (teaching
   positions including counselors/librarians, principals, assistant

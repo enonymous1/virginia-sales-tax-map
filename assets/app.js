@@ -186,6 +186,8 @@ let pathsBySlug = new Map();
 let localityLayer = null; // <g> holding every locality path
 let labelLayer = null; // <g> holding region labels, always above paths
 let selectedSlug = null;
+let compareSlug = null; // second locality in the compare panel
+let comparePanelOpen = false;
 let summaryBySlug = null; // slug -> compact detail counters (detail_summary.json)
 let distributionsBySlug = null; // slug -> {locality, years[]} once loaded
 let schoolsBySlug = null; // slug -> {relationship, note, division} once loaded
@@ -199,6 +201,9 @@ let closeLocalityList = () => {};
 // Assigned by initCombobox; keeps the clear (×) button's visibility in
 // sync whenever selection/text changes outside the combobox.
 let syncComboboxClear = () => {};
+// Same pair for the compare combobox, assigned by initCompare.
+let closeCompareList = () => {};
+let syncCompareClear = () => {};
 
 /* ---------- Lazy layer datasets ----------
    The full school/local-government/transportation/distributions
@@ -1438,6 +1443,253 @@ function renderFlow(loc) {
     `are listed under Sources &amp; datasets below the map.</p>`;
 }
 
+/* ---------- Compare two localities ----------
+   The detail strip's Compare button opens a panel with a second
+   combobox; the pair is shareable as ?locality=a&compare=b and
+   both localities are outlined on the map (solid = first, dashed
+   blue = comparison). Everything in the table comes from
+   rates.json + the compact detail_summary.json, so comparing
+   never triggers the lazy full-dataset loads. */
+function updateUrl() {
+  const params = new URLSearchParams();
+  if (selectedSlug) params.set("locality", selectedSlug);
+  if (selectedSlug && compareSlug) params.set("compare", compareSlug);
+  const query = params.toString();
+  history.replaceState(
+    null, "", query ? `?${query}` : window.location.pathname);
+}
+
+function stackHtml(loc) {
+  return COMPONENTS.filter(([field]) => loc[field] > 0)
+    .map(
+      ([field, , cls]) =>
+        `<span class="${cls}" style="width:${(loc[field] / loc.combined_rate) * 100}%"></span>`
+    )
+    .join("");
+}
+
+function compareDelta(a, b, format) {
+  if (a === null || a === undefined || b === null || b === undefined) {
+    return "—";
+  }
+  const diff = b - a;
+  if (diff === 0) return "same";
+  return `${diff > 0 ? "+" : "−"}${format(Math.abs(diff))}`;
+}
+
+function renderCompare() {
+  const body = document.getElementById("compare-body");
+  const hint = document.getElementById("compare-hint");
+  const first = bySlug.get(selectedSlug);
+  const second = bySlug.get(compareSlug);
+  document.getElementById("compare-swap").hidden = !second;
+  document.getElementById("compare-clear-button").hidden = !second;
+  if (!first || !second) {
+    body.hidden = true;
+    hint.hidden = false;
+    return;
+  }
+  hint.hidden = true;
+  body.hidden = false;
+  document.getElementById("compare-title").textContent =
+    `${first.locality} vs ${second.locality}`;
+  document.getElementById("compare-caption").textContent =
+    `Side-by-side comparison of ${first.locality} and ` +
+    `${second.locality}; difference is ${second.locality} minus ` +
+    `${first.locality}.`;
+  const head = (loc) =>
+    `<th scope="col">${escapeHtml(loc.locality)}` +
+    `<span class="compare-rate">${formatRate(loc.combined_rate)}</span></th>`;
+  document.getElementById("compare-head").innerHTML =
+    `<tr><th scope="col"><span class="sr-only">Measure</span></th>` +
+    head(first) + head(second) +
+    `<th scope="col">Difference</th></tr>`;
+
+  const sumA = summaryEntry(first) || {};
+  const sumB = summaryEntry(second) || {};
+  const money = (v) =>
+    v === null || v === undefined ? "—" : formatDollarsShort(v);
+  const moneyExact = (v) =>
+    v === null || v === undefined
+      ? "—"
+      : `<span title="${formatDollarsExact(v)}">${formatDollarsShort(v)}</span>`;
+  const count = (v) =>
+    v === null || v === undefined ? "—" : formatCount(v);
+  const row = (label, a, b, format, deltaFormat = format) =>
+    `<tr><th scope="row">${label}</th><td>${format(a)}</td>` +
+    `<td>${format(b)}</td>` +
+    `<td class="compare-delta">${compareDelta(a, b, deltaFormat)}</td></tr>`;
+  const group = (label) =>
+    `<tr class="compare-group"><th scope="colgroup" colspan="4">${label}</th></tr>`;
+  const ratePts = (v) => `${v.toFixed(1)} pts`;
+  const componentRows = COMPONENTS.filter(
+    ([field]) => first[field] > 0 || second[field] > 0
+  ).map(([field, label]) => {
+    let name = label;
+    if (field === "additional_local_rate") {
+      const labels = [...new Set(
+        [first, second].filter((loc) => loc[field] > 0)
+          .map((loc) => additionalLabel(loc)))];
+      name = labels.join(" / ");
+    }
+    return row(
+      name,
+      first[field], second[field],
+      (v) => (v > 0 ? formatRate(v) : "—"),
+      ratePts
+    );
+  }).join("");
+  const received = (sum, i) => (sum.received ? sum.received[i] : null);
+  const receivedTotal = (sum) =>
+    sum.received ? sum.received[1] + sum.received[2] : null;
+  const schools = (sum, i) => (sum.schools ? sum.schools[i] : null);
+  const govTotal = (sum) =>
+    sum.local_gov && sum.local_gov[1] === "reported"
+      ? sum.local_gov[2] : null;
+  const govPerResident = (sum) =>
+    govTotal(sum) !== null && sum.local_gov[3]
+      ? govTotal(sum) / sum.local_gov[3] : null;
+  const govCell = (sum) =>
+    sum.local_gov && sum.local_gov[1] !== "reported"
+      ? "Not yet reported" : moneyExact(govTotal(sum));
+  const transport = (sum, i) =>
+    sum.transportation ? sum.transportation[i] : null;
+  const fiscalYear = received(sumA, 0) || received(sumB, 0) || "";
+  const yearCount = received(sumA, 4) || received(sumB, 4) || "";
+
+  document.getElementById("compare-rows").innerHTML =
+    group("Sales tax rate") +
+    row("Combined general rate", first.combined_rate,
+      second.combined_rate, formatRate, ratePts) +
+    `<tr><th scope="row">Rate components</th>` +
+    `<td><div class="stack" aria-hidden="true">${stackHtml(first)}</div></td>` +
+    `<td><div class="stack" aria-hidden="true">${stackHtml(second)}</div></td>` +
+    `<td class="compare-delta">—</td></tr>` +
+    componentRows +
+    row("Tax on $100", first.combined_rate, second.combined_rate,
+      (v) => `$${v.toFixed(2)}`, (v) => `$${v.toFixed(2)}`) +
+    row("Groceries & hygiene", first.grocery_rate, second.grocery_rate,
+      formatRate, ratePts) +
+    group(`What each locality received (FY${fiscalYear})`) +
+    `<tr><th scope="row">Total received</th>` +
+    `<td>${moneyExact(receivedTotal(sumA))}</td>` +
+    `<td>${moneyExact(receivedTotal(sumB))}</td>` +
+    `<td class="compare-delta">${compareDelta(
+      receivedTotal(sumA), receivedTotal(sumB), money)}</td></tr>` +
+    row("Education return", received(sumA, 1), received(sumB, 1),
+      moneyExact, money) +
+    row("Local option", received(sumA, 2), received(sumB, 2),
+      moneyExact, money) +
+    row(`${yearCount}-year total received`, received(sumA, 3),
+      received(sumB, 3), moneyExact, money) +
+    group("Schools (FY2025 division)") +
+    row("Schools", schools(sumA, 0), schools(sumB, 0), count) +
+    row("Students", schools(sumA, 1), schools(sumB, 1), count) +
+    row("Teachers (FTE)", schools(sumA, 2), schools(sumB, 2),
+      (v) => (v === null || v === undefined ? "—" : formatFte(v)),
+      (v) => formatFte(v)) +
+    row("Sales tax per pupil", schools(sumA, 3), schools(sumB, 3),
+      (v) => (v === null || v === undefined ? "—" : formatDollars(v)),
+      formatDollars) +
+    row("Operating spending per pupil", schools(sumA, 4),
+      schools(sumB, 4),
+      (v) => (v === null || v === undefined ? "—" : formatDollars(v)),
+      formatDollars) +
+    group("Local government (FY2025)") +
+    `<tr><th scope="row">Total spending</th><td>${govCell(sumA)}</td>` +
+    `<td>${govCell(sumB)}</td>` +
+    `<td class="compare-delta">${compareDelta(
+      govTotal(sumA), govTotal(sumB), money)}</td></tr>` +
+    row("Spending per resident", govPerResident(sumA),
+      govPerResident(sumB),
+      (v) => (v === null || v === undefined ? "—" : formatDollars(v)),
+      formatDollars) +
+    group("Transportation (FY2027–FY2032 plan)") +
+    row("Programmed projects", transport(sumA, 0), transport(sumB, 0),
+      count) +
+    row("Programmed allocations", transport(sumA, 1),
+      transport(sumB, 1), moneyExact, money);
+}
+
+function syncCompareMap() {
+  for (const [slug, path] of pathsBySlug) {
+    const isCompare = slug === compareSlug;
+    path.classList.toggle("is-compare", isCompare);
+    const loc = bySlug.get(slug);
+    path.setAttribute(
+      "aria-label",
+      `${loc.locality}: ${formatRate(loc.combined_rate)} combined ` +
+      `sales tax${isCompare ? " (comparison locality)" : ""}`
+    );
+  }
+  const comparePath = compareSlug && pathsBySlug.get(compareSlug);
+  if (comparePath) localityLayer.appendChild(comparePath);
+  const selectedPath = selectedSlug && pathsBySlug.get(selectedSlug);
+  if (selectedPath) localityLayer.appendChild(selectedPath);
+}
+
+function setComparePanel(open) {
+  comparePanelOpen = open;
+  document.getElementById("compare-panel").hidden = !open;
+  document.getElementById("compare-button")
+    .setAttribute("aria-expanded", String(open));
+  if (!open) closeCompareList();
+}
+
+function setCompare(slug, { announce = true, focusTitle = false } = {}) {
+  const loc = bySlug.get(slug);
+  if (!loc || slug === selectedSlug) return;
+  compareSlug = slug;
+  setComparePanel(true);
+  document.getElementById("compare-search").value = loc.locality;
+  syncCompareClear();
+  closeCompareList();
+  syncCompareMap();
+  renderCompare();
+  updateUrl();
+  if (announce) {
+    const first = bySlug.get(selectedSlug);
+    document.getElementById("compare-live").textContent =
+      `Comparing ${first.locality} (${formatRate(first.combined_rate)}) ` +
+      `with ${loc.locality} (${formatRate(loc.combined_rate)}).`;
+  }
+  if (focusTitle) {
+    document.getElementById("compare-title").focus({ preventScroll: true });
+    document.getElementById("compare-panel")
+      .scrollIntoView({ behavior: scrollBehavior(), block: "nearest" });
+  }
+}
+
+function clearCompare({ announce = false } = {}) {
+  compareSlug = null;
+  document.getElementById("compare-title").textContent =
+    "Compare localities";
+  document.getElementById("compare-search").value = "";
+  syncCompareClear();
+  closeCompareList();
+  syncCompareMap();
+  renderCompare();
+  updateUrl();
+  if (announce) {
+    document.getElementById("compare-live").textContent =
+      "Comparison cleared.";
+  }
+}
+
+function swapCompare() {
+  if (!selectedSlug || !compareSlug) return;
+  const first = selectedSlug;
+  const second = compareSlug;
+  // selectLocality would clear a compare equal to the new primary,
+  // so clear first, select, then set the old primary as comparison.
+  compareSlug = null;
+  selectLocality(second, { scrollIfOffscreen: false });
+  setCompare(first, { announce: false });
+  document.getElementById("compare-live").textContent =
+    `Swapped: now comparing ${bySlug.get(second).locality} with ` +
+    `${bySlug.get(first).locality}.`;
+}
+
 /* Single selection path for map click/tap, keyboard, search, A-Z index,
    and deep links: every path syncs the detail panel, map highlight,
    search box, index active state, region chips, and the ?locality= URL
@@ -1446,6 +1698,14 @@ function selectLocality(slug,
     { scrollIfOffscreen = true, focusDetail = false } = {}) {
   const loc = bySlug.get(slug);
   if (!loc) return;
+  // A locality cannot compare with itself: selecting the comparison
+  // locality as the primary drops the comparison.
+  if (slug === compareSlug) {
+    compareSlug = null;
+    document.getElementById("compare-search").value = "";
+    syncCompareClear();
+    syncCompareMap();
+  }
   if (selectedSlug && pathsBySlug.has(selectedSlug)) {
     pathsBySlug.get(selectedSlug).classList.remove("is-selected");
   }
@@ -1525,7 +1785,10 @@ function selectLocality(slug,
   if (activeRegion !== "all" && activeRegion !== loc.region) {
     setRegion(loc.region, { zoom: false });
   }
-  history.replaceState(null, "", `?locality=${loc.slug}`);
+  updateUrl();
+  // Keep an open comparison in sync with the new primary.
+  if (comparePanelOpen) renderCompare();
+  if (compareSlug) syncCompareMap();
 
   setMapRoving(loc.slug);
   // Scroll the detail panel into view only when it is off-screen.
@@ -1552,6 +1815,13 @@ function clearSelection() {
     pathsBySlug.get(selectedSlug).classList.remove("is-selected");
   }
   selectedSlug = null;
+  compareSlug = null;
+  document.getElementById("compare-search").value = "";
+  document.getElementById("compare-title").textContent =
+    "Compare localities";
+  syncCompareClear();
+  syncCompareMap();
+  setComparePanel(false);
   document.getElementById("detail-name").textContent = "Select a locality";
   document.getElementById("detail-summary").textContent =
     "Click or tap a county or city on the map, search by name, or " +
@@ -1566,7 +1836,7 @@ function clearSelection() {
     button.removeAttribute("aria-current");
   });
   setRegion("all");
-  history.replaceState(null, "", window.location.pathname);
+  updateUrl();
   closeLocalityList();
   syncComboboxClear();
 }
@@ -1686,13 +1956,17 @@ const REGION_SHORT_LABELS = {
   "additional-local": "Additional local tax",
 };
 
-function initCombobox() {
-  const box = document.getElementById("locality-combobox");
-  const input = document.getElementById("locality-search");
-  const listbox = document.getElementById("locality-listbox");
-  const toggle = document.getElementById("locality-toggle");
-  const clearButton = document.getElementById("locality-clear");
-  const statusEl = document.getElementById("locality-search-status");
+/* One combobox implementation, two instances: the primary search
+   and the compare picker. getSelectedSlug is the slug this box
+   checkmarks/syncs to; onChoose/onClear are the instance's actions. */
+function createCombobox({ boxId, inputId, listboxId, toggleId, clearId,
+    statusId, optionPrefix, getSelectedSlug, onChoose, onClear }) {
+  const box = document.getElementById(boxId);
+  const input = document.getElementById(inputId);
+  const listbox = document.getElementById(listboxId);
+  const toggle = document.getElementById(toggleId);
+  const clearButton = document.getElementById(clearId);
+  const statusEl = document.getElementById(statusId);
   let filtered = localities;
   let activeIndex = -1;
   let isOpen = false;
@@ -1732,7 +2006,7 @@ function initCombobox() {
       const li = document.createElement("li");
       li.className = "combobox-option";
       li.setAttribute("role", "option");
-      li.id = `locality-option-${loc.slug}`;
+      li.id = `${optionPrefix}-option-${loc.slug}`;
       li.dataset.slug = loc.slug;
       li.setAttribute("aria-selected", "false");
       li.hidden = true;
@@ -1767,7 +2041,7 @@ function initCombobox() {
     lastOrderKey = orderKey;
     filtered.forEach((loc, i) => {
       const row = rowBySlug.get(loc.slug);
-      const selected = loc.slug === selectedSlug;
+      const selected = loc.slug === getSelectedSlug();
       if (row.li.hidden) row.li.hidden = false;
       row.li.classList.toggle("is-active", i === activeIndex);
       if (row.selected !== selected) {
@@ -1801,7 +2075,7 @@ function initCombobox() {
     input.setAttribute(
       "aria-activedescendant",
       activeIndex >= 0 && filtered[activeIndex]
-        ? `locality-option-${filtered[activeIndex].slug}`
+        ? `${optionPrefix}-option-${filtered[activeIndex].slug}`
         : ""
     );
     const active = filtered[activeIndex] &&
@@ -1824,7 +2098,7 @@ function initCombobox() {
             return rank(a) - rank(b) || a.locality.localeCompare(b.locality);
           })
       : localities;
-    const selectedAt = filtered.findIndex((loc) => loc.slug === selectedSlug);
+    const selectedAt = filtered.findIndex((loc) => loc.slug === getSelectedSlug());
     activeIndex = preferSelected && selectedAt >= 0
       ? selectedAt
       : filtered.length
@@ -1837,7 +2111,7 @@ function initCombobox() {
     // Reopening with the selected name still in the box (the synced
     // state after any selection) shows the full list at the selected
     // row instead of a one-row filter of its own name.
-    const selectedName = bySlug.get(selectedSlug)?.locality;
+    const selectedName = bySlug.get(getSelectedSlug())?.locality;
     const showAllNow = showAll || input.value.trim() === selectedName;
     // Unhide first so render's scrollIntoView can position the list
     // at the active (selected) row instead of the top.
@@ -1861,12 +2135,9 @@ function initCombobox() {
     toggle.setAttribute("aria-label", "Show locality list");
     toggle.title = "Show locality list";
   }
-  closeLocalityList = close;
-
   function syncClear() {
-    clearButton.hidden = !(selectedSlug || input.value.trim());
+    clearButton.hidden = !(getSelectedSlug() || input.value.trim());
   }
-  syncComboboxClear = syncClear;
   syncClear();
 
   function setActive(index) {
@@ -1882,7 +2153,7 @@ function initCombobox() {
     active.classList.add("is-active");
     input.setAttribute(
       "aria-activedescendant",
-      `locality-option-${filtered[activeIndex].slug}`
+      `${optionPrefix}-option-${filtered[activeIndex].slug}`
     );
     active.scrollIntoView({ block: "nearest" });
   }
@@ -1890,7 +2161,7 @@ function initCombobox() {
   function choose(loc) {
     if (!loc) return;
     close();
-    selectLocality(loc.slug, { focusDetail: true });
+    onChoose(loc);
   }
 
   // Refocusing the input after clear/toggle-close must not reopen
@@ -1929,7 +2200,7 @@ function initCombobox() {
   });
   clearButton.addEventListener("mousedown", (event) => event.preventDefault());
   clearButton.addEventListener("click", () => {
-    clearSelection();
+    onClear();
     focusInput();
   });
   input.addEventListener("keydown", (event) => {
@@ -1956,12 +2227,12 @@ function initCombobox() {
       event.preventDefault();
       close();
       // Revert a half-typed filter to the synced selection (or empty).
-      input.value = bySlug.get(selectedSlug)?.locality ?? "";
+      input.value = bySlug.get(getSelectedSlug())?.locality ?? "";
       syncClear();
-    } else if (event.key === "Escape" && (selectedSlug || input.value)) {
+    } else if (event.key === "Escape" && (getSelectedSlug() || input.value)) {
       // Closed-list Escape clears the selection, like the × button.
       event.preventDefault();
-      clearSelection();
+      onClear();
     } else if (event.key === "Tab") {
       close();
     }
@@ -1986,7 +2257,80 @@ function initCombobox() {
   box.addEventListener("focusout", (event) => {
     if (!box.contains(event.relatedTarget)) close();
   });
+  return { close, syncClear };
 }
+
+function initCombobox() {
+  const primary = createCombobox({
+    boxId: "locality-combobox",
+    inputId: "locality-search",
+    listboxId: "locality-listbox",
+    toggleId: "locality-toggle",
+    clearId: "locality-clear",
+    statusId: "locality-search-status",
+    optionPrefix: "locality",
+    getSelectedSlug: () => selectedSlug,
+    onChoose: (loc) => selectLocality(loc.slug, { focusDetail: true }),
+    onClear: () => clearSelection(),
+  });
+  closeLocalityList = primary.close;
+  syncComboboxClear = primary.syncClear;
+}
+
+function initCompare() {
+  const compare = createCombobox({
+    boxId: "compare-combobox",
+    inputId: "compare-search",
+    listboxId: "compare-listbox",
+    toggleId: "compare-toggle",
+    clearId: "compare-clear",
+    statusId: "compare-search-status",
+    optionPrefix: "compare",
+    getSelectedSlug: () => compareSlug,
+    onChoose: (loc) => {
+      if (loc.slug === selectedSlug) {
+        document.getElementById("compare-live").textContent =
+          `${loc.locality} is already the selected locality — ` +
+          `pick a different one to compare.`;
+        document.getElementById("compare-search").value =
+          bySlug.get(compareSlug)?.locality ?? "";
+        syncCompareClear();
+        return;
+      }
+      setCompare(loc.slug, { focusTitle: true });
+    },
+    onClear: () => clearCompare({ announce: true }),
+  });
+  closeCompareList = compare.close;
+  syncCompareClear = compare.syncClear;
+
+  const search = document.getElementById("compare-search");
+  search.addEventListener("change", () => {
+    const wanted = search.value.trim().toLowerCase();
+    const loc = localities.find(
+      (l) => l.locality.toLowerCase() === wanted || l.slug === wanted
+    );
+    if (loc && loc.slug !== selectedSlug) {
+      setCompare(loc.slug, { focusTitle: true });
+    }
+  });
+  document.getElementById("compare-button")
+    .addEventListener("click", () => {
+      setComparePanel(!comparePanelOpen);
+      if (comparePanelOpen) {
+        renderCompare();
+        document.getElementById("compare-search").focus();
+      }
+    });
+  document.getElementById("compare-swap")
+    .addEventListener("click", swapCompare);
+  document.getElementById("compare-clear-button")
+    .addEventListener("click", () => {
+      clearCompare({ announce: true });
+      document.getElementById("compare-search").focus();
+    });
+}
+
 
 async function init() {
   let ratesPayload, geojson, summaryPayload;
@@ -2029,6 +2373,7 @@ async function init() {
   renderIndex();
 
   initCombobox();
+  initCompare();
 
   const search = document.getElementById("locality-search");
   search.addEventListener("change", () => {
@@ -2169,16 +2514,39 @@ async function init() {
   });
 
   annotateExternalLinks();
-  const initial = new URLSearchParams(location.search).get("locality");
+  const params = new URLSearchParams(location.search);
+  const initial = params.get("locality");
+  const initialCompare = params.get("compare");
+  const notices = [];
   if (initial && bySlug.has(initial)) {
     selectLocality(initial, { scrollIfOffscreen: false });
   } else if (initial) {
-    const notice = document.getElementById("deep-link-notice");
-    notice.textContent =
+    notices.push(
       `We couldn't find a locality called “${initial}” — ` +
-      `search above or pick from the map or A–Z index.`;
+      `search above or pick from the map or A–Z index.`);
+  }
+  if (initialCompare) {
+    if (!bySlug.has(initialCompare)) {
+      notices.push(
+        `We couldn't find a comparison locality called ` +
+        `“${initialCompare}”.`);
+    } else if (!selectedSlug) {
+      notices.push(
+        "A comparison needs a selected locality first — " +
+        "pick one, then use Compare.");
+    } else if (initialCompare === selectedSlug) {
+      notices.push(
+        "A locality can't be compared with itself — " +
+        "pick a different comparison locality.");
+    } else {
+      setCompare(initialCompare, { announce: false });
+    }
+  }
+  if (notices.length) {
+    const notice = document.getElementById("deep-link-notice");
+    notice.textContent = notices.join(" ");
     notice.hidden = false;
-    history.replaceState(null, "", window.location.pathname);
+    updateUrl();
   }
 }
 

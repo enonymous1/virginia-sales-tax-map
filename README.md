@@ -19,6 +19,8 @@ and definitions for every locality.
   <img src="screenshots/mobile-dark-light.png" alt="Mobile dark theme (left) and mobile light theme (right), side by side" width="640">
 </p>
 
+![Compare two localities, desktop dark theme: Spotsylvania County vs York County side-by-side table with a Difference column](screenshots/compare-dark.png)
+
 ## Why
 
 Virginia Tax publishes an official
@@ -53,6 +55,14 @@ xychart-beta
   index of all 133 localities. Shareable
   `?locality=spotsylvania-county` deep links (a bad slug shows a
   notice instead of failing silently).
+- Compare two localities side by side from the detail strip's
+  Compare button: rate and stacked components, tax on $100,
+  received dollars (latest year + five-year total), school
+  counters and per-pupil figures, local-government spending, and
+  programmed transportation projects, with a Difference column,
+  swap/clear controls, and both localities outlined on the map
+  (solid vs dashed blue). Shareable as
+  `?locality=spotsylvania-county&compare=york-county`.
 - Map navigation that does not trap the page: plain wheel and
   one-finger touch scroll past it; Ctrl/Cmd+wheel, pinch, drag, and
   the +/− buttons pan and zoom, so tiny independent cities stay

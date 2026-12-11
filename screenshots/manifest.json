@@ -7,40 +7,48 @@
       "viewport": "1440x1560 viewport, cropped to 1440x1540",
       "theme": "dark",
       "page": "/?locality=spotsylvania-county",
-      "sha256": "5cea8e7ad9650de12eb5ff2c4a153d1cebd1fc105027eca25a2247a119efe71b",
-      "bytes": 288511
+      "sha256": "066cc0d86c80dccdedce87ef0994beae7866385f3970deda6feec2913659bb96",
+      "bytes": 289413
     },
     {
       "file": "desktop-light.png",
       "viewport": "1440x1560 viewport, cropped to 1440x1540",
       "theme": "light",
       "page": "/?locality=spotsylvania-county",
-      "sha256": "6e5f61014f9c8142961554888d2c502a30ca847eebe7dd42e30b66070a281cba",
-      "bytes": 272038
+      "sha256": "0e5afbc5bedde0ffe6a8afb4f9fb84f4ea62ac7be91b4ce4680d3b55715addde",
+      "bytes": 274693
     },
     {
       "file": "mobile-dark.png",
       "viewport": "390x844",
       "theme": "dark",
       "page": "/?locality=spotsylvania-county",
-      "sha256": "427a5c0327497afbc601316b0ed7da44684abb23d519667fafb14228415bf5f8",
-      "bytes": 67552
+      "sha256": "8f13fb2ffa7c3644ffa207a27def8296035dae6169badb7386beddc968b0c319",
+      "bytes": 67515
     },
     {
       "file": "mobile-light.png",
       "viewport": "390x844",
       "theme": "light",
       "page": "/?locality=spotsylvania-county",
-      "sha256": "8a57b5da7690730f5e47137fa32b68aa848e04bde38700914785503ce66289a9",
-      "bytes": 65954
+      "sha256": "f7b6e7421954c94a7c58e79871ed9513c322eec7ca4d76da45f80ff7396186b4",
+      "bytes": 65858
     },
     {
       "file": "mobile-dark-light.png",
       "viewport": "796x844 composite of mobile-dark + mobile-light, 16px gap",
       "theme": "dark + light",
       "page": "/?locality=spotsylvania-county",
-      "sha256": "b1b6f694f9865204b56d4bf7ac6d3b09e5b9503878b5671295b6ac47db1f6aef",
-      "bytes": 140740
+      "sha256": "63f5cd6aa6f2f3ca53d2c27c2d2228b35fc3e7b14722dcc3d43bffca1848d5f7",
+      "bytes": 142080
+    },
+    {
+      "file": "compare-dark.png",
+      "viewport": "1440x1200",
+      "theme": "dark",
+      "page": "/?locality=spotsylvania-county&compare=york-county",
+      "sha256": "0d32078044d650c982591a54a0344c99f77443a5fdbe78b10c53ac35f5ab3233",
+      "bytes": 160085
     }
   ]
 }

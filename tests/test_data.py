@@ -553,6 +553,12 @@ def test_detail_summary_json_matches_csvs():
     assert len(payload["localities"]) == 133
     spotsylvania = payload["localities"]["spotsylvania-county"]
     assert spotsylvania["received"][0] == 2025
+    # Compare-table fields: multi-year received total + year count,
+    # per-pupil school figures.
+    assert spotsylvania["received"][4] == 5
+    assert spotsylvania["received"][3] > spotsylvania["received"][1]
+    assert spotsylvania["schools"][3] == 1442
+    assert spotsylvania["schools"][4] == 15867
     assert spotsylvania["schools"][0] == 34
     assert spotsylvania["transportation"][0] == 54
     # Compact by design: an order of magnitude under the full layers.

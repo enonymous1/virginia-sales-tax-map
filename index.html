@@ -36,7 +36,7 @@
     } catch (e) { /* storage unavailable: Auto still applies */ }
   })();
 </script>
-<link rel="stylesheet" href="assets/style.css?v=20261210j">
+<link rel="stylesheet" href="assets/style.css?v=20261210k">
 <!-- Map-critical data starts downloading with the page instead of
      after app.js parses; full layer datasets stay lazy (dialogs). -->
 <link rel="preload" href="data/rates.json" as="fetch" crossorigin="anonymous">
@@ -197,7 +197,70 @@
         <button type="button" id="school-button" aria-haspopup="dialog" hidden>Schools &amp; spending</button>
         <button type="button" id="local-gov-button" aria-haspopup="dialog" hidden>Local government</button>
         <button type="button" id="transportation-button" aria-haspopup="dialog" hidden>Transportation projects</button>
-        <button type="button" id="flow-button" aria-haspopup="dialog">Follow $100</button></p>
+        <button type="button" id="flow-button" aria-haspopup="dialog">Follow $100</button>
+        <button type="button" id="compare-button" aria-expanded="false"
+                aria-controls="compare-panel">Compare…</button></p>
+      </div>
+    </section>
+
+    <section class="compare-card" id="compare-panel" hidden
+             aria-labelledby="compare-title">
+      <div class="compare-head">
+        <h2 id="compare-title" tabindex="-1">Compare localities</h2>
+        <div class="compare-controls">
+          <div class="search-box compare-search-box">
+            <label for="compare-search">Compare with</label>
+            <div class="combobox" id="compare-combobox">
+              <div class="combobox-field">
+                <input id="compare-search" type="text" role="combobox"
+                       aria-expanded="false" aria-controls="compare-listbox"
+                       aria-activedescendant="" aria-autocomplete="list"
+                       placeholder="e.g. York County" autocomplete="off"
+                       autocapitalize="off" spellcheck="false">
+                <button type="button" id="compare-clear" class="combobox-clear"
+                        aria-label="Clear comparison" title="Clear comparison" hidden>
+                  <span aria-hidden="true">×</span>
+                </button>
+                <button type="button" id="compare-toggle" class="combobox-toggle"
+                        aria-label="Show locality list" aria-expanded="false"
+                        aria-controls="compare-listbox" title="Show locality list">
+                  <span class="combobox-chevron-icon" aria-hidden="true">▾</span>
+                </button>
+              </div>
+              <ul id="compare-listbox" class="combobox-listbox" role="listbox"
+                  aria-label="Localities to compare with" hidden></ul>
+              <p id="compare-search-status" class="sr-only" aria-live="polite"></p>
+            </div>
+          </div>
+          <p class="compare-buttons">
+            <button type="button" id="compare-swap" hidden>Swap</button>
+            <button type="button" id="compare-clear-button" hidden>Clear comparison</button>
+          </p>
+        </div>
+      </div>
+      <p id="compare-live" class="sr-only" aria-live="polite"></p>
+      <p id="compare-hint" class="compare-hint">Pick a second locality to see
+      it side by side with the one above — rate, received dollars, schools,
+      local government, and transportation, with the difference in the
+      last column. The comparison is shareable:
+      <code>?locality=spotsylvania-county&amp;compare=york-county</code>.</p>
+      <div id="compare-body" hidden>
+        <div class="table-scroll" tabindex="0" role="region"
+               aria-label="Comparison table (scrollable)">
+          <table class="compare-table">
+            <caption class="sr-only" id="compare-caption"></caption>
+            <thead id="compare-head"></thead>
+            <tbody id="compare-rows"></tbody>
+          </table>
+        </div>
+        <p class="compare-note">Difference is the second locality minus the
+        first. Received dollars are FY2025 (five-year total FY2021–FY2025);
+        school counters are FY2025 division figures; local-government
+        spending is the state auditor’s FY2025 comparative report
+        (not-yet-reported localities show as such, never estimated);
+        transportation is the FY2027–FY2032 programmed plan, not actuals.
+        On the map, the first locality has a solid outline and the
+        comparison locality a dashed blue outline.</p>
       </div>
     </section>
   </section>
@@ -831,6 +894,6 @@
   </div>
 </div>
 
-<script src="assets/app.js?v=20261210j" defer></script>
+<script src="assets/app.js?v=20261210k" defer></script>
 </body>
 </html>
