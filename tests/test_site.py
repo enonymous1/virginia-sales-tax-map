@@ -956,8 +956,8 @@ def test_review_accessibility_and_polish():
     assert ".detail-actions { order: 3; }" in mobile
     assert ".detail-context { order: 4; }" in mobile
     # Cache-bust bumped with the markup/JS/CSS changes.
-    assert "style.css?v=20261211i" in INDEX
-    assert "app.js?v=20261211i" in INDEX
+    assert "style.css?v=20261211j" in INDEX
+    assert "app.js?v=20261211j" in INDEX
 
 
 def test_performance_lazy_layers():
@@ -1131,3 +1131,26 @@ def test_school_capital_section_and_profiles():
     # a compared locality levies the additional tax.
     assert "School capital + debt (locality books)" in APP_JS
     assert "Additional 1% school tax, cumulative thru" in APP_JS
+
+
+
+def test_regional_authority_section():
+    # Lazy dataset wired into the Transportation dialog; SYIP
+    # do-not-add labeling, split bar with text percentages,
+    # distributions/top projects, HT tourism card via slug map.
+    assert "data/regional_authorities.json" in APP_JS
+    assert "renderRegionalAuthoritySection" in APP_JS
+    assert '"regionalAuthorities"' in APP_JS
+    assert 'layers: ["transportation", "regionalAuthorities"]' in APP_JS
+    section = APP_JS.split("renderRegionalAuthoritySection")[1].split(
+        "function renderTransportationModal")[0]
+    assert "Do not add" in section
+    assert "authority-split" in section
+    assert "Revenue split" in section
+    assert "distribution</dt>" in section
+    assert "authority portion vs total" in section
+    assert "regional_authorities.csv" in section
+    assert "authority-split" in STYLE
+    for marker in ("regional_authorities.csv", "RD554", "RD856",
+                   "RD963", "22902", "do not add"):
+        assert marker in INDEX, marker

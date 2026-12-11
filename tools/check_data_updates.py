@@ -47,6 +47,12 @@ metadata queries):
   (200 means the audited report is published; the Comptroller's
   preliminary cash-basis report for that year, RD451 for FY2025,
   appears months earlier and is re-extracted in the same refresh).
+* Regional authorities: next-year RD report numbers (RD554/
+  RD856/RD963 for FY2025) are not predictable, so the watcher
+  existence-probes the four recorded FY2025 report URLs (a move
+  or removal flags) and the runbook carries the manual next-FY
+  check (HRTAC/NVTA JCTA reports, CVTA audit via APA/cvtava.org,
+  Williamsburg Tourism Council report) each fall.
 * Transportation: the SYIP ArcGIS FeatureServer summary layer
   reports editingInfo.lastEditDate, and a statistics query returns
   the project count and CURRENT_YEAR. Any of those moving means the
@@ -432,6 +438,23 @@ def compare_general_fund(recorded: dict, observed: dict) -> list[str]:
     return []
 
 
+def compare_regional_authorities(recorded: dict, observed: dict) -> list[str]:
+    moved = [
+        url for url, status in observed["probe_statuses"].items()
+        if status != 200
+    ]
+    if moved:
+        return [
+            "recorded FY"
+            f"{recorded['fiscal_year']} regional-authority report "
+            f"URL(s) no longer return 200: {', '.join(moved)} -- "
+            "check for the next fiscal year's HRTAC/NVTA/CVTA/"
+            "Historic Triangle reports by hand (RD numbers change "
+            "yearly and cannot be probed ahead)"
+        ]
+    return []
+
+
 def compare_bls_oews(recorded: dict, observed: dict) -> list[str]:
     if observed["latest_year"] != recorded["year"]:
         return [
@@ -570,6 +593,28 @@ RUNBOOKS = {
         "in data/source_metadata.json and the Census attribution "
         "year on the page/README in the same commit.",
     ],
+    "regional_authorities": [
+        "Manual next-FY check (each fall): HRTAC and NVTA annual "
+        "reports to the Joint Commission on Transportation "
+        "Accountability (new RD numbers; search the LIS report "
+        "library), CVTA audited financial statements (APA report "
+        "search + cvtava.org resources), Williamsburg Tourism "
+        "Council annual report (new RD number).",
+        "Re-extract into data/regional_authorities.csv, "
+        "data/regional_authority_members.csv, and "
+        "data/regional_authority_projects.csv; update constants "
+        "in tools/regional_authorities_data.py and "
+        "regional_authorities in data/source_metadata.json "
+        "(including probe_urls) together. Sales-tax headlines "
+        "come from the matching Virginia Tax annual report via "
+        "data/fiscal_history.csv.",
+        "Honesty checks: authority money is inside pooled SYIP "
+        "allocations -- do-not-add labeling stays; per-locality "
+        "distributions only where published (NVTA Table 4), "
+        "CVTA/Historic Triangle splits stay blank if still "
+        "unpublished; HRTAC spending is debt-financed; NoVA "
+        "Gateway entries are manually maintained, not audited.",
+    ],
     "transportation": [
         "Re-download both SYIP layers (point summary + line) from "
         "the ArcGIS FeatureServer; dedupe by UPC preferring the "
@@ -591,6 +636,7 @@ SOURCE_LABELS = {
     "schools": "Schools — VDOE Superintendent's Annual Report",
     "local_government": "Local government — APA Comparative Report",
     "transportation": "Transportation — VDOT SYIP",
+    "regional_authorities": "Regional authorities — HRTAC/NVTA/CVTA/Historic Triangle",
     "taxable_sales": "Taxable sales — Virginia Tax by locality",
     "general_fund": "State General Fund — DOA ACFR + Comptroller RD451",
     "bls_oews": "Payroll wages — BLS OEWS Virginia statewide means",
@@ -616,6 +662,7 @@ def check_source(key: str, recorded: dict, fetch) -> dict:
         "transportation": compare_transportation,
         "taxable_sales": compare_taxable_sales,
         "general_fund": compare_general_fund,
+        "regional_authorities": compare_regional_authorities,
         "bls_oews": compare_bls_oews,
         "boundaries": compare_boundaries,
     }[key]
@@ -630,7 +677,8 @@ def run_checks(metadata: dict, fetchers: dict) -> tuple[int, list[dict]]:
         check_source(key, metadata[key], fetchers[key])
         for key in (
             "schools", "local_government", "transportation",
-            "taxable_sales", "general_fund", "bls_oews", "boundaries",
+            "taxable_sales", "general_fund", "regional_authorities",
+            "bls_oews", "boundaries",
         )
     ]
     statuses = {result["status"] for result in results}
@@ -648,7 +696,8 @@ def render_markdown(exit_code: int, results: list[dict]) -> str:
     if exit_code == EXIT_OK:
         lines.append(
             "No change: VDOE, APA, SYIP, taxable-sales, General "
-            "Fund, BLS OEWS, and Census boundary sources all match the "
+            "Fund, regional-authority report URLs, BLS OEWS, and "
+            "Census boundary sources all match the "
             "vintages recorded in `data/source_metadata.json`."
         )
     for result in results:
@@ -701,6 +750,10 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--general-fund-status", type=int,
         help="offline HTTP status for the next-year ACFR probe",
+    )
+    parser.add_argument(
+        "--regional-authorities-status", type=int,
+        help="offline HTTP status for recorded authority report probes",
     )
     parser.add_argument(
         "--census-status", type=int,
@@ -764,6 +817,16 @@ def main(argv: list[str] | None = None) -> int:
             probe,
         )
 
+    def fetch_regional_authorities() -> dict:
+        urls = metadata["regional_authorities"]["probe_urls"]
+        if args.regional_authorities_status is not None:
+            statuses = {
+                url: args.regional_authorities_status for url in urls
+            }
+        else:
+            statuses = {url: fetch_status(url) for url in urls}
+        return {"probe_statuses": statuses}
+
     def fetch_boundaries() -> dict:
         probe = (
             (lambda url: args.census_status)
@@ -784,6 +847,7 @@ def main(argv: list[str] | None = None) -> int:
             "transportation": fetch_syip,
             "taxable_sales": fetch_taxable_sales,
             "general_fund": fetch_general_fund,
+            "regional_authorities": fetch_regional_authorities,
             "bls_oews": fetch_bls,
             "boundaries": fetch_boundaries,
         },

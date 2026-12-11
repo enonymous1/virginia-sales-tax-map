@@ -186,6 +186,7 @@ def _plain(value):
 
 TABLE_KEYS = (
     "localities", "fiscal_years", "functions", "service_areas", "context",
+    "authorities",
 )
 
 

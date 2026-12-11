@@ -127,6 +127,10 @@ def _fetchers(
         "general_fund": lambda: probe_next_year(
             2025, "https://x/{year}", lambda u: 404
         ),
+        "regional_authorities": lambda: {"probe_statuses": {
+            url: 200
+            for url in METADATA["regional_authorities"]["probe_urls"]
+        }},
         "bls_oews": lambda: probe_next_year(2025, "https://x/{year}", lambda u: 404),
         "boundaries": lambda: probe_next_year(
             2025, "https://x/{year}", lambda u: 404
@@ -148,6 +152,10 @@ def test_recorded_metadata_matches_datasets():
     assert METADATA["boundaries"]["year"] == 2025
     assert METADATA["schools"]["nces_ccd_year"] == "2024-25"
     assert METADATA["schools"]["nutrition_eligibility_date"] == "2024-10-31"
+    assert METADATA["regional_authorities"]["fiscal_year"] == 2025
+    assert METADATA["regional_authorities"][
+        "distinct_map_localities"] == 31
+    assert len(METADATA["regional_authorities"]["probe_urls"]) == 4
 
 
 def test_parse_vdoe_newest_year_and_tables():
@@ -351,3 +359,16 @@ def test_newer_acfr_is_general_fund_change():
     by_source = {r["source"]: r for r in results}
     assert by_source["general_fund"]["status"] == "change"
     assert "FY2026" in by_source["general_fund"]["changes"][0]
+
+
+
+def test_moved_authority_report_url_is_change():
+    fetchers = _fetchers()
+    urls = METADATA["regional_authorities"]["probe_urls"]
+    fetchers["regional_authorities"] = lambda: {"probe_statuses": {
+        url: (404 if url == urls[0] else 200) for url in urls}}
+    exit_code, results = run_checks(METADATA, fetchers)
+    assert exit_code == EXIT_CHANGE
+    by_source = {r["source"]: r for r in results}
+    assert by_source["regional_authorities"]["status"] == "change"
+    assert "by hand" in by_source["regional_authorities"]["changes"][0]

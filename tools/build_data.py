@@ -44,6 +44,13 @@ from local_gov_data import (  # noqa: E402
     render_local_gov_json,
 )
 from map_paths import MAP_PATHS_JSON_PATH, render_map_paths_json  # noqa: E402
+from regional_authorities_data import (  # noqa: E402
+    AUTHORITIES_JSON_PATH,
+    load_authority_rows,
+    load_member_rows,
+    load_project_rows,
+    render_authorities_json,
+)
 from school_capital_data import (  # noqa: E402
     SCHOOL_CAPITAL_JSON_PATH,
     load_school_capital_rows,
@@ -179,6 +186,14 @@ def main(argv: list[str] | None = None) -> int:
             ),
             "data/taxable_sales.csv + "
             "data/taxable_sales_top_categories.csv",
+        ),
+        (
+            AUTHORITIES_JSON_PATH,
+            render_authorities_json(
+                load_authority_rows(), load_member_rows(),
+                load_project_rows()
+            ),
+            "data/regional_authorities.csv + members/projects",
         ),
         (
             TRANSPORTATION_JSON_PATH,

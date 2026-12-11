@@ -108,7 +108,21 @@ xychart-beta
     FY2027–FY2032): projects assigned to the locality, programmed
     allocations, and the eight largest projects — a plan funded
     from pooled sources, not actuals and not paid by the locality's
-    sales tax.
+    sales tax. The 31 regional-authority member localities also
+    get an authority section (FY2025): HRTAC (14 localities,
+    $200.783M sales tax, $499.7M debt-financed project
+    expenditures, RD554), NVTA (9, 70/30, $360.041M, per-locality
+    30% distributions $0.660M–$54.776M, RD856 + NoVA Gateway's
+    ~406 manually maintained entries), CVTA (8 + Town of Ashland,
+    35/50/15, $169.851M, distributions $114.353M / GRTC $34.306M /
+    regional $35.876M / ~$341.9M carried forward, APA audit
+    22902; per-locality splits not in the audit, never estimated),
+    and the Historic Triangle card (3, 50/50, $30.247M; Tourism
+    Council revenue $17.145M, marketing $11.125M, RD963; no
+    per-locality split published). Each shows a sales-vs-other-
+    revenue split bar and largest projects (authority portion vs
+    total/status/UPC), labeled do-not-add against the SYIP totals
+    (authority money is inside the pooled allocations).
   - **Follow $100**: the tax on a $100 purchase traced through its
     components to their destinations (Sankey-style diagram plus a
     text table; statutory splits exact, pooled destinations
@@ -173,6 +187,10 @@ xychart-beta
 | [`data/transportation_projects.csv`](data/transportation_projects.csv) | SYIP FY2027–FY2032 transportation aggregates for all 133 localities: project count, estimate by phase, cumulative + FY27–32 programmed allocations, expenditures (VDOT approved-projects dataset, retrieved 2026-12-10; district-wide/multi/statewide projects unassigned, canceled excluded) |
 | [`data/transportation_top_projects.csv`](data/transportation_top_projects.csv) | Eight largest SYIP projects by current estimate per locality (929 rows; raw 2,802 project rows not committed) |
 | [`data/transportation_projects.json`](data/transportation_projects.json) | Generated from the transportation CSVs for the transportation dialog, loaded lazily on open (do not hand-edit) |
+| [`data/regional_authorities.csv`](data/regional_authorities.csv) | FY2025 regional authorities (HRTAC/NVTA/CVTA/Historic Triangle): split, Virginia Tax sales-tax headline, authority total/other revenue, distributions/program spending/carry-forward, sources (RD554/RD856/APA 22902/RD963) |
+| [`data/regional_authority_members.csv`](data/regional_authority_members.csv) | 35 membership rows resolving 31 distinct map localities (CVTA incl. Town of Ashland); per-locality FY2025 distributions only where sourced (NVTA), blank for CVTA/Historic Triangle |
+| [`data/regional_authority_projects.csv`](data/regional_authority_projects.csv) | Largest authority projects: authority portion vs total cost (where stated), status, UPC |
+| [`data/regional_authorities.json`](data/regional_authorities.json) | Generated from the regional-authority CSVs for the transportation dialog, loaded lazily on open (do not hand-edit) |
 | [`data/taxable_sales.csv`](data/taxable_sales.csv) | Reported taxable sales per locality, CY2022–CY2025, with dealers and rank of 133 (Virginia Tax annual workbooks via data.virginia.gov; dealer-reported, does not reconcile with local-option distributions — see dialog caveat) |
 | [`data/taxable_sales_top_categories.csv`](data/taxable_sales_top_categories.csv) | Eight largest dealer NAICS business classifications per locality, CY2025 (1,064 rows) |
 | [`data/taxable_sales.json`](data/taxable_sales.json) | Generated from the taxable-sales CSVs for the taxable-sales dialog, loaded lazily on open (do not hand-edit) |
@@ -181,7 +199,7 @@ xychart-beta
 | [`data/detail_summary.json`](data/detail_summary.json) | Generated compact detail-strip counters for all 133 localities (latest received dollars, school/local-government/transportation/taxable-sales lines); the full layer JSONs above load lazily when a dialog opens (do not hand-edit) |
 | [`data/general_fund.csv`](data/general_fund.csv) | State General Fund FY2025 actuals: audited expenditures by function (DOA ACFR, $34,099,267,000), preliminary cash-basis service areas (Comptroller RD451, $34,025,179,000), and context (sales-tax slice, income tax, transfers, rebate commitment) with per-row source/basis |
 | [`data/general_fund.json`](data/general_fund.json) | Generated from the General Fund CSV for the General Fund dialog, loaded lazily on open (do not hand-edit) |
-| [`data/source_metadata.json`](data/source_metadata.json) | Recorded vintages of the annual context layers (schools, school capital, local government, transportation, taxable sales, state General Fund, BLS OEWS wages, Census boundaries); the monthly data watcher diffs live sources against it |
+| [`data/source_metadata.json`](data/source_metadata.json) | Recorded vintages of the annual context layers (schools, school capital, local government, transportation, regional authorities, taxable sales, state General Fund, BLS OEWS wages, Census boundaries); the monthly data watcher diffs live sources against it |
 
 The CSVs and GeoJSON are the canonical open-data downloads. The
 generated JSON the website fetches is columnar (`{columns, rows}`

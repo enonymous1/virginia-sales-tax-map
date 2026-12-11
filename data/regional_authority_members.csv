@@ -1,0 +1,36 @@
+authority_id,locality,slug,fy2025_distribution,distribution_note
+hrtac,Chesapeake City,chesapeake-city,,No redistribution to localities — pooled regional projects
+hrtac,Franklin City,franklin-city,,No redistribution to localities — pooled regional projects
+hrtac,Hampton City,hampton-city,,No redistribution to localities — pooled regional projects
+hrtac,Isle of Wight County,isle-of-wight-county,,No redistribution to localities — pooled regional projects
+hrtac,James City County,james-city-county,,No redistribution to localities — pooled regional projects
+hrtac,Newport News City,newport-news-city,,No redistribution to localities — pooled regional projects
+hrtac,Norfolk City,norfolk-city,,No redistribution to localities — pooled regional projects
+hrtac,Poquoson City,poquoson-city,,No redistribution to localities — pooled regional projects
+hrtac,Portsmouth City,portsmouth-city,,No redistribution to localities — pooled regional projects
+hrtac,Southampton County,southampton-county,,No redistribution to localities — pooled regional projects
+hrtac,Suffolk City,suffolk-city,,No redistribution to localities — pooled regional projects
+hrtac,Virginia Beach City,virginia-beach-city,,No redistribution to localities — pooled regional projects
+hrtac,Williamsburg City,williamsburg-city,,No redistribution to localities — pooled regional projects
+hrtac,York County,york-county,,No redistribution to localities — pooled regional projects
+nvta,Alexandria City,alexandria-city,8827721,"FY2025 30% local distribution (RD856 Table 4, incl. accrued interest)"
+nvta,Arlington County,arlington-county,12156713,"FY2025 30% local distribution (RD856 Table 4, incl. accrued interest)"
+nvta,Fairfax City,fairfax-city,2825357,"FY2025 30% local distribution (RD856 Table 4, incl. accrued interest)"
+nvta,Fairfax County,fairfax-county,54775929,"FY2025 30% local distribution (RD856 Table 4, incl. accrued interest)"
+nvta,Falls Church City,falls-church-city,1360268,"FY2025 30% local distribution (RD856 Table 4, incl. accrued interest)"
+nvta,Loudoun County,loudoun-county,26723017,"FY2025 30% local distribution (RD856 Table 4, incl. accrued interest)"
+nvta,Manassas City,manassas-city,3228302,"FY2025 30% local distribution (RD856 Table 4, incl. accrued interest)"
+nvta,Manassas Park City,manassas-park-city,659588,"FY2025 30% local distribution (RD856 Table 4, incl. accrued interest)"
+nvta,Prince William County,prince-william-county,20921115,"FY2025 30% local distribution (RD856 Table 4, incl. accrued interest)"
+cvta,Charles City County,charles-city-county,,Per-locality distribution not in FY2025 audit — not estimated
+cvta,Chesterfield County,chesterfield-county,,Per-locality distribution not in FY2025 audit — not estimated
+cvta,Goochland County,goochland-county,,Per-locality distribution not in FY2025 audit — not estimated
+cvta,Hanover County,hanover-county,,Per-locality distribution not in FY2025 audit — not estimated
+cvta,Henrico County,henrico-county,,Per-locality distribution not in FY2025 audit — not estimated
+cvta,New Kent County,new-kent-county,,Per-locality distribution not in FY2025 audit — not estimated
+cvta,Powhatan County,powhatan-county,,Per-locality distribution not in FY2025 audit — not estimated
+cvta,Richmond City,richmond-city,,Per-locality distribution not in FY2025 audit — not estimated
+cvta,Town of Ashland,,,Town member inside Hanover County on this map; per-locality distribution not in FY2025 audit
+historic-triangle,James City County,james-city-county,,50% locality half: no per-locality split in RD963 — not estimated
+historic-triangle,Williamsburg City,williamsburg-city,,50% locality half: no per-locality split in RD963 — not estimated
+historic-triangle,York County,york-county,,50% locality half: no per-locality split in RD963 — not estimated

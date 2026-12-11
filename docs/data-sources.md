@@ -140,8 +140,19 @@ Fund) are explicitly not traced to specific programs.
   cumulative program figure); CVTA
   [FY2025 audited financial report](https://www.apa.virginia.gov/local-government/reports/Financial-Reports/22902)
   via the Auditor of Public Accounts (revenues $244.3M including
-  fuels tax and interest; expenses $185.2M). Regional authorities
-  also receive fuels/other taxes — the 0.7% sales tax is one stream.
+  fuels tax and interest; expenses $185.2M); Historic Triangle
+  Williamsburg Tourism Council
+  [FY2025 annual report RD963](https://rga.lis.virginia.gov/Published/2025/RD963)
+  (revenue $17,144,983, destination marketing $11,124,956).
+  Regional authorities also receive fuels/other taxes — the 0.7%
+  sales tax is one stream. Full layer:
+  `data/regional_authorities.csv` +
+  `data/regional_authority_members.csv` +
+  `data/regional_authority_projects.csv` (31 distinct map
+  localities; NVTA per-locality distributions sourced, CVTA/
+  Historic Triangle per-locality splits unpublished and blank;
+  authority money is inside pooled SYIP allocations — do not
+  add).
 
 ## Schools — VDOE Superintendent's Annual Report FY2025, NCES CCD
 
@@ -436,7 +447,9 @@ Fund) are explicitly not traced to specific programs.
   field in the dataset — the authorities are named in only a
   handful of project descriptions (NVTA 2, HRTAC 3, CVTA 1) —
   so authority-funded projects cannot be separated from
-  state/federal/local funding here.
+  state/federal/local funding here. The dialog's separate
+  regional-authority section (FY2025 reports/audit, above) is
+  therefore labeled do-not-add against these SYIP totals.
 - **Honesty rule:** the SYIP is a plan — programmed allocations,
   not actuals or money spent (expenditures to date are carried
   separately, and statuses range from "No Dates Set Yet" to

@@ -236,6 +236,7 @@ let taxableSalesTable = null;
 let generalFundData = null; // statewide, not per-locality
 let schoolCapitalTable = null;
 let schoolCapitalStatewide = null; // APA/VDOE/additional-tax totals
+let regionalAuthoritiesData = null; // HRTAC/NVTA/CVTA/Historic Triangle
 let activeRegion = "all";
 // Assigned by initCombobox once data loads; selectLocality calls it so
 // choosing from the map/index/deep link also closes the dropdown.
@@ -329,6 +330,16 @@ const LAYERS = {
       schoolCapitalStatewide = payload.statewide || null;
     },
   },
+  regionalAuthorities: {
+    url: "data/regional_authorities.json",
+    tables: ["authorities"],
+    apply(payload) {
+      regionalAuthoritiesData = {
+        ...payload,
+        authorities: materializeAll(payload.authorities),
+      };
+    },
+  },
   generalFund: {
     url: "data/general_fund.json",
     // Statewide tables, not slug-keyed localities.
@@ -373,6 +384,9 @@ function loadTransportation() { return loadLayer("transportation"); }
 function loadTaxableSales() { return loadLayer("taxableSales"); }
 function loadGeneralFund() { return loadLayer("generalFund"); }
 function loadSchoolCapital() { return loadLayer("schoolCapital"); }
+function loadRegionalAuthorities() {
+  return loadLayer("regionalAuthorities");
+}
 function prefetchLayers(names) {
   for (const name of names) loadLayer(name).catch(() => {});
 }
@@ -1491,6 +1505,103 @@ function renderTransportation(loc) {
   button.hidden = false;
 }
 
+
+/* Regional-authority section inside the Transportation dialog
+   (31 member localities; Historic Triangle localities also get
+   the tourism card). SYIP do-not-add: authority money is one
+   pooled source inside the SYIP allocations above, never added
+   to them. Per-locality distributions only where sourced
+   (NVTA); CVTA/Historic Triangle splits stay unpublished. */
+function renderRegionalAuthoritySection(loc) {
+  if (!regionalAuthoritiesData) return "";
+  const ids =
+    (regionalAuthoritiesData.slug_authorities || {})[loc.slug] || [];
+  if (!ids.length) return "";
+  const byId = new Map(regionalAuthoritiesData.authorities.map(
+    (a) => [a.authority_id, a]));
+  let html = "";
+  for (const id of ids) {
+    const a = byId.get(id);
+    if (!a) continue;
+    const member = (a.members || []).find((m) => m.slug === loc.slug);
+    const salesSlice = a.fy2025_sales_tax_authority ||
+      a.fy2025_sales_tax_virginia_tax;
+    const salesPct = 100 * salesSlice / a.fy2025_total_revenue;
+    const otherPct = 100 - salesPct;
+    html += `<h3>${escapeHtml(a.short_name)} — regional authority ` +
+      `(FY${regionalAuthoritiesData.fiscal_year})</h3>` +
+      `<p class="school-note">${escapeHtml(a.name)}: ` +
+      `${formatRate(a.rate_percent)} tax, ${escapeHtml(a.split_label)}. ` +
+      `${escapeHtml(a.member_note)}. <strong>Do not add</strong> ` +
+      `authority dollars to the SYIP totals above — authority ` +
+      `revenue is one pooled funding source inside those ` +
+      `programmed allocations.</p>` +
+      `<dl class="school-counters-grid">` +
+      `<div><dt>FY${regionalAuthoritiesData.fiscal_year} sales tax (Virginia Tax net)</dt><dd>` +
+      `${formatDollarsShort(a.fy2025_sales_tax_virginia_tax)}</dd></div>` +
+      `<div><dt>Authority total revenue FY${regionalAuthoritiesData.fiscal_year}</dt><dd>` +
+      `${formatDollarsShort(a.fy2025_total_revenue)}</dd></div>` +
+      (member && member.fy2025_distribution
+        ? `<div><dt>${escapeHtml(loc.locality)} FY${regionalAuthoritiesData.fiscal_year} distribution</dt>` +
+          `<dd>${formatDollarsShort(member.fy2025_distribution)}</dd></div>`
+        : "") +
+      (a.fy2025_distributions
+        ? `<div><dt>Distributions FY${regionalAuthoritiesData.fiscal_year} (all)</dt><dd>` +
+          `${formatDollarsShort(a.fy2025_distributions)}</dd></div>`
+        : "") +
+      (a.carry_forward
+        ? `<div><dt>Carried forward</dt><dd>` +
+          `${formatDollarsShort(a.carry_forward)}</dd></div>`
+        : "") +
+      `</dl>` +
+      `<p class="school-note">Revenue split: sales tax is one ` +
+      `stream. <span class="authority-split" role="img" ` +
+      `aria-label="Sales tax ${salesPct.toFixed(1)} percent, other ` +
+      `revenue ${otherPct.toFixed(1)} percent of authority total ` +
+      `revenue"><span class="authority-split-sales" ` +
+      `style="width:${salesPct.toFixed(2)}%"></span><span ` +
+      `class="authority-split-other" ` +
+      `style="width:${otherPct.toFixed(2)}%"></span></span> ` +
+      `Sales tax ${salesPct.toFixed(1)}% · other ` +
+      `${otherPct.toFixed(1)}% — ${escapeHtml(a.other_revenue_detail)}.</p>` +
+      `<p class="school-note">${escapeHtml(a.fy2025_detail)}</p>` +
+      `<p class="school-note">${escapeHtml(a.program_detail)}</p>`;
+    if (member && !member.fy2025_distribution) {
+      html += `<p class="school-note">${escapeHtml(loc.locality)}: ` +
+        `${escapeHtml(member.distribution_note)}.</p>`;
+    }
+    const projects = a.top_projects || [];
+    if (projects.length) {
+      html += `<h4>Largest ${escapeHtml(a.short_name)} projects ` +
+        `(authority portion vs total)</h4>` +
+        `<div class="table-scroll" tabindex="0" role="region" ` +
+        `aria-label="Largest ${escapeHtml(a.short_name)} projects">` +
+        `<table class="breakdown school-spend"><thead><tr>` +
+        `<th scope="col">Project</th><th scope="col">Authority</th>` +
+        `<th scope="col">Total cost</th><th scope="col">Status</th>` +
+        `</tr></thead><tbody>` +
+        projects.map((project) =>
+          `<tr><td>${escapeHtml(project.project)}` +
+          `<span class="transportation-project-meta">` +
+          `${project.upc ? `UPC ${escapeHtml(project.upc)} · ` : ""}` +
+          `${escapeHtml(project.basis_note)}</span></td>` +
+          `<td>${exactDollarsHtml(project.authority_amount)}</td>` +
+          `<td>${project.total_cost
+            ? exactDollarsHtml(project.total_cost)
+            : "not stated"}</td>` +
+          `<td>${escapeHtml(project.status)}</td></tr>`).join("") +
+        `</tbody></table></div>`;
+    }
+    html += `<p class="school-note">Source: <a href="${a.source_url}" ` +
+      `target="_blank" rel="noopener noreferrer">` +
+      `${escapeHtml(a.source_label)}</a>. Dataset: ` +
+      `<a href="data/regional_authorities.csv">regional_authorities.csv</a> · ` +
+      `<a href="data/regional_authority_members.csv">members</a> · ` +
+      `<a href="data/regional_authority_projects.csv">projects</a>.</p>`;
+  }
+  return html;
+}
+
 function renderTransportationModal(loc, entry) {
   document.getElementById("transportation-modal-title").textContent =
     `${loc.locality} — transportation projects`;
@@ -1533,7 +1644,8 @@ function renderTransportationModal(loc, entry) {
       `transportation work is planned here: district-wide and ` +
       `multi-jurisdictional projects are not assigned to any single ` +
       `locality, and maintenance and locally funded work outside the ` +
-      `SYIP are not in this dataset.</p>` + planNote + sourceNote;
+      `SYIP are not in this dataset.</p>` +
+      renderRegionalAuthoritySection(loc) + planNote + sourceNote;
     return;
   }
   const counter = (label, value) =>
@@ -1593,7 +1705,7 @@ function renderTransportationModal(loc, entry) {
       `“Allocations” is cumulative; the ${planShort} line under it is the ` +
       `programmed slice of this six-year plan (SYIP).</p>`;
   }
-  html += planNote + sourceNote;
+  html += renderRegionalAuthoritySection(loc) + planNote + sourceNote;
   body.innerHTML = html;
 }
 
@@ -3566,7 +3678,7 @@ initLazyModal({
   closeId: "transportation-modal-close",
   titleId: "transportation-modal-title",
   bodyId: "transportation-modal-body",
-  layers: ["transportation"],
+  layers: ["transportation", "regionalAuthorities"],
   loadingTitle: (loc) => `${loc.locality} — transportation projects`,
   render: (loc) => renderTransportationModal(loc, transportationEntry(loc)),
 });

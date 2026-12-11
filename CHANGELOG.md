@@ -8,6 +8,32 @@ this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- Regional authorities layer (layer 3 of 3): the Transportation
+  dialog now carries an FY2025 authority section for the 31
+  member localities, plus the Historic Triangle tourism card —
+  HRTAC (14 localities, $200.783M Virginia Tax sales tax,
+  $499,684,584 debt-financed project expenditures, about 30
+  project lines incl. HRBT UPC 115008, RD554 + FY2026–31 plan),
+  NVTA (9, 70/30, $360.041M, per-locality 30% distributions
+  Fairfax County $54,775,929 … Manassas Park $659,588 summing to
+  $131,478,010, RD856; NoVA Gateway ~406 manually maintained
+  entries labeled as such), CVTA (8 map localities + Town of
+  Ashland, 35/50/15, $169.851M, distributions $114.353M, GRTC
+  $34.306M, regional expenditures $35.876M, ~$341.9M carried
+  forward, APA audit 22902 via cvtava.org; per-locality splits
+  are not in the audit and stay blank), Historic Triangle (3,
+  50/50, $30.247M; Tourism Council revenue $17,144,983,
+  destination marketing $11,124,956, RD963; no per-locality
+  split published, none estimated). Sales-vs-other-revenue
+  split bars, largest projects (authority portion vs
+  total/status/UPC), and SYIP do-not-add labeling throughout
+  (authority money is inside the pooled SYIP allocations).
+  Canonical `data/regional_authorities.csv` +
+  `data/regional_authority_members.csv` +
+  `data/regional_authority_projects.csv`, generated lazy JSON,
+  guard tests, watcher metadata + recorded-report probes with a
+  manual next-FY runbook (RD numbers are not predictable).
+
 - School capital + debt layer with additional-tax profiles: the
   Schools dialog now shows FY2025 capital and debt two ways, never
   summed — locality books (APA amended Comparative Report:

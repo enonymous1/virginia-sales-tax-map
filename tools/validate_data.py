@@ -41,6 +41,11 @@ Checks (also covered by tests/test_data.py):
     tax profiles sum to the recorded cumulative total with exact
     FY2025 collections only where open data exists, and
     school_capital.json is in sync
+  * regional_authorities.csv (HRTAC/NVTA/CVTA/Historic Triangle)
+    member rows resolve 31 distinct map localities, sales-tax
+    headlines match fiscal_history.csv, NVTA distributions sum to
+    RD856 Table 4, CVTA/Historic Triangle per-locality splits stay
+    blank (not published), and regional_authorities.json is in sync
   * general_fund.csv audited function rows sum to the ACFR total,
     preliminary cash service-area rows sum to the RD451 total, the
     sales-tax slice matches fiscal_history.csv, and
@@ -107,6 +112,25 @@ from local_gov_data import (  # noqa: E402
     render_local_gov_json,
 )
 from map_paths import MAP_PATHS_JSON_PATH, render_map_paths_json  # noqa: E402
+from regional_authorities_data import (  # noqa: E402
+    AUTHORITIES_JSON_PATH,
+    AUTHORITY_IDS,
+    DISTINCT_MAP_LOCALITIES,
+    MEMBER_MAP_LOCALITIES,
+    MEMBER_ROWS,
+    NVTA_DISTRIBUTIONS_TOTAL,
+    SALES_TAX_VIRGINIA_TAX,
+    load_authority_rows,
+    load_member_rows,
+    load_project_rows,
+    render_authorities_json,
+)
+from regional_authorities_data import (  # noqa: E402
+    FISCAL_YEAR as AUTHORITIES_YEAR,
+)
+from regional_authorities_data import (  # noqa: E402
+    RETRIEVED_AT as AUTHORITIES_RETRIEVED_AT,
+)
 from school_capital_data import (  # noqa: E402
     ADDITIONAL_CUMULATIVE_TOTAL,
     ADDITIONAL_LOCALITIES,
@@ -245,6 +269,7 @@ def validate() -> list[str]:
     errors.extend(_validate_taxable_sales(rows))
     errors.extend(_validate_school_capital(rows))
     errors.extend(_validate_general_fund())
+    errors.extend(_validate_regional_authorities(rows))
     summary = render_detail_summary_json(
         load_locality_rows(),
         load_division_rows(),
@@ -368,6 +393,21 @@ def _validate_source_metadata() -> list[str]:
             "source_metadata school_capital != school_capital_data "
             "constants"
         )
+    authorities = metadata.get("regional_authorities", {})
+    if (
+        authorities.get("fiscal_year") != AUTHORITIES_YEAR
+        or authorities.get("retrieved_at") != AUTHORITIES_RETRIEVED_AT
+        or authorities.get("distinct_map_localities")
+        != DISTINCT_MAP_LOCALITIES
+        or authorities.get("member_map_localities")
+        != MEMBER_MAP_LOCALITIES
+        or authorities.get("sales_tax_virginia_tax")
+        != SALES_TAX_VIRGINIA_TAX
+    ):
+        errors.append(
+            "source_metadata regional_authorities != "
+            "regional_authorities_data constants"
+        )
     schools_meta = metadata.get("schools", {})
     if not schools_meta.get("nces_ccd_year") or not schools_meta.get(
         "nutrition_eligibility_date"
@@ -375,6 +415,84 @@ def _validate_source_metadata() -> list[str]:
         errors.append(
             "source_metadata schools missing NCES/nutrition sub-vintages"
         )
+    return errors
+
+
+def _validate_regional_authorities(rate_rows: list[dict]) -> list[str]:
+    errors: list[str] = []
+    authorities = load_authority_rows()
+    members = load_member_rows()
+    projects = load_project_rows()
+    if (
+        not AUTHORITIES_JSON_PATH.exists()
+        or AUTHORITIES_JSON_PATH.read_text(encoding="utf-8")
+        != render_authorities_json(authorities, members, projects)
+    ):
+        errors.append(
+            "data/regional_authorities.json is stale; "
+            "run python3 tools/build_data.py"
+        )
+    if tuple(r["authority_id"] for r in authorities) != AUTHORITY_IDS:
+        errors.append("regional_authorities.csv authority ids/order changed")
+    if len(members) != MEMBER_ROWS:
+        errors.append(f"regional member rows {len(members)} != {MEMBER_ROWS}")
+    slugs = {r["slug"] for r in rate_rows}
+    member_slugs = [m["slug"] for m in members if m["slug"]]
+    if not set(member_slugs) <= slugs:
+        errors.append("regional member slug not in rates.csv")
+    if len(set(member_slugs)) != DISTINCT_MAP_LOCALITIES:
+        errors.append(
+            f"regional distinct map localities "
+            f"{len(set(member_slugs))} != {DISTINCT_MAP_LOCALITIES}"
+        )
+    for authority in authorities:
+        aid = authority["authority_id"]
+        rows = [m for m in members if m["authority_id"] == aid]
+        mapped = [m for m in rows if m["slug"]]
+        if len(mapped) != MEMBER_MAP_LOCALITIES[aid]:
+            errors.append(f"{aid} mapped members {len(mapped)}")
+        if authority["member_map_localities"] != MEMBER_MAP_LOCALITIES[aid]:
+            errors.append(f"{aid} member_map_localities field mismatch")
+        if authority["fy2025_sales_tax_virginia_tax"] != (
+            SALES_TAX_VIRGINIA_TAX[aid]
+        ):
+            errors.append(f"{aid} sales tax != fiscal_history headline")
+        # Split bar denominator: authority sales (or Virginia Tax
+        # headline where authority sales is not published, CVTA)
+        # plus other revenue equals total revenue (CVTA rounded).
+        sales = authority["fy2025_sales_tax_authority"] or (
+            authority["fy2025_sales_tax_virginia_tax"]
+            if aid != "historic-triangle" else 0
+        )
+        if aid == "historic-triangle":
+            sales = authority["fy2025_sales_tax_authority"]
+        if abs(
+            sales + authority["fy2025_other_revenue"]
+            - authority["fy2025_total_revenue"]
+        ) > 1:
+            errors.append(f"{aid} sales + other != total revenue")
+        if aid in ("cvta", "historic-triangle", "hrtac"):
+            if any(m["fy2025_distribution"] is not None for m in rows):
+                errors.append(
+                    f"{aid} per-locality distribution present but "
+                    "not published per locality (never estimate)"
+                )
+    nvta = [m for m in members if m["authority_id"] == "nvta"]
+    if sum(m["fy2025_distribution"] for m in nvta) != (
+        NVTA_DISTRIBUTIONS_TOTAL
+    ):
+        errors.append("NVTA distributions do not sum to RD856 total")
+    if any(
+        p["authority_amount"] is None or p["authority_amount"] <= 0
+        for p in projects
+    ):
+        errors.append("regional project authority_amount missing")
+    if any(
+        p["total_cost"] is not None
+        and p["authority_amount"] > p["total_cost"]
+        for p in projects
+    ):
+        errors.append("regional project authority amount exceeds total")
     return errors
 
 
@@ -973,7 +1091,9 @@ def main() -> int:
         "ranks and state totals check, top categories capped; "
         "school capital APA/VDOE figures match their source CSVs and "
         "additional-tax profiles sum to the recorded cumulative; "
-        "General Fund functions/service areas sum to the ACFR/RD451 "
+        "regional authorities resolve 31 map localities with sourced "
+        "distributions only; General Fund functions/service areas sum "
+        "to the ACFR/RD451 "
         "totals and the sales-tax slice matches fiscal history."
     )
     return 0

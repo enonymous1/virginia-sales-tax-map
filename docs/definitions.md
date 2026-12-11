@@ -366,6 +366,12 @@ plans are plans.
   35/50/15 applies to tax revenue, unspent regional funds carry
   forward) —
   [FY2025 audited financial report](https://www.apa.virginia.gov/local-government/reports/Financial-Reports/22902).
+  The Transportation dialog's authority section (31 member
+  localities) shows FY2025 sales-vs-other-revenue splits,
+  distributions where sourced (NVTA per locality; CVTA
+  per-locality splits are not in the audit), and largest
+  projects — labeled do-not-add against the SYIP totals, since
+  authority money is inside the pooled SYIP allocations.
 - **Local 1% ($1.88B) — distribution only.** Distributed monthly to
   each locality where sales were sourced (Table 4.3 per locality),
   then pooled in local general funds; local budgets decide spending.
@@ -392,8 +398,12 @@ plans are plans.
 - **Historic Triangle 1% ($30.2M) — split by law, then pooled.**
   Half (about $15.1M) to the Historic Triangle Marketing Fund for
   tourism promotion/product development, half back to the locality
-  where collected for tourism purposes, with anti-supplanting
-  protection for existing local tourism funding.
+  where collected for tourism purposes (no per-locality split is
+  published), with anti-supplanting protection for existing local
+  tourism funding. The Williamsburg Tourism Council reported
+  FY2025 revenue $17,144,983 (sales tax $15,156,458 + $1 transient
+  tax and other) and destination-marketing expense $11,124,956 —
+  [FY2025 annual report RD963](https://rga.lis.virginia.gov/Published/2025/RD963).
 
 ## Who administers and enforces it
 

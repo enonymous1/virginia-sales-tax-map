@@ -1279,3 +1279,13 @@ main > *, .controls > *, .map-layout > *, .map-toolbar > * { min-width: 0; }
   overflow: hidden;
 }
 .gf-bar > span { display: block; height: 100%; min-width: 1px; }
+
+/* Regional-authority revenue split bar (sales vs other revenue;
+   text percentages beside it carry the values, never color alone). */
+.authority-split {
+  display: inline-flex; width: 12rem; max-width: 60vw; height: 0.8rem;
+  border: 1px solid var(--border); border-radius: 0.25rem;
+  overflow: hidden; vertical-align: middle; margin: 0 0.4rem;
+}
+.authority-split-sales { background: var(--accent); }
+.authority-split-other { background: var(--surface-muted); }

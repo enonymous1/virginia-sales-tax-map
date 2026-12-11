@@ -1,0 +1,11 @@
+authority_id,rank,project,upc,authority_amount,total_cost,status,basis_note
+hrtac,1,I-64 Hampton Roads Bridge-Tunnel Expansion (design-build contract),115008,3004569251,,Under construction,"HRTAC allocation inception-to-June 30, 2025 (RD554); plus $548,900,330 owners-oversight allocation (UPC 115009); $2,262,891,855 expended on the D-B contract. Total project cost is not stated in RD554's table."
+hrtac,2,I-64 Southside Widening / High-Rise Bridge Phase I (ROW/construction),106692/108990,419756220,,Construction completed (SYIP),"HRTAC allocation (RD554); $358,608,708 expended inception-to-date."
+hrtac,3,Hampton Roads Express Lanes Network Segment 4C Phase 1,119638,399153311,,PE/ROW/construction,"HRTAC allocation (RD554); $226,993,488 expended inception-to-date; toll-backed."
+hrtac,4,I-64 Peninsula Widening Segment 2,106665,159559703,,PE/ROW/construction,HRTAC allocation equals expended inception-to-date (RD554).
+nvta,1,Fairfax County Parkway Widening (Ox Road to Lee Highway),107937/122982,241893847,321286500,Project underway (NoVA Gateway),"NVTA regional $232,400,000 + local-distribution $9,493,847 vs total cost (NoVA Gateway, manually maintained)."
+nvta,2,Frontier Drive Extension & Interchange Improvements,106742,141957472,241630600,Project underway (NoVA Gateway),"NVTA regional $138,957,472 + local-distribution $3,000,000 vs total cost (NoVA Gateway)."
+nvta,3,Innovation Center Metrorail Station,,69000000,89000000,Project complete (NoVA Gateway),NVTA regional amount vs total cost (NoVA Gateway); no UPC in dashboard entry.
+cvta,1,Commerce Road — Fall Line Trail Phase II,,38158239,76158981,Programmed FY2025–FY2031 (CVTA allocations),"CVTA regional allocation vs total estimate (CVTA allocations table, Mar 2025 packet); balance to complete $38,000,742."
+cvta,2,Fall Line Trail DB2 — Chesterfield/Petersburg/Colonial Heights (Segments 1A–2B),121511,29982612,72440000,Programmed FY2025–FY2031 (CVTA allocations),"CVTA regional allocation (total estimate minus other funds $42,457,388) vs total estimate."
+cvta,3,Fall Line Trail DB1 — Ashland/Hanover/Henrico (Segments 7.C2–7.C4),121374,8381111,17459709,Programmed FY2025–FY2031 (CVTA allocations),"CVTA regional allocation vs total estimate; other funds $9,078,599."

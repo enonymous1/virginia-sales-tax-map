@@ -12,7 +12,7 @@
     "source_url": "https://www2.census.gov/geo/tiger/GENZ2025/shp/cb_2025_us_county_500k.zip",
     "year": 2025
   },
-  "description": "Recorded source vintages for the annual context layers (schools, school capital + additional-tax profiles, local government, transportation, taxable sales, state General Fund) plus BLS OEWS payroll wages and Census boundaries. tools/check_data_updates.py compares each live source against this file monthly and opens one tracking issue when a newer year, amended report, or dataset edit appears. Update this file in the same commit that refreshes a layer's CSVs; tools/validate_data.py checks it against the datasets. The watcher never edits data.",
+  "description": "Recorded source vintages for the annual context layers (schools, school capital + additional-tax profiles, local government, transportation, taxable sales, state General Fund, regional authorities) plus BLS OEWS payroll wages and Census boundaries. tools/check_data_updates.py compares each live source against this file monthly and opens one tracking issue when a newer year, amended report, or dataset edit appears. Update this file in the same commit that refreshes a layer's CSVs; tools/validate_data.py checks it against the datasets. The watcher never edits data.",
   "general_fund": {
     "acfr_page_url": "https://www.doa.virginia.gov/reports/ACFReport/2025-ACFReport.shtml",
     "acfr_url": "https://www.doa.virginia.gov/reports/ACFReport/2025/G_Major_Governmental_Funds.pdf",
@@ -36,24 +36,30 @@
     "source": "Virginia Auditor of Public Accounts Comparative Report of Local Government Revenues and Expenditures",
     "source_url": "https://www.apa.virginia.gov/local-government/reports/comparative-reports/24854"
   },
-  "schools": {
-    "also": "NCES Common Core of Data 2024-25 school directory; VDOE School Nutrition free/reduced-price eligibility, Oct 31 2024",
-    "dataset": "data/school_divisions.csv + data/locality_schools.csv",
+  "regional_authorities": {
+    "dataset": "data/regional_authorities.csv + data/regional_authority_members.csv + data/regional_authority_projects.csv",
+    "distinct_map_localities": 31,
     "fiscal_year": 2025,
-    "nces_ccd_year": "2024-25",
-    "nutrition_eligibility_date": "2024-10-31",
-    "school_year": "2024-2025",
-    "source": "Virginia Department of Education Superintendent's Annual Report",
-    "source_url": "https://www.doe.virginia.gov/data-policy-funding/data-reports/statistics-reports/superintendent-s-annual-report",
-    "tables": [
-      "1",
-      "12",
-      "13",
-      "15",
-      "17b",
-      "18",
-      "19"
-    ]
+    "member_map_localities": {
+      "cvta": 8,
+      "historic-triangle": 3,
+      "hrtac": 14,
+      "nvta": 9
+    },
+    "probe_urls": [
+      "https://rga.lis.virginia.gov/Published/2025/RD554",
+      "https://rga.lis.virginia.gov/Published/2025/RD856",
+      "https://www.apa.virginia.gov/local-government/reports/Financial-Reports/22902",
+      "https://rga.lis.virginia.gov/Published/2025/RD963"
+    ],
+    "retrieved_at": "2026-12-11",
+    "sales_tax_virginia_tax": {
+      "cvta": 169851000,
+      "historic-triangle": 30247000,
+      "hrtac": 200783000,
+      "nvta": 360041000
+    },
+    "source": "HRTAC FY2025 report RD554 + NVTA FY2025 report RD856 (NoVA Gateway for project entries) + CVTA FY2025 audited statements APA 22902/cvtava.org + Williamsburg Tourism Council FY2025 report RD963; sales-tax headlines Virginia Tax FY2025 annual report via fiscal_history.csv. Next-year RD numbers are not predictable: watcher probes recorded report URLs and the runbook is a manual next-FY check."
   },
   "school_capital": {
     "additional_cumulative_through_fy2025": 119686128,
@@ -72,6 +78,25 @@
     "vdoe_facilities_total": 1918932182.31,
     "vdoe_reported_divisions": 130,
     "vdoe_zero_debt_divisions": 46
+  },
+  "schools": {
+    "also": "NCES Common Core of Data 2024-25 school directory; VDOE School Nutrition free/reduced-price eligibility, Oct 31 2024",
+    "dataset": "data/school_divisions.csv + data/locality_schools.csv",
+    "fiscal_year": 2025,
+    "nces_ccd_year": "2024-25",
+    "nutrition_eligibility_date": "2024-10-31",
+    "school_year": "2024-2025",
+    "source": "Virginia Department of Education Superintendent's Annual Report",
+    "source_url": "https://www.doe.virginia.gov/data-policy-funding/data-reports/statistics-reports/superintendent-s-annual-report",
+    "tables": [
+      "1",
+      "12",
+      "13",
+      "15",
+      "17b",
+      "18",
+      "19"
+    ]
   },
   "taxable_sales": {
     "dataset": "data/taxable_sales.csv + data/taxable_sales_top_categories.csv",

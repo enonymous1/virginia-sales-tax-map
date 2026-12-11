@@ -1,7 +1,7 @@
 # Updating the annual context layers
 
-The school, local-government, transportation, taxable-sales, and
-state General Fund layers are one-year snapshots, joined by the
+The school, local-government, transportation, regional-authority,
+taxable-sales, and state General Fund layers are one-year snapshots, joined by the
 BLS OEWS wage table
 and the Census boundary file. Their recorded source vintages live in
 [`data/source_metadata.json`](../data/source_metadata.json); a
@@ -154,6 +154,32 @@ CHANGELOG entry, and re-shoot screenshots (updating
   unmapped and disclosed; canceled projects stay excluded and
   tallied; town-jurisdiction projects map to the containing
   county-equivalent.
+
+## Regional authorities — HRTAC / NVTA / CVTA / Historic Triangle
+
+- **Watch:** next-year RD report numbers are not predictable
+  (FY2025: HRTAC RD554, NVTA RD856, Historic Triangle RD963;
+  CVTA audit via APA report 22902), so the checker
+  existence-probes the four recorded report URLs in
+  `regional_authorities.probe_urls`; the real signal is the
+  manual fall check — HRTAC/NVTA JCTA annual reports (LIS report
+  library search), CVTA audited statements (APA + cvtava.org
+  resources), Williamsburg Tourism Council annual report.
+- **Refresh:** re-extract into `data/regional_authorities.csv`,
+  `data/regional_authority_members.csv`, and
+  `data/regional_authority_projects.csv`; update constants in
+  `tools/regional_authorities_data.py` and `regional_authorities`
+  in `data/source_metadata.json` (including `probe_urls`)
+  together. Sales-tax headlines come from the matching Virginia
+  Tax annual report via `data/fiscal_history.csv`; authority-
+  reported sales tax is carried separately (basis differs).
+- **Honesty checks:** SYIP do-not-add labeling stays (authority
+  money is inside pooled SYIP allocations); per-locality
+  distributions only where published (NVTA Table 4) — CVTA and
+  Historic Triangle splits stay blank while unpublished, never
+  residual-derived; HRTAC spending is debt-financed; CVTA
+  audited figures are rounded and unspent regional funds carry
+  forward; NoVA Gateway entries are manually maintained.
 
 ## Taxable sales — Virginia Tax by locality
 

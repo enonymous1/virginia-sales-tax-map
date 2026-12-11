@@ -35,6 +35,17 @@ from local_gov_data import (  # noqa: E402
     render_local_gov_json,
 )
 from map_paths import render_map_paths_json  # noqa: E402
+from regional_authorities_data import (  # noqa: E402
+    DISTINCT_MAP_LOCALITIES,
+    MEMBER_MAP_LOCALITIES,
+    NVTA_DISTRIBUTION_RANGE,
+    NVTA_DISTRIBUTIONS_TOTAL,
+    SALES_TAX_VIRGINIA_TAX,
+    load_authority_rows,
+    load_member_rows,
+    load_project_rows,
+    render_authorities_json,
+)
 from school_capital_data import (  # noqa: E402
     ADDITIONAL_CUMULATIVE_TOTAL,
     ADDITIONAL_LOCALITIES,
@@ -707,13 +718,15 @@ def test_generated_web_json_minified_columnar():
         "school_context.json", "taxable_sales.json",
         "transportation_projects.json", "map_paths.json",
         "general_fund.json", "school_capital.json",
+        "regional_authorities.json",
     ):
         text = (REPO_ROOT / "data" / name).read_text(encoding="utf-8")
         assert text.count("\n") == 1 and text.endswith("\n"), name
         payload = json.loads(text)
         table = (
             payload.get("localities") or payload.get("fiscal_years")
-            or payload.get("functions") or payload
+            or payload.get("functions") or payload.get("authorities")
+            or payload
         )
         assert isinstance(table["columns"], list), name
         assert isinstance(table["rows"], list), name
@@ -937,3 +950,84 @@ def test_school_capital_json_matches_csv():
     assert payload["localities"]["danville-city"]["apa_per_pupil"] > 0
     assert payload["localities"]["fairfax-city"]["apa_per_pupil"] is None
     assert payload["localities"]["halifax-county"]["apa_total"] is None
+
+
+AUTHORITIES = load_authority_rows()
+AUTHORITY_MEMBERS = load_member_rows()
+AUTHORITY_PROJECTS = load_project_rows()
+
+
+def test_regional_authorities_universe_and_splits():
+    by_id = {r["authority_id"]: r for r in AUTHORITIES}
+    assert list(by_id) == ["hrtac", "nvta", "cvta", "historic-triangle"]
+    assert MEMBER_MAP_LOCALITIES == {
+        "hrtac": 14, "nvta": 9, "cvta": 8, "historic-triangle": 3}
+    slugs = [m["slug"] for m in AUTHORITY_MEMBERS if m["slug"]]
+    assert len(set(slugs)) == DISTINCT_MAP_LOCALITIES == 31
+    assert len(AUTHORITY_MEMBERS) == 35  # + Town of Ashland row
+    # Historic Triangle localities are HRTAC members too.
+    for slug in ("james-city-county", "williamsburg-city", "york-county"):
+        ids = [m["authority_id"] for m in AUTHORITY_MEMBERS
+               if m["slug"] == slug]
+        assert ids == ["hrtac", "historic-triangle"], slug
+    # Sales headlines match fiscal_history FY2025 components.
+    fiscal = {r["fiscal_year"]: r for r in load_fiscal_rows()}[2025]
+    assert SALES_TAX_VIRGINIA_TAX["hrtac"] == fiscal["hampton_roads"]
+    assert SALES_TAX_VIRGINIA_TAX["nvta"] == fiscal["northern_virginia"]
+    assert SALES_TAX_VIRGINIA_TAX["cvta"] == fiscal["central_virginia"]
+    assert SALES_TAX_VIRGINIA_TAX["historic-triangle"] == (
+        fiscal["historic_triangle"])
+    for aid, row in by_id.items():
+        assert row["fy2025_sales_tax_virginia_tax"] == (
+            SALES_TAX_VIRGINIA_TAX[aid])
+        sales = row["fy2025_sales_tax_authority"] or (
+            row["fy2025_sales_tax_virginia_tax"])
+        assert abs(sales + row["fy2025_other_revenue"]
+                   - row["fy2025_total_revenue"]) <= 1, aid
+    assert by_id["hrtac"]["fy2025_program_expenditure"] == 499_684_584
+    assert by_id["cvta"]["fy2025_distributions"] == 114_353_000
+    assert by_id["cvta"]["carry_forward"] == 341_900_000
+    assert "34.306" in by_id["cvta"]["fy2025_detail"]
+    assert by_id["historic-triangle"]["fy2025_total_revenue"] == 17_144_983
+    assert by_id["historic-triangle"][
+        "fy2025_program_expenditure"] == 11_124_956
+
+
+def test_regional_distributions_only_where_sourced():
+    nvta = [m for m in AUTHORITY_MEMBERS if m["authority_id"] == "nvta"]
+    assert sum(m["fy2025_distribution"] for m in nvta) == (
+        NVTA_DISTRIBUTIONS_TOTAL)
+    amounts = [m["fy2025_distribution"] for m in nvta]
+    assert (min(amounts), max(amounts)) == NVTA_DISTRIBUTION_RANGE
+    by_slug = {m["slug"]: m for m in nvta}
+    assert by_slug["fairfax-county"]["fy2025_distribution"] == 54_775_929
+    assert by_slug["manassas-park-city"]["fy2025_distribution"] == 659_588
+    # CVTA per-locality not in audit; HT locality half unpublished;
+    # HRTAC has no redistribution: all blank, never estimated.
+    for aid in ("cvta", "historic-triangle", "hrtac"):
+        rows = [m for m in AUTHORITY_MEMBERS if m["authority_id"] == aid]
+        assert all(m["fy2025_distribution"] is None for m in rows), aid
+    ashland = [m for m in AUTHORITY_MEMBERS
+               if m["locality"] == "Town of Ashland"]
+    assert len(ashland) == 1 and ashland[0]["slug"] == ""
+
+
+def test_regional_projects_and_json_sync():
+    assert len(AUTHORITY_PROJECTS) == 10
+    for project in AUTHORITY_PROJECTS:
+        assert project["authority_amount"] > 0
+        if project["total_cost"] is not None:
+            assert project["authority_amount"] <= project["total_cost"]
+    hrbt = AUTHORITY_PROJECTS[0]
+    assert hrbt["upc"] == "115008" and hrbt["total_cost"] is None
+    current = (REPO_ROOT / "data" / "regional_authorities.json").read_text(
+        encoding="utf-8")
+    assert current == render_authorities_json(
+        AUTHORITIES, AUTHORITY_MEMBERS, AUTHORITY_PROJECTS)
+    payload = decode_payload(json.loads(current))
+    assert payload["fiscal_year"] == 2025
+    assert len(payload["authorities"]) == 4
+    assert "do not add" in payload["description"]
+    assert payload["slug_authorities"]["york-county"] == [
+        "hrtac", "historic-triangle"]
+    assert "spotsylvania-county" not in payload["slug_authorities"]

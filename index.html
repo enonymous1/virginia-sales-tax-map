@@ -36,7 +36,7 @@
     } catch (e) { /* storage unavailable: Auto still applies */ }
   })();
 </script>
-<link rel="stylesheet" href="assets/style.css?v=20261211i">
+<link rel="stylesheet" href="assets/style.css?v=20261211j">
 <!-- Map-critical data starts downloading with the page instead of
      after app.js parses; full layer datasets stay lazy (dialogs). -->
 <link rel="preload" href="data/rates.json" as="fetch" crossorigin="anonymous">
@@ -450,7 +450,11 @@
                 sales tax is only one revenue stream (the authorities also
                 receive regional fuels and other taxes), and project
                 spending spans years, so a single year’s collections are
-                not spent in that year.</p>
+                not spent in that year. The Transportation projects
+                dialog carries a regional-authority section for the
+                31 member localities — <strong>do not add</strong>
+                authority dollars to its SYIP totals: authority money
+                is one pooled source inside those allocations.</p>
                 <ul>
                   <li><strong>Northern Virginia ($360M):</strong> NVTA
                   splits receipts 70% regional projects / 30% back to
@@ -520,8 +524,12 @@
                 Triangle Marketing Fund for tourism promotion and product
                 development for Williamsburg, James City County, and York
                 County, and half back to the locality where it was
-                collected for tourism-related purposes. The
-                anti-supplanting rule means localities cannot use it to
+                collected for tourism-related purposes (no per-locality
+                split is published). The Williamsburg Tourism Council
+                reported FY2025 revenue $17.145M and destination-
+                marketing expense $11.125M
+                (<a href="https://rga.lis.virginia.gov/Published/2025/RD963" target="_blank" rel="noopener noreferrer">RD963</a>).
+                The anti-supplanting rule means localities cannot use it to
                 replace their existing tourism funding.</p>
               </details></td>
           </tr>
@@ -783,6 +791,25 @@
         <a href="data/transportation_projects.csv">transportation_projects.csv</a> ·
         <a href="data/transportation_top_projects.csv">transportation_top_projects.csv</a> ·
         <a href="data/transportation_projects.json">transportation_projects.json</a>.</li>
+      <li>Regional authorities FY2025 (in the Transportation dialog
+        for the 31 member localities; Historic Triangle localities
+        also get the tourism card): HRTAC
+        <a href="https://rga.lis.virginia.gov/Published/2025/RD554" target="_blank" rel="noopener noreferrer">RD554</a>,
+        NVTA
+        <a href="https://rga.lis.virginia.gov/Published/2025/RD856" target="_blank" rel="noopener noreferrer">RD856</a>
+        (per-locality 30% distributions; NoVA Gateway project
+        entries are manually maintained), CVTA audited statements
+        via the Auditor of Public Accounts
+        (<a href="https://www.apa.virginia.gov/local-government/reports/Financial-Reports/22902" target="_blank" rel="noopener noreferrer">report 22902</a>;
+        per-locality distributions are not in the audit and are not
+        estimated), Williamsburg Tourism Council
+        <a href="https://rga.lis.virginia.gov/Published/2025/RD963" target="_blank" rel="noopener noreferrer">RD963</a>.
+        Authority money is inside the pooled SYIP allocations —
+        do not add the two. Datasets:
+        <a href="data/regional_authorities.csv">regional_authorities.csv</a> ·
+        <a href="data/regional_authority_members.csv">regional_authority_members.csv</a> ·
+        <a href="data/regional_authority_projects.csv">regional_authority_projects.csv</a> ·
+        <a href="data/regional_authorities.json">regional_authorities.json</a>.</li>
       <li>Taxable sales: Virginia Department of Taxation,
         <a href="https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2025" target="_blank" rel="noopener noreferrer">Taxable
         Sales Data by Locality</a>, annual workbooks CY2022–CY2025 via the
@@ -955,6 +982,6 @@
   </div>
 </div>
 
-<script src="assets/app.js?v=20261211i" defer></script>
+<script src="assets/app.js?v=20261211j" defer></script>
 </body>
 </html>
