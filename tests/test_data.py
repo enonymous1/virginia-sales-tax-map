@@ -37,6 +37,14 @@ from school_data import (  # noqa: E402
     load_division_rows,
     render_school_json,
 )
+from taxable_sales_data import (  # noqa: E402
+    STATE_TOTALS as TAXABLE_STATE_TOTALS,
+)
+from taxable_sales_data import (  # noqa: E402
+    load_taxable_sales_rows,
+    load_top_category_rows,
+    render_taxable_sales_json,
+)
 from transportation_data import (  # noqa: E402
     CANCELED_EXCLUDED,
     MAPPED_PROJECTS,
@@ -547,6 +555,7 @@ def test_detail_summary_json_matches_csvs():
         load_crosswalk_rows(),
         load_local_gov_rows(),
         load_transportation_rows(),
+        load_taxable_sales_rows(),
     )
     assert current == rendered
     payload = json.loads(current)
@@ -561,5 +570,61 @@ def test_detail_summary_json_matches_csvs():
     assert spotsylvania["schools"][4] == 15867
     assert spotsylvania["schools"][0] == 34
     assert spotsylvania["transportation"][0] == 54
+    # Taxable-sales counter: CY2025, rank 14, per-resident present;
+    # a not-reported locality keeps per-resident null.
+    assert spotsylvania["taxable_sales"][0] == 2025
+    assert spotsylvania["taxable_sales"][2] == 14
+    assert round(spotsylvania["taxable_sales"][3]) == 16280
+    assert payload["localities"]["warren-county"]["taxable_sales"][3] is None
     # Compact by design: an order of magnitude under the full layers.
-    assert len(current.encode()) < 40_000
+    assert len(current.encode()) < 60_000
+
+
+TAXABLE = load_taxable_sales_rows()
+TAXABLE_CATEGORIES = load_top_category_rows()
+
+
+def test_taxable_sales_resolves_all_localities():
+    for year in (2022, 2023, 2024, 2025):
+        rows = [r for r in TAXABLE if r["calendar_year"] == year]
+        assert len(rows) == 133
+        assert {r["slug"] for r in rows} == set(BY_SLUG)
+        ranked = sorted(rows, key=lambda r: -r["taxable_sales"])
+        assert [r["rank"] for r in ranked] == list(range(1, 134))
+        total = sum(r["taxable_sales"] for r in rows)
+        assert 0 <= TAXABLE_STATE_TOTALS[year] - total < TAXABLE_STATE_TOTALS[year] * 0.001
+
+
+def test_taxable_sales_known_values():
+    spotsylvania = {
+        r["calendar_year"]: r
+        for r in TAXABLE if r["slug"] == "spotsylvania-county"
+    }
+    assert spotsylvania[2025]["taxable_sales"] == 2440750061.48
+    assert spotsylvania[2025]["rank"] == 14
+    assert spotsylvania[2025]["dealers"] == 2017
+    assert spotsylvania[2022]["taxable_sales"] == 2377400013.22
+    top = [
+        r for r in TAXABLE_CATEGORIES
+        if r["slug"] == "spotsylvania-county"
+    ]
+    assert len(top) == 8
+    assert top[0]["category"] == "General Merchandise Stores"
+    assert top[0]["amount"] == 413043854.00
+    assert sum(r["amount"] for r in top) <= spotsylvania[2025]["taxable_sales"]
+
+
+def test_taxable_sales_json_matches_csvs():
+    current = (REPO_ROOT / "data" / "taxable_sales.json").read_text(
+        encoding="utf-8"
+    )
+    assert current == render_taxable_sales_json(TAXABLE, TAXABLE_CATEGORIES)
+    payload = json.loads(current)
+    assert set(payload["localities"]) == set(BY_SLUG)
+    assert (payload["first_year"], payload["latest_year"]) == (2022, 2025)
+    entry = payload["localities"]["spotsylvania-county"]
+    assert len(entry["years"]) == 4
+    assert len(entry["top_categories"]) == 8
+    # Honesty caveat travels with the payload.
+    assert "do not" in payload["description"]
+    assert "multiply out" in payload["description"]

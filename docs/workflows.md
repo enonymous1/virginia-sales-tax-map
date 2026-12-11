@@ -88,12 +88,15 @@ against the annual context-layer sources — the
 [APA local-government landing page](https://www.apa.virginia.gov/local-government)
 (local government; it links the latest Comparative Report), and the
 VDOT SYIP ArcGIS FeatureServer behind data.virginia.gov dataset
-`ste-vdot-syip-apprvd-sum` (transportation) — and compares each with
+`ste-vdot-syip-apprvd-sum` (transportation), and the Virginia Open
+Data Portal CKAN catalog (Virginia Tax taxable sales by locality)
+— and compares each with
 the vintage recorded in `data/source_metadata.json`. No change:
 green run with a step summary. A newer school year, a different
 Comparative Report id (new fiscal year or further amended report),
-or a SYIP re-publication (last-edit date, project count, or program
-year moved) opens or updates one tracking issue (stable title,
+a SYIP re-publication (last-edit date, project count, or program
+year moved), or a newer annual taxable-sales workbook (quarterly-only
+years are informational) opens or updates one tracking issue (stable title,
 searched first via the `gh` CLI preinstalled on GitHub-hosted
 runners — no extra action needed) listing what moved plus the
 per-source refresh checklist. Parse/fetch failures take the same

@@ -194,6 +194,7 @@ let schoolsBySlug = null; // slug -> {relationship, note, division} once loaded
 let payrollWages = null; // BLS OEWS statewide wage tiers for payroll panel
 let localGovBySlug = null; // slug -> APA FY2025 row once loaded
 let transportationBySlug = null; // slug -> SYIP aggregate + top projects
+let taxableSalesBySlug = null; // slug -> CY years + top NAICS categories
 let activeRegion = "all";
 // Assigned by initCombobox once data loads; selectLocality calls it so
 // choosing from the map/index/deep link also closes the dropdown.
@@ -233,6 +234,10 @@ const LAYERS = {
     url: "data/transportation_projects.json",
     apply(payload) { transportationBySlug = payload.localities; },
   },
+  taxableSales: {
+    url: "data/taxable_sales.json",
+    apply(payload) { taxableSalesBySlug = payload.localities; },
+  },
 };
 const layerPromises = {};
 function loadLayer(name) {
@@ -258,6 +263,7 @@ function loadDistributions() { return loadLayer("distributions"); }
 function loadSchools() { return loadLayer("schools"); }
 function loadLocalGov() { return loadLayer("localGov"); }
 function loadTransportation() { return loadLayer("transportation"); }
+function loadTaxableSales() { return loadLayer("taxableSales"); }
 function prefetchLayers(names) {
   for (const name of names) loadLayer(name).catch(() => {});
 }
@@ -1352,6 +1358,187 @@ function renderTransportationModal(loc, entry) {
   body.innerHTML = html;
 }
 
+/* ---------- Reported taxable sales (Virginia Tax, CY2022-2025) ----------
+   Compact line in the detail card; trend, rank, dealers, and the
+   largest dealer business classifications in a modal. These are
+   dealer-reported taxable sales by NAICS classification. They do
+   NOT reconcile with the local-option distributions -- statewide
+   the distributions imply a base roughly 1.4x the reported
+   total, plausibly because remote-seller/marketplace and use-tax
+   sales sourced to the destination locality are under-captured
+   in the dealer report -- so the modal never presents them as
+   the base the 1% was charged on. Per-resident uses the APA
+   FY2025 population; not-reported localities show it unavailable. */
+function taxableSalesEntry(loc) {
+  return taxableSalesBySlug && taxableSalesBySlug[loc.slug];
+}
+
+function renderTaxableSales(loc) {
+  const counters = document.getElementById("taxable-sales-counters");
+  const button = document.getElementById("taxable-sales-button");
+  const summary = summaryEntry(loc);
+  if (!summary || !summary.taxable_sales) {
+    counters.hidden = true;
+    button.hidden = true;
+    return;
+  }
+  const [calendarYear, total, rank, perResident] = summary.taxable_sales;
+  counters.textContent =
+    `CY${calendarYear}: ${formatDollarsShort(total)} reported · ` +
+    `#${rank} of 133` +
+    (perResident ? ` · ${formatDollars(perResident)} per resident` : "");
+  counters.hidden = false;
+  button.hidden = false;
+}
+
+function renderTaxableSalesModal(loc, entry) {
+  document.getElementById("taxable-sales-modal-title").textContent =
+    `${loc.locality} — taxable sales`;
+  const body = document.getElementById("taxable-sales-modal-body");
+  const summary = summaryEntry(loc) || {};
+  const perResident = summary.taxable_sales
+    ? summary.taxable_sales[3] : null;
+  const years = [...entry.years].sort(
+    (a, b) => a.calendar_year - b.calendar_year);
+  const latest = years[years.length - 1];
+  const first = years[0];
+  const pct = first.taxable_sales
+    ? ((latest.taxable_sales - first.taxable_sales) /
+       first.taxable_sales) * 100
+    : 0;
+  const trend = `${pct > 0 ? "+" : ""}${pct.toFixed(1)}% from ` +
+    `CY${first.calendar_year} to CY${latest.calendar_year}`;
+  const counter = (label, value) =>
+    `<div><dt>${label}</dt><dd>${value}</dd></div>`;
+  let html = `<p class="school-division-name">Reported taxable sales · ` +
+    `CY${latest.calendar_year}</p>` +
+    `<dl class="school-counters-grid">` +
+    counter("Taxable sales", formatDollarsShort(latest.taxable_sales)) +
+    counter("Rank of 133 localities", `#${latest.rank}`) +
+    counter("Dealers reporting", formatCount(latest.dealers)) +
+    counter("Per resident",
+      perResident ? formatDollars(perResident) : "Unavailable") +
+    `</dl>`;
+  if (!perResident) {
+    html += `<p class="school-note">Per-resident is unavailable: ` +
+      `${loc.locality} had not reported FY2025 population to the ` +
+      `state auditor, and it is not estimated here.</p>`;
+  }
+  // Trend sparkline, zero baseline; the table below is the text
+  // equivalent.
+  const values = years.map((y) => y.taxable_sales);
+  const width = 640;
+  const height = 200;
+  const padLeft = 24;
+  const padRight = 118;
+  const max = Math.max(...values) * 1.12;
+  const points = values.map((value, i) => [
+    padLeft + (i / (values.length - 1)) * (width - padLeft - padRight),
+    18 + (height - 48) - (value / max) * (height - 48),
+  ]);
+  const baselineY = height - 30;
+  html += `<figure class="history-chart">` +
+    `<svg viewBox="0 0 ${width} ${height}" role="img" ` +
+    `aria-label="Chart of reported taxable sales in ${loc.locality}, ` +
+    `CY${first.calendar_year} to CY${latest.calendar_year}. ` +
+    `${formatDollarsShort(first.taxable_sales)} to ` +
+    `${formatDollarsShort(latest.taxable_sales)}, ${trend}. ` +
+    `Exact amounts are in the table below.">` +
+    `<line class="spark-grid" x1="${padLeft}" y1="${baselineY}" ` +
+    `x2="${width - padRight}" y2="${baselineY}"></line>` +
+    `<path class="spark-area" d="M${points[0][0].toFixed(1)},${baselineY} ` +
+    points.map(([x, y]) => `L${x.toFixed(1)},${y.toFixed(1)}`).join(" ") +
+    ` L${points[points.length - 1][0].toFixed(1)},${baselineY} Z"></path>` +
+    `<polyline class="spark-total" fill="none" stroke-width="3" ` +
+    `stroke-linejoin="round" stroke-linecap="round" ` +
+    `points="${pointsAttr(points)}"></polyline>` +
+    points.map(([x, y]) =>
+      `<circle class="spark-dot-total" cx="${x.toFixed(1)}" ` +
+      `cy="${y.toFixed(1)}" r="3.4"></circle>`).join("") +
+    `<text class="spark-label" x="${points[0][0].toFixed(1)}" ` +
+    `y="${(points[0][1] - 8).toFixed(1)}">` +
+    `${formatDollarsShort(first.taxable_sales)}</text>` +
+    `<text class="spark-label spark-label-strong" ` +
+    `x="${(points[points.length - 1][0] + 8).toFixed(1)}" ` +
+    `y="${(points[points.length - 1][1] + 4).toFixed(1)}">` +
+    `${formatDollarsShort(latest.taxable_sales)}</text>` +
+    years.map((y, i) =>
+      `<text class="spark-label" text-anchor="middle" ` +
+      `x="${points[i][0].toFixed(1)}" y="${height - 8}">` +
+      `CY${String(y.calendar_year).slice(2)}</text>`).join("") +
+    `</svg>` +
+    `<figcaption>Reported taxable sales ${trend}. Zero baseline; ` +
+    `exact amounts in the table below.</figcaption></figure>`;
+  html += `<div class="table-scroll" tabindex="0" role="region" ` +
+    `aria-label="Reported taxable sales by calendar year">` +
+    `<table class="breakdown school-spend">` +
+    `<thead><tr><th scope="col">Calendar year</th>` +
+    `<th scope="col">Taxable sales</th><th scope="col">Dealers</th>` +
+    `<th scope="col">Rank of 133</th></tr></thead><tbody>` +
+    years.map((y) =>
+      `<tr><th scope="row">CY${y.calendar_year}</th>` +
+      `<td title="${formatDollarsExact(y.taxable_sales)}">` +
+      `${formatDollarsShort(y.taxable_sales)}</td>` +
+      `<td>${formatCount(y.dealers)}</td><td>#${y.rank}</td></tr>`
+    ).join("") +
+    `</tbody></table></div>`;
+  const categories = entry.top_categories || [];
+  if (categories.length) {
+    html += `<h3>Largest business classifications, CY${latest.calendar_year}</h3>` +
+      `<div class="stack school-stack" aria-hidden="true">` +
+      categories.map((cat, i) =>
+        `<span style="width:${(100 * cat.amount / latest.taxable_sales).toFixed(2)}%;background:${SPEND_COLORS[i % SPEND_COLORS.length]}"></span>`
+      ).join("") + `</div>` +
+      `<div class="table-scroll" tabindex="0" role="region" ` +
+      `aria-label="Largest business classifications by reported taxable sales">` +
+      `<table class="breakdown school-spend">` +
+      `<thead><tr><th scope="col">Business classification (NAICS)</th>` +
+      `<th scope="col">Taxable sales</th><th scope="col">Share</th>` +
+      `<th scope="col">Dealers</th></tr></thead><tbody>` +
+      categories.map((cat, i) =>
+        `<tr><td><span class="swatch" style="background:${SPEND_COLORS[i % SPEND_COLORS.length]}"></span>` +
+        `${escapeHtml(cat.category)} (${escapeHtml(cat.naics)})</td>` +
+        `<td title="${formatDollarsExact(cat.amount)}">` +
+        `${formatDollarsShort(cat.amount)}</td>` +
+        `<td>${(100 * cat.amount / latest.taxable_sales).toFixed(1)}%</td>` +
+        `<td>${formatCount(cat.dealers)}</td></tr>`
+      ).join("") +
+      `</tbody></table></div>` +
+      `<p class="school-note">Classification is the dealer's NAICS ` +
+      `business type, not what was sold: a general-merchandise ` +
+      `store's grocery sales count under general merchandise, and ` +
+      `food-and-beverage stores include Virginia ABC stores. ` +
+      `“No NAICS information or unknown” is Virginia Tax's own ` +
+      `unclassified bucket.</p>`;
+  }
+  html += `<p class="school-note"><strong>Reported sales, not the ` +
+    `tax base:</strong> dealer-reported taxable sales by business ` +
+    `classification; distributions imply a larger base ` +
+    `(remote/use-tax sales are under-captured here), so this ` +
+    `won't multiply out to the local-option dollars above. ` +
+    `Statewide the local-option distributions imply a base ` +
+    `roughly 1.4× the reported total, and Virginia Tax publishes ` +
+    `no reconciliation. Sales are sourced where the sale occurred ` +
+    `(remote/use sales where use occurred), so this is retail ` +
+    `gravity, not residents' spending.</p>` +
+    `<p class="school-note">Calendar-year figures reflect deposits ` +
+    `made February 1–January 31 for sales in that year, including ` +
+    `audit settlements for prior periods and correction transfers; ` +
+    `deposit, refund, and bad-check adjustments are not reflected. ` +
+    `The annual workbook is a separate computation from the ` +
+    `quarterly reports (quarterly sums do not yield the annual ` +
+    `total). Per-resident uses the state auditor's FY2025 ` +
+    `population.</p>` +
+    `<p class="school-note">Source: Virginia Department of ` +
+    `Taxation, <a href="https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-${latest.calendar_year}" target="_blank" rel="noopener noreferrer">Taxable ` +
+    `Sales Data by Locality, CY${latest.calendar_year}</a> (annual ` +
+    `workbooks CY${first.calendar_year}–CY${latest.calendar_year} via ` +
+    `the Virginia Open Data Portal). Datasets: ` +
+    `<a href="data/taxable_sales.csv">taxable_sales.csv</a> · ` +
+    `<a href="data/taxable_sales_top_categories.csv">taxable_sales_top_categories.csv</a>.</p>`;
+  body.innerHTML = html;
+}
+
 /* ---------- Follow $100 flow ----------
    Sankey-style SVG (hand-rolled, no chart library) tracing the tax
    on a $100 generally-taxable purchase in the selected locality:
@@ -1729,6 +1916,9 @@ function renderCompare() {
       ? "Not yet reported" : moneyExact(govTotal(sum));
   const transport = (sum, i) =>
     sum.transportation ? sum.transportation[i] : null;
+  const taxable = (sum, i) =>
+    sum.taxable_sales ? sum.taxable_sales[i] : null;
+  const taxableYear = taxable(sumA, 0) || taxable(sumB, 0) || "";
   const fiscalYear = received(sumA, 0) || received(sumB, 0) || "";
   const yearCount = received(sumA, 4) || received(sumB, 4) || "";
 
@@ -1783,7 +1973,16 @@ function renderCompare() {
     row("Programmed projects", transport(sumA, 0), transport(sumB, 0),
       count) +
     row("Programmed allocations", transport(sumA, 1),
-      transport(sumB, 1), moneyExact, money);
+      transport(sumB, 1), moneyExact, money) +
+    group(`Reported taxable sales (CY${taxableYear})`) +
+    row("Taxable sales", taxable(sumA, 1), taxable(sumB, 1),
+      moneyExact, money) +
+    row("Rank of 133 (1 = largest)", taxable(sumA, 2),
+      taxable(sumB, 2), count) +
+    row("Taxable sales per resident", taxable(sumA, 3),
+      taxable(sumB, 3),
+      (v) => (v === null || v === undefined ? "—" : formatDollars(v)),
+      formatDollars);
 }
 
 function syncCompareMap() {
@@ -1934,6 +2133,7 @@ function selectLocality(slug,
   renderSchools(loc);
   renderLocalGov(loc);
   renderTransportation(loc);
+  renderTaxableSales(loc);
   // Dialog bodies (incl. Follow $100) render on open, cached per
   // locality -- building all five here made every selection pay
   // for dialogs the reader may never open.
@@ -2917,6 +3117,17 @@ initLazyModal({
   layers: ["transportation"],
   loadingTitle: (loc) => `${loc.locality} — transportation projects`,
   render: (loc) => renderTransportationModal(loc, transportationEntry(loc)),
+});
+initLazyModal({
+  key: "taxable-sales",
+  buttonId: "taxable-sales-button",
+  backdropId: "taxable-sales-modal-backdrop",
+  closeId: "taxable-sales-modal-close",
+  titleId: "taxable-sales-modal-title",
+  bodyId: "taxable-sales-modal-body",
+  layers: ["taxableSales"],
+  loadingTitle: (loc) => `${loc.locality} — taxable sales`,
+  render: (loc) => renderTaxableSalesModal(loc, taxableSalesEntry(loc)),
 });
 initLazyModal({
   key: "flow",

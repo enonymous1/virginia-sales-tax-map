@@ -36,7 +36,7 @@
     } catch (e) { /* storage unavailable: Auto still applies */ }
   })();
 </script>
-<link rel="stylesheet" href="assets/style.css?v=20261210l">
+<link rel="stylesheet" href="assets/style.css?v=20261210m">
 <!-- Map-critical data starts downloading with the page instead of
      after app.js parses; full layer datasets stay lazy (dialogs). -->
 <link rel="preload" href="data/rates.json" as="fetch" crossorigin="anonymous">
@@ -149,8 +149,9 @@
         tax on $100, groceries &amp; hygiene.</p></div>
         <div><h3>What it received</h3><p>Education return and local-option
         dollars for the latest fiscal year.</p></div>
-        <div><h3>Schools · Local government · Transportation</h3>
-        <p>Counters, spending context, and programmed projects.</p></div>
+        <div><h3>Schools · Local government · Transportation · Taxable sales</h3>
+        <p>Counters, spending context, programmed projects, and
+        reported taxable sales.</p></div>
       </div>
       <div id="detail-body" hidden>
         <div class="detail-col detail-rate-col">
@@ -193,11 +194,16 @@
             <h3>Transportation</h3>
             <p class="school-counters" id="transportation-counters" hidden></p>
           </div>
+          <div class="detail-context-block">
+            <h3>Taxable sales</h3>
+            <p class="school-counters" id="taxable-sales-counters" hidden></p>
+          </div>
         </div>
         <p class="detail-actions"><button type="button" id="received-history-button" aria-haspopup="dialog">History FY21–25</button>
         <button type="button" id="school-button" aria-haspopup="dialog" hidden>Schools &amp; spending</button>
         <button type="button" id="local-gov-button" aria-haspopup="dialog" hidden>Local government</button>
         <button type="button" id="transportation-button" aria-haspopup="dialog" hidden>Transportation projects</button>
+        <button type="button" id="taxable-sales-button" aria-haspopup="dialog" hidden>Taxable sales</button>
         <button type="button" id="flow-button" aria-haspopup="dialog">Follow $100</button>
         <button type="button" id="compare-button" aria-expanded="false"
                 aria-controls="compare-panel">Compare…</button></p>
@@ -242,7 +248,8 @@
       <p id="compare-live" class="sr-only" aria-live="polite"></p>
       <p id="compare-hint" class="compare-hint">Pick a second locality to see
       it side by side with the one above — rate, received dollars, schools,
-      local government, and transportation, with the difference in the
+      local government, transportation, and taxable sales, with the
+      difference in the
       last column. The comparison is shareable:
       <code>?locality=spotsylvania-county&amp;compare=york-county</code>.</p>
       <div id="compare-body" hidden>
@@ -259,7 +266,10 @@
         school counters are FY2025 division figures; local-government
         spending is the state auditor’s FY2025 comparative report
         (not-yet-reported localities show as such, never estimated);
-        transportation is the FY2027–FY2032 programmed plan, not actuals.
+        transportation is the FY2027–FY2032 programmed plan, not actuals;
+        taxable sales are dealer-reported CY2025 figures (see the
+        Taxable sales dialog for why they do not multiply out to the
+        local-option dollars).
         On the map, the first locality has a solid outline and the
         comparison locality a dashed blue outline.</p>
       </div>
@@ -772,6 +782,16 @@
         <a href="data/transportation_projects.csv">transportation_projects.csv</a> ·
         <a href="data/transportation_top_projects.csv">transportation_top_projects.csv</a> ·
         <a href="data/transportation_projects.json">transportation_projects.json</a>.</li>
+      <li>Taxable sales: Virginia Department of Taxation,
+        <a href="https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2025" target="_blank" rel="noopener noreferrer">Taxable
+        Sales Data by Locality</a>, annual workbooks CY2022–CY2025 via the
+        Virginia Open Data Portal. Dealer-reported taxable sales by
+        business classification; distributions imply a larger base
+        (remote/use-tax sales are under-captured here), so these figures
+        do not multiply out to the local-option dollars. Datasets:
+        <a href="data/taxable_sales.csv">taxable_sales.csv</a> ·
+        <a href="data/taxable_sales_top_categories.csv">taxable_sales_top_categories.csv</a> ·
+        <a href="data/taxable_sales.json">taxable_sales.json</a>.</li>
       <li>Boundaries: U.S. Census Bureau, Cartographic Boundary Files 2025
         (<code>cb_2025_us_county_500k</code>), Virginia county-equivalents,
         simplified for web display. Census TIGER/Line products are not
@@ -883,6 +903,18 @@
   </div>
 </div>
 
+<div class="modal-backdrop" id="taxable-sales-modal-backdrop" hidden>
+  <div class="modal modal-school" role="dialog" aria-modal="true"
+       aria-labelledby="taxable-sales-modal-title">
+    <div class="modal-header">
+      <h2 id="taxable-sales-modal-title">Taxable sales</h2>
+      <button type="button" class="modal-close" id="taxable-sales-modal-close"
+              aria-label="Close taxable sales">×</button>
+    </div>
+    <div id="taxable-sales-modal-body"></div>
+  </div>
+</div>
+
 <div class="modal-backdrop" id="flow-modal-backdrop" hidden>
   <div class="modal modal-flow" role="dialog" aria-modal="true"
        aria-labelledby="flow-modal-title">
@@ -895,6 +927,6 @@
   </div>
 </div>
 
-<script src="assets/app.js?v=20261210l" defer></script>
+<script src="assets/app.js?v=20261210m" defer></script>
 </body>
 </html>

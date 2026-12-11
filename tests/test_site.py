@@ -687,6 +687,32 @@ def test_transportation_layer():
     assert "data.virginia.gov/dataset/ste-vdot-syip-apprvd-sum" in INDEX
 
 
+def test_taxable_sales_layer():
+    assert 'id="taxable-sales-counters"' in INDEX
+    assert 'id="taxable-sales-button"' in INDEX
+    assert ">Taxable sales</button>" in INDEX
+    assert 'id="taxable-sales-modal-backdrop"' in INDEX
+    assert 'aria-labelledby="taxable-sales-modal-title"' in INDEX
+    assert 'id="taxable-sales-modal-close"' in INDEX
+    detail = INDEX.split('id="detail"')[1].split('id="how-rates-work"')[0]
+    assert 'id="taxable-sales-modal-body"' not in detail
+    assert "data/taxable_sales.json" in APP_JS
+    assert "renderTaxableSales(loc)" in APP_JS
+    assert "loadTaxableSales()" in APP_JS
+    # Honesty labels: reported not base, under-capture, no multiply-out.
+    assert "Reported sales, not the" in APP_JS
+    assert "under-captured here" in APP_JS
+    assert "won't multiply out to the local-option dollars" in APP_JS
+    assert "retail" in APP_JS and "gravity" in APP_JS
+    assert "Per-resident is unavailable" in APP_JS
+    assert 'href="data/taxable_sales.csv"' in INDEX
+    assert 'href="data/taxable_sales_top_categories.csv"' in INDEX
+    assert "taxable-sales-data-by-locality-year-2025" in INDEX
+    # Compare table carries the summary taxable-sales rows.
+    assert "Reported taxable sales (CY" in APP_JS
+    assert "Taxable sales per resident" in APP_JS
+
+
 def test_follow_hundred_flow():
     # Button in the detail card; Sankey + text table in a modal.
     assert 'id="flow-button"' in INDEX
@@ -885,7 +911,7 @@ def test_review_accessibility_and_polish():
     assert 'id="region-status" class="sr-only" aria-live="polite"' in INDEX
     assert "localities highlighted" in APP_JS or "highlighted." in APP_JS
     # Sticky modal headers (title + close stay while scrolling).
-    assert INDEX.count('class="modal-header"') == 6
+    assert INDEX.count('class="modal-header"') == 7
     assert ".modal-header {" in STYLE
     assert "position: sticky;" in STYLE.split(".modal-header {")[1].split("}")[0]
     # Touch targets >= 40px for index rows / combobox buttons.
@@ -906,8 +932,8 @@ def test_review_accessibility_and_polish():
     assert ".detail-actions { order: 3; }" in mobile
     assert ".detail-context { order: 4; }" in mobile
     # Cache-bust bumped with the markup/JS/CSS changes.
-    assert "style.css?v=20261210l" in INDEX
-    assert "app.js?v=20261210l" in INDEX
+    assert "style.css?v=20261210m" in INDEX
+    assert "app.js?v=20261210m" in INDEX
 
 
 def test_performance_lazy_layers():

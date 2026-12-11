@@ -20,6 +20,8 @@ documented in the payload itself):
                      sales_tax_per_pupil, total_operations_per_pupil]
     local_gov:      [fiscal_year, status, spend_total, population]
     transportation: [project_count, syip_allocations]
+    taxable_sales:  [calendar_year, taxable_sales, rank,
+                     per_resident_or_null]
 """
 
 from __future__ import annotations
@@ -41,6 +43,7 @@ def render_detail_summary_json(
     crosswalk_rows: list[dict],
     local_gov_rows: list[dict],
     transportation_rows: list[dict],
+    taxable_sales_rows: list[dict],
 ) -> str:
     latest_received: dict[str, dict] = {}
     # Multi-year received total for the compare table, so it never
@@ -61,6 +64,11 @@ def render_detail_summary_json(
     divisions = {row["division_code"]: row for row in division_rows}
     gov_by_slug = {row["slug"]: row for row in local_gov_rows}
     transport_by_slug = {row["slug"]: row for row in transportation_rows}
+    taxable_latest: dict[str, dict] = {}
+    for row in taxable_sales_rows:
+        current = taxable_latest.get(row["slug"])
+        if current is None or row["calendar_year"] > current["calendar_year"]:
+            taxable_latest[row["slug"]] = row
 
     localities: dict[str, dict] = {}
     for cross in crosswalk_rows:
@@ -69,6 +77,8 @@ def render_detail_summary_json(
         division = divisions[cross["division_code"]]
         gov = gov_by_slug[slug]
         transport = transport_by_slug[slug]
+        taxable = taxable_latest[slug]
+        population = _num(gov["population"])
         localities[slug] = {
             "received": [
                 received["fiscal_year"],
@@ -98,6 +108,15 @@ def render_detail_summary_json(
                 transport["project_count"],
                 _num(transport["syip_allocations"]),
             ],
+            "taxable_sales": [
+                taxable["calendar_year"],
+                float(taxable["taxable_sales"]),
+                taxable["rank"],
+                # Per resident uses the APA FY2025 population;
+                # not-reported localities stay null, never estimated.
+                (float(taxable["taxable_sales"]) / population
+                 if population else None),
+            ],
         }
     payload = {
         "description": (
@@ -109,7 +128,9 @@ def render_detail_summary_json(
             "schools=[schools, adm, teachers_fte, "
             "sales_tax_per_pupil, total_operations_per_pupil]; "
             "local_gov=[fiscal_year, status, spend_total, population]; "
-            "transportation=[project_count, syip_allocations]."
+            "transportation=[project_count, syip_allocations]; "
+            "taxable_sales=[calendar_year, taxable_sales, rank, "
+            "per_resident_or_null]."
         ),
         "localities": dict(sorted(localities.items())),
     }

@@ -1,5 +1,5 @@
 {
-  "description": "Recorded source vintages for the annual context layers (schools, local government, transportation). tools/check_data_updates.py compares each live source against this file monthly and opens one tracking issue when a newer year, amended report, or dataset edit appears. Update this file in the same commit that refreshes a layer's CSVs; tools/validate_data.py checks it against the datasets. The watcher never edits data.",
+  "description": "Recorded source vintages for the annual context layers (schools, local government, transportation, taxable sales). tools/check_data_updates.py compares each live source against this file monthly and opens one tracking issue when a newer year, amended report, or dataset edit appears. Update this file in the same commit that refreshes a layer's CSVs; tools/validate_data.py checks it against the datasets. The watcher never edits data.",
   "local_government": {
     "amended_date": "2026-10-05",
     "dataset": "data/local_government.csv",
@@ -28,6 +28,16 @@
       "18",
       "19"
     ]
+  },
+  "taxable_sales": {
+    "dataset": "data/taxable_sales.csv + data/taxable_sales_top_categories.csv",
+    "dataset_url": "https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2025",
+    "first_calendar_year": 2022,
+    "latest_calendar_year": 2025,
+    "latest_dataset_metadata_modified": "2026-05-26T19:16:41.379942",
+    "retrieved_at": "2026-12-10",
+    "source": "Virginia Department of Taxation, Taxable Sales Data by Locality (annual workbooks via Virginia Open Data Portal)",
+    "source_url": "https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2025"
   },
   "transportation": {
     "dataset": "data/transportation_projects.csv + data/transportation_top_projects.csv",

@@ -1,0 +1,533 @@
+slug,locality,calendar_year,dealers,taxable_sales,rank,source_url
+accomack-county,Accomack County,2022,820,431426738.01,58,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2022
+accomack-county,Accomack County,2023,907,446407855.79,58,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2023
+accomack-county,Accomack County,2024,844,440326312.42,58,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2024
+accomack-county,Accomack County,2025,875,453312427.12,58,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2025
+albemarle-county,Albemarle County,2022,1989,1876328242.98,16,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2022
+albemarle-county,Albemarle County,2023,2102,1913720714.49,16,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2023
+albemarle-county,Albemarle County,2024,2058,1995722966.64,16,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2024
+albemarle-county,Albemarle County,2025,2118,2078553980.79,16,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2025
+alexandria-city,Alexandria City,2022,2512,2509092445.06,13,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2022
+alexandria-city,Alexandria City,2023,2628,2628261236.52,13,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2023
+alexandria-city,Alexandria City,2024,2571,2686732142.03,13,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2024
+alexandria-city,Alexandria City,2025,2618,2696249572.28,13,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2025
+alleghany-county,Alleghany County,2022,319,86433715.87,113,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2022
+alleghany-county,Alleghany County,2023,312,88173296.60,112,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2023
+alleghany-county,Alleghany County,2024,308,84991728.42,114,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2024
+alleghany-county,Alleghany County,2025,321,83553129.92,115,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2025
+amelia-county,Amelia County,2022,324,95245065.45,111,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2022
+amelia-county,Amelia County,2023,355,104326722.75,108,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2023
+amelia-county,Amelia County,2024,364,101167311.87,109,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2024
+amelia-county,Amelia County,2025,389,106190793.94,109,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2025
+amherst-county,Amherst County,2022,564,339133466.19,65,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2022
+amherst-county,Amherst County,2023,577,378133404.21,64,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2023
+amherst-county,Amherst County,2024,605,376705805.06,65,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2024
+amherst-county,Amherst County,2025,605,369809298.49,66,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2025
+appomattox-county,Appomattox County,2022,412,151309924.31,94,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2022
+appomattox-county,Appomattox County,2023,439,164444514.61,94,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2023
+appomattox-county,Appomattox County,2024,404,169878693.33,93,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2024
+appomattox-county,Appomattox County,2025,410,175043058.18,93,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2025
+arlington-county,Arlington County,2022,2756,3250803870.25,10,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2022
+arlington-county,Arlington County,2023,2847,3482871627.67,10,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2023
+arlington-county,Arlington County,2024,2869,3615783350.33,10,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2024
+arlington-county,Arlington County,2025,2872,3699327456.37,9,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2025
+augusta-county,Augusta County,2022,1491,640847521.76,42,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2022
+augusta-county,Augusta County,2023,1578,640287286.13,44,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2023
+augusta-county,Augusta County,2024,1534,651271831.57,43,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2024
+augusta-county,Augusta County,2025,1599,683015455.67,42,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2025
+bath-county,Bath County,2022,198,62901569.35,121,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2022
+bath-county,Bath County,2023,190,68131235.06,120,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2023
+bath-county,Bath County,2024,192,89668191.00,112,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2024
+bath-county,Bath County,2025,200,100739154.57,111,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2025
+bedford-county,Bedford County,2022,1376,698355445.34,40,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2022
+bedford-county,Bedford County,2023,1442,743894028.76,39,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2023
+bedford-county,Bedford County,2024,1465,745164536.91,40,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2024
+bedford-county,Bedford County,2025,1481,766124762.28,40,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2025
+bland-county,Bland County,2022,165,31042399.00,130,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2022
+bland-county,Bland County,2023,152,31893427.00,130,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2023
+bland-county,Bland County,2024,161,36883466.00,129,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2024
+bland-county,Bland County,2025,167,36378473.00,130,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2025
+botetourt-county,Botetourt County,2022,755,291525336.92,71,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2022
+botetourt-county,Botetourt County,2023,800,325201810.63,69,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2023
+botetourt-county,Botetourt County,2024,794,315497681.13,70,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2024
+botetourt-county,Botetourt County,2025,821,326715079.37,69,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2025
+bristol-city,Bristol City,2022,567,452685898.57,55,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2022
+bristol-city,Bristol City,2023,610,479905813.97,56,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2023
+bristol-city,Bristol City,2024,600,490442370.39,53,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2024
+bristol-city,Bristol City,2025,612,523284879.13,52,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2025
+brunswick-county,Brunswick County,2022,277,68155876.38,116,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2022
+brunswick-county,Brunswick County,2023,278,70595897.79,118,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2023
+brunswick-county,Brunswick County,2024,268,68930282.47,120,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2024
+brunswick-county,Brunswick County,2025,310,66302071.23,123,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2025
+buchanan-county,Buchanan County,2022,368,150383159.14,95,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2022
+buchanan-county,Buchanan County,2023,373,165378006.82,93,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2023
+buchanan-county,Buchanan County,2024,348,168385561.34,94,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2024
+buchanan-county,Buchanan County,2025,369,159891395.99,98,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2025
+buckingham-county,Buckingham County,2022,289,71953572.73,115,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2022
+buckingham-county,Buckingham County,2023,296,78558216.46,115,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2023
+buckingham-county,Buckingham County,2024,284,81491999.10,115,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2024
+buckingham-county,Buckingham County,2025,300,86699487.45,113,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2025
+buena-vista-city,Buena Vista City,2022,191,35410167.00,129,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2022
+buena-vista-city,Buena Vista City,2023,204,53567909.00,125,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2023
+buena-vista-city,Buena Vista City,2024,198,40229864.00,128,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2024
+buena-vista-city,Buena Vista City,2025,227,43561490.00,129,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2025
+campbell-county,Campbell County,2022,944,655514114.64,41,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2022
+campbell-county,Campbell County,2023,993,703499131.35,41,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2023
+campbell-county,Campbell County,2024,976,686467944.12,41,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2024
+campbell-county,Campbell County,2025,1041,742091428.99,41,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2025
+caroline-county,Caroline County,2022,571,202445414.86,83,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2022
+caroline-county,Caroline County,2023,663,213413188.87,82,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2023
+caroline-county,Caroline County,2024,655,220107733.53,81,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2024
+caroline-county,Caroline County,2025,681,237743357.94,79,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2025
+carroll-county,Carroll County,2022,508,222688841.19,79,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2022
+carroll-county,Carroll County,2023,538,227439230.83,78,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2023
+carroll-county,Carroll County,2024,545,231340681.44,79,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2024
+carroll-county,Carroll County,2025,557,237520065.90,80,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2025
+charles-city-county,Charles City County,2022,250,103219953.00,106,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2022
+charles-city-county,Charles City County,2023,255,88048941.00,113,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2023
+charles-city-county,Charles City County,2024,271,73096886.00,117,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2024
+charles-city-county,Charles City County,2025,290,50598581.00,126,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2025
+charlotte-county,Charlotte County,2022,286,66980400.07,120,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2022
+charlotte-county,Charlotte County,2023,300,68307836.22,119,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2023
+charlotte-county,Charlotte County,2024,284,70416163.87,119,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2024
+charlotte-county,Charlotte County,2025,315,68181938.62,122,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2025
+charlottesville-city,Charlottesville City,2022,1568,1108763612.27,27,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2022
+charlottesville-city,Charlottesville City,2023,1573,1164744868.39,27,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2023
+charlottesville-city,Charlottesville City,2024,1533,1143094034.26,28,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2024
+charlottesville-city,Charlottesville City,2025,1581,1169025976.07,28,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2025
+chesapeake-city,Chesapeake City,2022,3301,4478441472.01,7,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2022
+chesapeake-city,Chesapeake City,2023,3527,4577858448.11,7,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2023
+chesapeake-city,Chesapeake City,2024,3320,4689647886.99,7,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2024
+chesapeake-city,Chesapeake City,2025,3346,4705867885.96,7,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2025
+chesterfield-county,Chesterfield County,2022,4303,5597146845.33,6,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2022
+chesterfield-county,Chesterfield County,2023,4578,5809105067.35,6,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2023
+chesterfield-county,Chesterfield County,2024,4415,5943409372.63,6,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2024
+chesterfield-county,Chesterfield County,2025,4481,6220238552.98,6,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2025
+clarke-county,Clarke County,2022,487,108891300.00,105,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2022
+clarke-county,Clarke County,2023,547,107714474.39,107,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2023
+clarke-county,Clarke County,2024,526,108895388.81,107,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2024
+clarke-county,Clarke County,2025,554,113562209.33,107,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2025
+colonial-heights-city,Colonial Heights City,2022,646,865775011.35,34,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2022
+colonial-heights-city,Colonial Heights City,2023,670,910320672.72,34,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2023
+colonial-heights-city,Colonial Heights City,2024,654,922692304.11,34,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2024
+colonial-heights-city,Colonial Heights City,2025,695,907226413.67,36,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2025
+covington-city,Covington City,2022,243,143474895.60,97,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2022
+covington-city,Covington City,2023,277,151224734.28,99,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2023
+covington-city,Covington City,2024,263,152497530.02,99,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2024
+covington-city,Covington City,2025,277,153822817.47,99,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2025
+craig-county,Craig County,2022,136,15924276.00,132,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2022
+craig-county,Craig County,2023,125,16176256.00,132,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2023
+craig-county,Craig County,2024,142,16632648.00,132,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2024
+craig-county,Craig County,2025,161,16125707.00,132,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2025
+culpeper-county,Culpeper County,2022,1067,859085000.74,35,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2022
+culpeper-county,Culpeper County,2023,1132,826367457.66,38,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2023
+culpeper-county,Culpeper County,2024,1150,837004940.58,37,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2024
+culpeper-county,Culpeper County,2025,1174,857140764.11,38,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2025
+cumberland-county,Cumberland County,2022,217,53216264.07,125,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2022
+cumberland-county,Cumberland County,2023,240,50213148.55,126,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2023
+cumberland-county,Cumberland County,2024,220,47826865.76,127,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2024
+cumberland-county,Cumberland County,2025,243,48353111.62,128,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2025
+danville-city,Danville City,2022,1052,962299795.16,32,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2022
+danville-city,Danville City,2023,1096,1030993758.49,32,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2023
+danville-city,Danville City,2024,1061,1090588226.40,29,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2024
+danville-city,Danville City,2025,1073,1087509718.37,31,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2025
+dickenson-county,Dickenson County,2022,231,67833815.98,117,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2022
+dickenson-county,Dickenson County,2023,221,74655205.51,116,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2023
+dickenson-county,Dickenson County,2024,218,75115605.50,116,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2024
+dickenson-county,Dickenson County,2025,240,74829261.40,118,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2025
+dinwiddie-county,Dinwiddie County,2022,473,179756766.72,90,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2022
+dinwiddie-county,Dinwiddie County,2023,488,193093770.98,89,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2023
+dinwiddie-county,Dinwiddie County,2024,518,195945012.18,88,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2024
+dinwiddie-county,Dinwiddie County,2025,541,213488484.43,84,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2025
+emporia-city,Emporia City,2022,266,237416306.04,76,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2022
+emporia-city,Emporia City,2023,285,211428337.85,83,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2023
+emporia-city,Emporia City,2024,259,204810522.47,85,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2024
+emporia-city,Emporia City,2025,280,228329304.25,82,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2025
+essex-county,Essex County,2022,366,248310605.09,74,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2022
+essex-county,Essex County,2023,397,264179738.89,74,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2023
+essex-county,Essex County,2024,373,256110516.87,75,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2024
+essex-county,Essex County,2025,409,258354334.30,76,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2025
+fairfax-city,Fairfax City,2022,1162,968376846.02,31,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2022
+fairfax-city,Fairfax City,2023,1138,1038378129.85,31,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2023
+fairfax-city,Fairfax City,2024,1208,983311919.64,33,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2024
+fairfax-city,Fairfax City,2025,1268,1040934536.70,33,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2025
+fairfax-county,Fairfax County,2022,11189,17192764768.90,1,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2022
+fairfax-county,Fairfax County,2023,11607,17663675585.23,1,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2023
+fairfax-county,Fairfax County,2024,11342,18077950614.96,1,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2024
+fairfax-county,Fairfax County,2025,11334,18501932054.43,1,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2025
+falls-church-city,Falls Church City,2022,686,466161449.34,54,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2022
+falls-church-city,Falls Church City,2023,722,491922515.24,53,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2023
+falls-church-city,Falls Church City,2024,720,502902356.97,52,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2024
+falls-church-city,Falls Church City,2025,758,548942120.93,49,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2025
+fauquier-county,Fauquier County,2022,1519,1028747199.10,29,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2022
+fauquier-county,Fauquier County,2023,1601,1089914456.89,29,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2023
+fauquier-county,Fauquier County,2024,1577,1086430364.69,30,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2024
+fauquier-county,Fauquier County,2025,1675,1125131030.18,30,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2025
+floyd-county,Floyd County,2022,484,102811806.25,107,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2022
+floyd-county,Floyd County,2023,513,113860793.88,106,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2023
+floyd-county,Floyd County,2024,517,117809057.18,105,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2024
+floyd-county,Floyd County,2025,521,127118280.74,104,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2025
+fluvanna-county,Fluvanna County,2022,475,176291098.67,92,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2022
+fluvanna-county,Fluvanna County,2023,507,171648422.28,92,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2023
+fluvanna-county,Fluvanna County,2024,510,170346011.85,92,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2024
+fluvanna-county,Fluvanna County,2025,537,175596210.73,92,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2025
+franklin-city,Franklin City,2022,316,201013281.86,84,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2022
+franklin-city,Franklin City,2023,328,219108392.73,81,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2023
+franklin-city,Franklin City,2024,325,216802450.41,82,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2024
+franklin-city,Franklin City,2025,360,208338532.66,86,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2025
+franklin-county,Franklin County,2022,1122,589389844.00,45,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2022
+franklin-county,Franklin County,2023,1158,633553925.51,45,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2023
+franklin-county,Franklin County,2024,1144,650233721.12,44,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2024
+franklin-county,Franklin County,2025,1148,668859647.35,44,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2025
+frederick-county,Frederick County,2022,1404,1715908781.26,18,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2022
+frederick-county,Frederick County,2023,1495,1720086948.23,19,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2023
+frederick-county,Frederick County,2024,1478,1756818334.98,19,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2024
+frederick-county,Frederick County,2025,1527,1746091117.96,19,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2025
+fredericksburg-city,Fredericksburg City,2022,1385,1234320709.85,25,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2022
+fredericksburg-city,Fredericksburg City,2023,1492,1253374846.52,25,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2023
+fredericksburg-city,Fredericksburg City,2024,1496,1244479317.73,25,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2024
+fredericksburg-city,Fredericksburg City,2025,1553,1310788014.73,25,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2025
+galax-city,Galax City,2022,354,268404799.94,72,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2022
+galax-city,Galax City,2023,358,290339889.39,72,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2023
+galax-city,Galax City,2024,366,298276989.41,71,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2024
+galax-city,Galax City,2025,380,299736907.49,71,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2025
+giles-county,Giles County,2022,393,190262251.84,85,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2022
+giles-county,Giles County,2023,400,208381749.50,84,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2023
+giles-county,Giles County,2024,389,209069273.40,84,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2024
+giles-county,Giles County,2025,387,208258016.00,87,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2025
+gloucester-county,Gloucester County,2022,841,568636830.30,46,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2022
+gloucester-county,Gloucester County,2023,922,601840581.12,47,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2023
+gloucester-county,Gloucester County,2024,879,605497915.48,47,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2024
+gloucester-county,Gloucester County,2025,920,608583101.39,47,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2025
+goochland-county,Goochland County,2022,656,318162488.73,68,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2022
+goochland-county,Goochland County,2023,728,346852233.41,66,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2023
+goochland-county,Goochland County,2024,738,385369146.68,64,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2024
+goochland-county,Goochland County,2025,742,410374120.91,62,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2025
+grayson-county,Grayson County,2022,259,46438392.80,127,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2022
+grayson-county,Grayson County,2023,273,50068138.97,127,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2023
+grayson-county,Grayson County,2024,246,48628563.42,126,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2024
+grayson-county,Grayson County,2025,273,51605204.93,125,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2025
+greene-county,Greene County,2022,549,261861431.56,73,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2022
+greene-county,Greene County,2023,571,270306014.77,73,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2023
+greene-county,Greene County,2024,572,282200232.48,73,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2024
+greene-county,Greene County,2025,607,289725626.04,72,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2025
+greensville-county,Greensville County,2022,189,59360284.00,123,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2022
+greensville-county,Greensville County,2023,190,61597042.00,123,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2023
+greensville-county,Greensville County,2024,190,63785409.00,123,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2024
+greensville-county,Greensville County,2025,204,75385641.00,117,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2025
+halifax-county,Halifax County,2022,723,385740666.03,60,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2022
+halifax-county,Halifax County,2023,753,419973423.51,60,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2023
+halifax-county,Halifax County,2024,740,433091530.10,59,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2024
+halifax-county,Halifax County,2025,765,426762176.36,60,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2025
+hampton-city,Hampton City,2022,1866,1693512502.11,19,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2022
+hampton-city,Hampton City,2023,1909,1747473960.83,18,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2023
+hampton-city,Hampton City,2024,1851,1804240158.14,18,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2024
+hampton-city,Hampton City,2025,1902,1780264295.82,18,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2025
+hanover-county,Hanover County,2022,2413,2640018140.40,12,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2022
+hanover-county,Hanover County,2023,2526,2774563440.10,12,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2023
+hanover-county,Hanover County,2024,2507,2878333851.22,11,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2024
+hanover-county,Hanover County,2025,2571,3000225669.44,11,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2025
+harrisonburg-city,Harrisonburg City,2022,1371,1584349478.12,21,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2022
+harrisonburg-city,Harrisonburg City,2023,1451,1613750278.39,21,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2023
+harrisonburg-city,Harrisonburg City,2024,1401,1616523644.11,21,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2024
+harrisonburg-city,Harrisonburg City,2025,1452,1662785683.03,21,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2025
+henrico-county,Henrico County,2022,4921,7041995492.74,3,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2022
+henrico-county,Henrico County,2023,5076,7272234703.62,3,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2023
+henrico-county,Henrico County,2024,4947,7584976066.32,2,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2024
+henrico-county,Henrico County,2025,5058,7714726494.17,3,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2025
+henry-county,Henry County,2022,823,487556009.20,51,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2022
+henry-county,Henry County,2023,871,514946649.04,50,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2023
+henry-county,Henry County,2024,852,517155368.45,51,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2024
+henry-county,Henry County,2025,904,529153636.76,51,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2025
+highland-county,Highland County,2022,166,11803535.61,133,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2022
+highland-county,Highland County,2023,184,12980455.48,133,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2023
+highland-county,Highland County,2024,189,13851772.55,133,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2024
+highland-county,Highland County,2025,190,15529050.67,133,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2025
+hopewell-city,Hopewell City,2022,474,189722324.93,86,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2022
+hopewell-city,Hopewell City,2023,462,184452888.45,91,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2023
+hopewell-city,Hopewell City,2024,466,187600719.13,90,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2024
+hopewell-city,Hopewell City,2025,475,190555756.00,91,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2025
+isle-of-wight-county,Isle of Wight County,2022,748,318542535.05,67,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2022
+isle-of-wight-county,Isle of Wight County,2023,803,328521077.19,68,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2023
+isle-of-wight-county,Isle of Wight County,2024,773,337261253.64,67,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2024
+isle-of-wight-county,Isle of Wight County,2025,830,367133094.52,67,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2025
+james-city-county,James City County,2022,1288,1095982129.59,28,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2022
+james-city-county,James City County,2023,1401,1137073849.74,28,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2023
+james-city-county,James City County,2024,1385,1161667955.94,27,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2024
+james-city-county,James City County,2025,1396,1195314446.01,26,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2025
+king-george-county,King George County,2022,481,292092541.51,70,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2022
+king-george-county,King George County,2023,552,314831558.35,70,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2023
+king-george-county,King George County,2024,524,325399811.20,69,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2024
+king-george-county,King George County,2025,574,344984079.25,68,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2025
+king-william-county,King William County,2022,423,134413822.26,99,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2022
+king-william-county,King William County,2023,455,151609415.02,98,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2023
+king-william-county,King William County,2024,461,154580948.28,98,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2024
+king-william-county,King William County,2025,491,167944714.20,95,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2025
+king-and-queen-county,King and Queen County,2022,168,19158227.00,131,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2022
+king-and-queen-county,King and Queen County,2023,191,18014289.00,131,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2023
+king-and-queen-county,King and Queen County,2024,178,17072961.00,131,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2024
+king-and-queen-county,King and Queen County,2025,189,16880763.00,131,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2025
+lancaster-county,Lancaster County,2022,504,217886874.17,81,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2022
+lancaster-county,Lancaster County,2023,532,226393966.39,79,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2023
+lancaster-county,Lancaster County,2024,536,228165856.32,80,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2024
+lancaster-county,Lancaster County,2025,550,233080584.31,81,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2025
+lee-county,Lee County,2022,344,143363816.31,98,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2022
+lee-county,Lee County,2023,367,157528826.85,96,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2023
+lee-county,Lee County,2024,357,157930967.47,97,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2024
+lee-county,Lee County,2025,365,161751212.87,97,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2025
+lexington-city,Lexington City,2022,351,100316820.16,109,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2022
+lexington-city,Lexington City,2023,351,101651584.77,110,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2023
+lexington-city,Lexington City,2024,342,101163350.94,110,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2024
+lexington-city,Lexington City,2025,387,102874662.02,110,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2025
+loudoun-county,Loudoun County,2022,5487,7110765954.33,2,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2022
+loudoun-county,Loudoun County,2023,5747,7427000825.43,2,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2023
+loudoun-county,Loudoun County,2024,5642,7459841472.89,3,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2024
+loudoun-county,Loudoun County,2025,5773,7873935794.73,2,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2025
+louisa-county,Louisa County,2022,747,448326610.13,56,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2022
+louisa-county,Louisa County,2023,774,481493697.02,55,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2023
+louisa-county,Louisa County,2024,769,480084876.39,56,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2024
+louisa-county,Louisa County,2025,822,501975820.10,55,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2025
+lunenburg-county,Lunenburg County,2022,240,46893622.34,126,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2022
+lunenburg-county,Lunenburg County,2023,258,49501921.19,128,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2023
+lunenburg-county,Lunenburg County,2024,258,48905592.89,125,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2024
+lunenburg-county,Lunenburg County,2025,268,49834310.28,127,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2025
+lynchburg-city,Lynchburg City,2022,1614,1803280571.65,17,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2022
+lynchburg-city,Lynchburg City,2023,1672,1830041726.44,17,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2023
+lynchburg-city,Lynchburg City,2024,1678,1851237518.97,17,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2024
+lynchburg-city,Lynchburg City,2025,1695,1895249638.88,17,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2025
+madison-county,Madison County,2022,396,115796579.78,104,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2022
+madison-county,Madison County,2023,412,121774163.05,104,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2023
+madison-county,Madison County,2024,426,119342858.54,104,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2024
+madison-county,Madison County,2025,459,122511339.82,106,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2025
+manassas-city,Manassas City,2022,1101,798378855.59,37,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2022
+manassas-city,Manassas City,2023,1150,832873975.33,37,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2023
+manassas-city,Manassas City,2024,1130,836608974.27,38,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2024
+manassas-city,Manassas City,2025,1209,886041178.73,37,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2025
+manassas-park-city,Manassas Park City,2022,288,246600281.00,75,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2022
+manassas-park-city,Manassas Park City,2023,295,205479005.00,85,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2023
+manassas-park-city,Manassas Park City,2024,298,198560691.00,86,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2024
+manassas-park-city,Manassas Park City,2025,345,202563155.00,88,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2025
+martinsville-city,Martinsville City,2022,431,186935455.00,87,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2022
+martinsville-city,Martinsville City,2023,435,202094359.00,87,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2023
+martinsville-city,Martinsville City,2024,420,197289791.00,87,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2024
+martinsville-city,Martinsville City,2025,453,216342295.00,83,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2025
+mathews-county,Mathews County,2022,281,56457324.39,124,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2022
+mathews-county,Mathews County,2023,296,58417696.82,124,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2023
+mathews-county,Mathews County,2024,279,60881648.36,124,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2024
+mathews-county,Mathews County,2025,316,61908884.96,124,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2025
+mecklenburg-county,Mecklenburg County,2022,780,537011092.15,48,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2022
+mecklenburg-county,Mecklenburg County,2023,823,611120445.88,46,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2023
+mecklenburg-county,Mecklenburg County,2024,807,634077456.65,46,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2024
+mecklenburg-county,Mecklenburg County,2025,829,666349804.70,45,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2025
+middlesex-county,Middlesex County,2022,431,126530282.33,101,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2022
+middlesex-county,Middlesex County,2023,454,127217018.85,101,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2023
+middlesex-county,Middlesex County,2024,427,126911733.25,102,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2024
+middlesex-county,Middlesex County,2025,461,122627782.20,105,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2025
+montgomery-county,Montgomery County,2022,1526,1353075815.41,22,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2022
+montgomery-county,Montgomery County,2023,1624,1396703358.98,22,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2023
+montgomery-county,Montgomery County,2024,1557,1440602812.83,22,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2024
+montgomery-county,Montgomery County,2025,1598,1466166899.08,22,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2025
+nelson-county,Nelson County,2022,541,123473488.25,102,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2022
+nelson-county,Nelson County,2023,553,122013869.43,103,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2023
+nelson-county,Nelson County,2024,546,124429399.73,103,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2024
+nelson-county,Nelson County,2025,583,134870749.36,102,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2025
+new-kent-county,New Kent County,2022,541,217371538.76,82,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2022
+new-kent-county,New Kent County,2023,593,224647417.34,80,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2023
+new-kent-county,New Kent County,2024,572,233885421.52,78,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2024
+new-kent-county,New Kent County,2025,637,256372865.21,77,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2025
+newport-news-city,Newport News City,2022,2451,2713983973.70,11,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2022
+newport-news-city,Newport News City,2023,2576,2819986683.23,11,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2023
+newport-news-city,Newport News City,2024,2445,2865604912.59,12,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2024
+newport-news-city,Newport News City,2025,2503,2855523726.20,12,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2025
+norfolk-city,Norfolk City,2022,3175,3472260891.98,8,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2022
+norfolk-city,Norfolk City,2023,3270,3589391000.98,9,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2023
+norfolk-city,Norfolk City,2024,3171,3641280656.23,9,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2024
+norfolk-city,Norfolk City,2025,3159,3680428394.59,10,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2025
+northampton-county,Northampton County,2022,492,177339536.20,91,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2022
+northampton-county,Northampton County,2023,509,197629065.03,88,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2023
+northampton-county,Northampton County,2024,507,176649855.13,91,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2024
+northampton-county,Northampton County,2025,547,193089545.58,90,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2025
+northumberland-county,Northumberland County,2022,365,76356089.31,114,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2022
+northumberland-county,Northumberland County,2023,391,84632439.97,114,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2023
+northumberland-county,Northumberland County,2024,377,85380974.01,113,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2024
+northumberland-county,Northumberland County,2025,396,84184592.45,114,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2025
+norton-city,Norton City,2022,227,184130458.59,88,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2022
+norton-city,Norton City,2023,222,203828670.30,86,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2023
+norton-city,Norton City,2024,219,210771403.69,83,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2024
+norton-city,Norton City,2025,238,210488111.43,85,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2025
+nottoway-county,Nottoway County,2022,349,156032764.72,93,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2022
+nottoway-county,Nottoway County,2023,383,162880775.18,95,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2023
+nottoway-county,Nottoway County,2024,358,166793865.42,95,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2024
+nottoway-county,Nottoway County,2025,398,171092380.39,94,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2025
+orange-county,Orange County,2022,782,436365014.88,57,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2022
+orange-county,Orange County,2023,809,427660321.79,59,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2023
+orange-county,Orange County,2024,835,428001889.91,60,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2024
+orange-county,Orange County,2025,893,426124815.83,61,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2025
+page-county,Page County,2022,593,222337824.18,80,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2022
+page-county,Page County,2023,619,233856431.74,77,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2023
+page-county,Page County,2024,607,238639393.16,77,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2024
+page-county,Page County,2025,640,246841344.41,78,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2025
+patrick-county,Patrick County,2022,394,128596039.41,100,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2022
+patrick-county,Patrick County,2023,409,136990736.75,100,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2023
+patrick-county,Patrick County,2024,406,140739228.05,100,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2024
+patrick-county,Patrick County,2025,412,142839207.48,101,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2025
+petersburg-city,Petersburg City,2022,703,373921614.98,62,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2022
+petersburg-city,Petersburg City,2023,753,407832562.30,61,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2023
+petersburg-city,Petersburg City,2024,755,405049009.07,61,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2024
+petersburg-city,Petersburg City,2025,799,406643246.27,64,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2025
+pittsylvania-county,Pittsylvania County,2022,728,232043865.94,78,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2022
+pittsylvania-county,Pittsylvania County,2023,780,246243262.46,76,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2023
+pittsylvania-county,Pittsylvania County,2024,788,251056593.85,76,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2024
+pittsylvania-county,Pittsylvania County,2025,835,263694666.97,75,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2025
+poquoson-city,Poquoson City,2022,256,67759557.58,118,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2022
+poquoson-city,Poquoson City,2023,288,71445133.58,117,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2023
+poquoson-city,Poquoson City,2024,281,71402118.34,118,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2024
+poquoson-city,Poquoson City,2025,341,74176267.87,119,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2025
+portsmouth-city,Portsmouth City,2022,1191,796366272.81,38,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2022
+portsmouth-city,Portsmouth City,2023,1212,865315111.85,36,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2023
+portsmouth-city,Portsmouth City,2024,1181,910086379.78,36,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2024
+portsmouth-city,Portsmouth City,2025,1201,909775316.24,35,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2025
+powhatan-county,Powhatan County,2022,635,377298871.46,61,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2022
+powhatan-county,Powhatan County,2023,690,384642389.41,63,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2023
+powhatan-county,Powhatan County,2024,706,403573395.05,62,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2024
+powhatan-county,Powhatan County,2025,762,427905317.02,59,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2025
+prince-edward-county,Prince Edward County,2022,536,373745105.51,63,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2022
+prince-edward-county,Prince Edward County,2023,550,388182528.30,62,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2023
+prince-edward-county,Prince Edward County,2024,538,395720050.27,63,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2024
+prince-edward-county,Prince Edward County,2025,572,406726171.94,63,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2025
+prince-george-county,Prince George County,2022,553,304192532.83,69,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2022
+prince-george-county,Prince George County,2023,564,292076877.92,71,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2023
+prince-george-county,Prince George County,2024,556,286152019.85,72,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2024
+prince-george-county,Prince George County,2025,616,287563708.17,73,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2025
+prince-william-county,Prince William County,2022,4621,6901867138.97,5,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2022
+prince-william-county,Prince William County,2023,4871,7026686288.51,5,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2023
+prince-william-county,Prince William County,2024,4750,7118690500.00,5,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2024
+prince-william-county,Prince William County,2025,4744,7291958362.51,5,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2025
+pulaski-county,Pulaski County,2022,648,430494756.94,59,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2022
+pulaski-county,Pulaski County,2023,666,471263731.25,57,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2023
+pulaski-county,Pulaski County,2024,624,474421138.08,57,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2024
+pulaski-county,Pulaski County,2025,680,480180545.93,57,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2025
+radford-city,Radford City,2022,347,101430929.36,108,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2022
+radford-city,Radford City,2023,351,104149800.98,109,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2023
+radford-city,Radford City,2024,340,102053558.88,108,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2024
+radford-city,Radford City,2025,357,100674451.66,112,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2025
+rappahannock-county,Rappahannock County,2022,304,67159882.00,119,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2022
+rappahannock-county,Rappahannock County,2023,311,66721816.74,121,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2023
+rappahannock-county,Rappahannock County,2024,323,67247734.07,122,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2024
+rappahannock-county,Rappahannock County,2025,342,69664404.43,121,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2025
+richmond-city,Richmond City,2022,4357,3354497582.65,9,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2022
+richmond-city,Richmond City,2023,4568,3596254181.13,8,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2023
+richmond-city,Richmond City,2024,4558,3652611944.78,8,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2024
+richmond-city,Richmond City,2025,4607,3837245342.50,8,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2025
+richmond-county,Richmond County,2022,415,90349573.52,112,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2022
+richmond-county,Richmond County,2023,431,96141103.99,111,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2023
+richmond-county,Richmond County,2024,408,97197853.79,111,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2024
+richmond-county,Richmond County,2025,461,143847815.74,100,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2025
+roanoke-city,Roanoke City,2022,2267,2292504067.84,15,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2022
+roanoke-city,Roanoke City,2023,2370,2352300648.60,15,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2023
+roanoke-city,Roanoke City,2024,2352,2386808419.24,15,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2024
+roanoke-city,Roanoke City,2025,2372,2413151646.08,15,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2025
+roanoke-county,Roanoke County,2022,1492,1271177759.82,23,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2022
+roanoke-county,Roanoke County,2023,1576,1357228653.84,23,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2023
+roanoke-county,Roanoke County,2024,1525,1411109718.58,23,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2024
+roanoke-county,Roanoke County,2025,1598,1420107546.02,23,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2025
+rockbridge-county,Rockbridge County,2022,589,344187127.20,64,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2022
+rockbridge-county,Rockbridge County,2023,625,353947395.06,65,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2023
+rockbridge-county,Rockbridge County,2024,615,361331819.82,66,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2024
+rockbridge-county,Rockbridge County,2025,645,392607038.58,65,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2025
+rockingham-county,Rockingham County,2022,1577,867248504.98,33,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2022
+rockingham-county,Rockingham County,2023,1647,974166424.72,33,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2023
+rockingham-county,Rockingham County,2024,1639,1054590305.72,32,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2024
+rockingham-county,Rockingham County,2025,1745,1159823652.04,29,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2025
+russell-county,Russell County,2022,431,183488410.61,89,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2022
+russell-county,Russell County,2023,437,191337084.83,90,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2023
+russell-county,Russell County,2024,416,194711954.26,89,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2024
+russell-county,Russell County,2025,432,197153307.32,89,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2025
+salem-city,Salem City,2022,919,730140460.95,39,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2022
+salem-city,Salem City,2023,936,742648761.56,40,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2023
+salem-city,Salem City,2024,945,783418365.13,39,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2024
+salem-city,Salem City,2025,990,778023652.11,39,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2025
+scott-county,Scott County,2022,373,145422366.88,96,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2022
+scott-county,Scott County,2023,397,156691485.83,97,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2023
+scott-county,Scott County,2024,392,158023005.97,96,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2024
+scott-county,Scott County,2025,397,163481347.53,96,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2025
+shenandoah-county,Shenandoah County,2022,1051,494842477.50,49,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2022
+shenandoah-county,Shenandoah County,2023,1114,524715528.70,49,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2023
+shenandoah-county,Shenandoah County,2024,1090,539049339.33,49,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2024
+shenandoah-county,Shenandoah County,2025,1136,533019159.33,50,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2025
+smyth-county,Smyth County,2022,560,237408998.40,77,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2022
+smyth-county,Smyth County,2023,600,257904563.61,75,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2023
+smyth-county,Smyth County,2024,587,263260587.76,74,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2024
+smyth-county,Smyth County,2025,617,265505598.18,74,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2025
+southampton-county,Southampton County,2022,295,61053042.69,122,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2022
+southampton-county,Southampton County,2023,322,64713298.03,122,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2023
+southampton-county,Southampton County,2024,298,68195103.46,121,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2024
+southampton-county,Southampton County,2025,332,73930345.23,120,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2025
+spotsylvania-county,Spotsylvania County,2022,1865,2377400013.22,14,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2022
+spotsylvania-county,Spotsylvania County,2023,1974,2388309228.23,14,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2023
+spotsylvania-county,Spotsylvania County,2024,1963,2416781362.94,14,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2024
+spotsylvania-county,Spotsylvania County,2025,2017,2440750061.48,14,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2025
+stafford-county,Stafford County,2022,1687,1625093166.21,20,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2022
+stafford-county,Stafford County,2023,1765,1650122926.20,20,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2023
+stafford-county,Stafford County,2024,1754,1667921961.36,20,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2024
+stafford-county,Stafford County,2025,1867,1667073509.77,20,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2025
+staunton-city,Staunton City,2022,820,473037162.10,52,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2022
+staunton-city,Staunton City,2023,870,486486790.85,54,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2023
+staunton-city,Staunton City,2024,860,486790108.27,54,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2024
+staunton-city,Staunton City,2025,920,506178908.60,54,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2025
+suffolk-city,Suffolk City,2022,1354,1246180460.79,24,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2022
+suffolk-city,Suffolk City,2023,1393,1319229253.83,24,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2023
+suffolk-city,Suffolk City,2024,1400,1370062377.80,24,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2024
+suffolk-city,Suffolk City,2025,1481,1383607074.37,24,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2025
+surry-county,Surry County,2022,188,35635599.00,128,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2022
+surry-county,Surry County,2023,205,33638944.00,129,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2023
+surry-county,Surry County,2024,188,35611904.00,130,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2024
+surry-county,Surry County,2025,216,76710473.00,116,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2025
+sussex-county,Sussex County,2022,259,98785922.07,110,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2022
+sussex-county,Sussex County,2023,277,118888157.41,105,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2023
+sussex-county,Sussex County,2024,269,113752027.56,106,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2024
+sussex-county,Sussex County,2025,296,111454072.74,108,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2025
+tazewell-county,Tazewell County,2022,799,621558857.19,43,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2022
+tazewell-county,Tazewell County,2023,847,667463939.60,42,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2023
+tazewell-county,Tazewell County,2024,804,671661466.06,42,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2024
+tazewell-county,Tazewell County,2025,828,675744967.71,43,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2025
+virginia-beach-city,Virginia Beach City,2022,6230,6971231370.61,4,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2022
+virginia-beach-city,Virginia Beach City,2023,6520,7101906109.99,4,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2023
+virginia-beach-city,Virginia Beach City,2024,6234,7217627590.93,4,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2024
+virginia-beach-city,Virginia Beach City,2025,6184,7370019718.84,4,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2025
+warren-county,Warren County,2022,829,545951544.53,47,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2022
+warren-county,Warren County,2023,857,568728349.94,48,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2023
+warren-county,Warren County,2024,875,568860492.66,48,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2024
+warren-county,Warren County,2025,950,580295127.98,48,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2025
+washington-county,Washington County,2022,1033,830438807.07,36,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2022
+washington-county,Washington County,2023,1149,892732137.74,35,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2023
+washington-county,Washington County,2024,1136,912230790.56,35,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2024
+washington-county,Washington County,2025,1132,931948392.41,34,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2025
+waynesboro-city,Waynesboro City,2022,653,619192836.48,44,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2022
+waynesboro-city,Waynesboro City,2023,718,647237527.21,43,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2023
+waynesboro-city,Waynesboro City,2024,702,641041622.89,45,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2024
+waynesboro-city,Waynesboro City,2025,732,645096521.05,46,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2025
+westmoreland-county,Westmoreland County,2022,477,118879083.68,103,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2022
+westmoreland-county,Westmoreland County,2023,482,124185114.75,102,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2023
+westmoreland-county,Westmoreland County,2024,479,129849819.41,101,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2024
+westmoreland-county,Westmoreland County,2025,513,133113984.07,103,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2025
+williamsburg-city,Williamsburg City,2022,755,470057819.27,53,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2022
+williamsburg-city,Williamsburg City,2023,795,492265419.50,52,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2023
+williamsburg-city,Williamsburg City,2024,805,481754306.82,55,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2024
+williamsburg-city,Williamsburg City,2025,887,501185251.87,56,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2025
+winchester-city,Winchester City,2022,1143,1020469067.08,30,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2022
+winchester-city,Winchester City,2023,1165,1046589495.17,30,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2023
+winchester-city,Winchester City,2024,1180,1067054543.33,31,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2024
+winchester-city,Winchester City,2025,1194,1084144717.41,32,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2025
+wise-county,Wise County,2022,590,320029780.01,66,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2022
+wise-county,Wise County,2023,623,339468227.06,67,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2023
+wise-county,Wise County,2024,621,331870204.55,68,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2024
+wise-county,Wise County,2025,614,322169191.22,70,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2025
+wythe-county,Wythe County,2022,694,487897892.98,50,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2022
+wythe-county,Wythe County,2023,714,507076820.89,51,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2023
+wythe-county,Wythe County,2024,722,519677509.64,50,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2024
+wythe-county,Wythe County,2025,753,512759607.93,53,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2025
+york-county,York County,2022,1304,1136787954.93,26,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2022
+york-county,York County,2023,1395,1190446746.79,26,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2023
+york-county,York County,2024,1362,1197031178.40,26,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2024
+york-county,York County,2025,1406,1182157062.46,27,https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2025

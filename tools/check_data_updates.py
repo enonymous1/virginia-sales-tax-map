@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Check the annual context layers for newer source vintages.
 
-The school, local-government, and transportation layers are one-year
-snapshots (VDOE Superintendent's Annual Report, APA Comparative
-Report, VDOT SYIP). Their recorded vintages live in
+The school, local-government, transportation, and taxable-sales
+layers are one-year snapshots (VDOE Superintendent's Annual
+Report, APA Comparative Report, VDOT SYIP, Virginia Tax taxable
+sales by locality). Their recorded vintages live in
 data/source_metadata.json. This watcher fetches each source's index
 or dataset metadata, compares it with the recorded vintage, and
 reports what moved, with the per-source refresh checklist from
@@ -23,6 +24,14 @@ metadata queries):
   latest Comparative Report (comparative-reports/<id>). A different
   report id than recorded means a newer fiscal year or a further
   amended report (the APA planned one for FY2025's late reporters).
+* Taxable sales: the Virginia Open Data Portal (CKAN) carries one
+  "Taxable Sales Data by Locality year YYYY" dataset per calendar
+  year. A dataset for a newer year whose resources include the
+  annual (non-quarterly) workbook means a new calendar year is
+  published; quarterly-only years ahead of it are normal and
+  informational only. The
+  recorded year's dataset metadata_modified moving also flags a
+  re-publication worth checking.
 * Transportation: the SYIP ArcGIS FeatureServer summary layer
   reports editingInfo.lastEditDate, and a statistics query returns
   the project count and CURRENT_YEAR. Any of those moving means the
@@ -41,7 +50,8 @@ Usage:
     python3 tools/check_data_updates.py [--json] [--output-md PATH]
     python3 tools/check_data_updates.py --vdoe-file page.html \
         --apa-file landing.html --syip-layer-file layer.json \
-        --syip-stats-file stats.json                 # offline
+        --syip-stats-file stats.json \
+        --taxable-sales-file ckan.json               # offline
 """
 
 from __future__ import annotations
@@ -63,7 +73,7 @@ METADATA_PATH = REPO_ROOT / "data" / "source_metadata.json"
 USER_AGENT = (
     "virginia-sales-tax-map data-refresh watcher "
     "(+https://github.com/enonymous1/virginia-sales-tax-map; "
-    "monthly check for new VDOE/APA/SYIP source vintages, "
+    "monthly check for new VDOE/APA/SYIP/taxable-sales vintages, "
     "contact via GitHub issues)"
 )
 TIMEOUT_SECONDS = 30
@@ -78,6 +88,10 @@ VDOE_URL = (
     "statistics-reports/superintendent-s-annual-report"
 )
 APA_INDEX_URL = "https://www.apa.virginia.gov/local-government"
+TAXABLE_SALES_CKAN_URL = (
+    "https://data.virginia.gov/api/3/action/package_search"
+    "?q=name:taxable-sales-data-by-locality-year-*&rows=100"
+)
 SYIP_FEATURESERVER_URL = (
     "https://services.arcgis.com/p5v98VHDX9Atv3l7/arcgis/rest/"
     "services/SYIP_Approved_Projects/FeatureServer"
@@ -161,6 +175,57 @@ def parse_apa(html: str) -> dict:
     return {"report_ids": report_ids, "latest_report_id": max(report_ids)}
 
 
+TAXABLE_DATASET_RE = re.compile(
+    r"^taxable-sales-data-by-locality-year-(\d{4})$"
+)
+# Annual resource names look like "year 2024 all counties" (older
+# years) or "full year 2025 - all counties"; quarterly ones insert
+# "-Q1" etc. Only the annual workbook is a refresh trigger
+# (quarterly sums do not yield the annual total).
+TAXABLE_ANNUAL_RESOURCE_RE = re.compile(
+    r"^(?:year (\d{4}) all counties|full year (\d{4}) - all counties)$"
+)
+
+
+def parse_taxable_sales(payload: dict) -> dict:
+    """Newest calendar year with an annual workbook, from CKAN search."""
+    try:
+        results = payload["result"]["results"]
+    except (KeyError, TypeError) as error:
+        raise ParseError(f"unexpected CKAN search shape: {error}") from error
+    annual_years = []
+    partial_years = []
+    modified_by_year = {}
+    for dataset in results:
+        match = TAXABLE_DATASET_RE.match(dataset.get("name", ""))
+        if not match:
+            continue
+        year = int(match.group(1))
+        modified_by_year[year] = dataset.get("metadata_modified")
+        annual = any(
+            TAXABLE_ANNUAL_RESOURCE_RE.match(resource.get("name", ""))
+            for resource in dataset.get("resources", [])
+        )
+        (annual_years if annual else partial_years).append(year)
+    if not annual_years:
+        raise ParseError(
+            "no taxable-sales dataset with an annual workbook in CKAN results"
+        )
+    latest = max(annual_years)
+    return {
+        "latest_calendar_year": latest,
+        "annual_years": sorted(annual_years),
+        "partial_years": sorted(
+            year for year in partial_years if year > latest
+        ),
+        "latest_dataset_metadata_modified": modified_by_year.get(latest),
+        "metadata_modified_by_year": {
+            str(year): modified
+            for year, modified in sorted(modified_by_year.items())
+        },
+    }
+
+
 def parse_syip(layer: dict, stats: dict) -> dict:
     """Last-edit, project count, and program year from SYIP metadata."""
     try:
@@ -240,6 +305,35 @@ def compare_local_government(recorded: dict, observed: dict) -> list[str]:
     return changes
 
 
+def compare_taxable_sales(recorded: dict, observed: dict) -> list[str]:
+    changes = []
+    if observed["latest_calendar_year"] != recorded["latest_calendar_year"]:
+        changes.append(
+            f"newest annual taxable-sales workbook is CY"
+            f"{observed['latest_calendar_year']}; dataset records "
+            f"CY{recorded['first_calendar_year']}-"
+            f"CY{recorded['latest_calendar_year']}"
+        )
+    elif (
+        observed["metadata_modified_by_year"].get(
+            str(recorded["latest_calendar_year"])
+        )
+        != recorded["latest_dataset_metadata_modified"]
+    ):
+        changes.append(
+            f"CY{recorded['latest_calendar_year']} taxable-sales "
+            "dataset metadata_modified moved to "
+            f"{observed['metadata_modified_by_year'].get(str(recorded['latest_calendar_year']))}; "
+            f"recorded {recorded['latest_dataset_metadata_modified']} "
+            "-- check whether the annual workbook was re-published "
+            "with revised figures"
+        )
+    # Quarterly-only years ahead of the annual workbook are normal
+    # (they appear through the year) and stay informational in the
+    # observed payload; the annual workbook arriving is the trigger.
+    return changes
+
+
 def compare_transportation(recorded: dict, observed: dict) -> list[str]:
     changes = []
     if observed["current_year"] != recorded["syip_first_year"]:
@@ -293,6 +387,26 @@ RUNBOOKS = {
         "school layer and must not be added to it; B-2 local sales "
         "tax is not the 1% local option.",
     ],
+    "taxable_sales": [
+        "Download the new calendar year's annual workbook (the "
+        "'year YYYY all counties' XLSX resource, not a quarterly "
+        "file) from its data.virginia.gov dataset; a browser "
+        "User-Agent may be needed for the download redirect.",
+        "Re-extract County + City sheets into "
+        "data/taxable_sales.csv (133 localities, final 'Total:' "
+        "row per block, miscellaneous row included in categories; "
+        "beware the All Counties/Cities + Grand Total rows after "
+        "the last locality) and the top-8 NAICS categories into "
+        "data/taxable_sales_top_categories.csv; update "
+        "STATE_TOTALS/FIRST_YEAR/LATEST_YEAR in "
+        "tools/taxable_sales_data.py and roll the four-year window.",
+        "Honesty checks: reported taxable sales do not reconcile "
+        "with local-option distributions (distributions imply a "
+        "larger base; remote/use-tax sales are under-captured) -- "
+        "never present them as the base the 1% was charged on; "
+        "per-resident uses APA population, unavailable where the "
+        "locality had not reported.",
+    ],
     "transportation": [
         "Re-download both SYIP layers (point summary + line) from "
         "the ArcGIS FeatureServer; dedupe by UPC preferring the "
@@ -314,6 +428,7 @@ SOURCE_LABELS = {
     "schools": "Schools — VDOE Superintendent's Annual Report",
     "local_government": "Local government — APA Comparative Report",
     "transportation": "Transportation — VDOT SYIP",
+    "taxable_sales": "Taxable sales — Virginia Tax by locality",
 }
 
 
@@ -333,6 +448,7 @@ def check_source(key: str, recorded: dict, fetch) -> dict:
         "schools": compare_schools,
         "local_government": compare_local_government,
         "transportation": compare_transportation,
+        "taxable_sales": compare_taxable_sales,
     }[key]
     changes = comparer(recorded, observed)
     if changes:
@@ -343,7 +459,9 @@ def check_source(key: str, recorded: dict, fetch) -> dict:
 def run_checks(metadata: dict, fetchers: dict) -> tuple[int, list[dict]]:
     results = [
         check_source(key, metadata[key], fetchers[key])
-        for key in ("schools", "local_government", "transportation")
+        for key in (
+            "schools", "local_government", "transportation", "taxable_sales"
+        )
     ]
     statuses = {result["status"] for result in results}
     if "change" in statuses:
@@ -359,7 +477,8 @@ def render_markdown(exit_code: int, results: list[dict]) -> str:
     lines = ["# Annual data-refresh check", ""]
     if exit_code == EXIT_OK:
         lines.append(
-            "No change: VDOE, APA, and SYIP sources all match the "
+            "No change: VDOE, APA, SYIP, and taxable-sales sources "
+            "all match the "
             "vintages recorded in `data/source_metadata.json`."
         )
     for result in results:
@@ -402,6 +521,9 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--apa-file", type=Path, help="offline APA landing HTML")
     parser.add_argument("--syip-layer-file", type=Path, help="offline layer JSON")
     parser.add_argument("--syip-stats-file", type=Path, help="offline stats JSON")
+    parser.add_argument(
+        "--taxable-sales-file", type=Path, help="offline CKAN search JSON"
+    )
     args = parser.parse_args(argv)
 
     try:
@@ -429,12 +551,22 @@ def main(argv: list[str] | None = None) -> int:
             stats = json.loads(fetch_bytes(syip_stats_url()))
         return parse_syip(layer, stats)
 
+    def fetch_taxable_sales() -> dict:
+        if args.taxable_sales_file:
+            payload = json.loads(
+                args.taxable_sales_file.read_text(encoding="utf-8")
+            )
+        else:
+            payload = json.loads(fetch_bytes(TAXABLE_SALES_CKAN_URL))
+        return parse_taxable_sales(payload)
+
     exit_code, results = run_checks(
         metadata,
         {
             "schools": fetch_vdoe,
             "local_government": fetch_apa,
             "transportation": fetch_syip,
+            "taxable_sales": fetch_taxable_sales,
         },
     )
     markdown = render_markdown(exit_code, results)

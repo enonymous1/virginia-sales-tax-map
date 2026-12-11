@@ -28,6 +28,12 @@ Checks (also covered by tests/test_data.py):
     capped at eight per locality in estimate order with jurisdiction
     values mapping back to their slug, and
     transportation_projects.json is in sync
+  * taxable_sales.csv resolves 133 localities per calendar year
+    CY2022-CY2025, ranks match the totals, locality totals sum to
+    the state-sheet Grand Total (within the small unallocated
+    residual), top categories are capped at eight per locality in
+    amount order summing to no more than the locality total, and
+    taxable_sales.json is in sync
   * detail_summary.json (compact detail-card counters) is in sync
     with the canonical layer CSVs
   * source_metadata.json recorded vintages match the school,
@@ -75,6 +81,22 @@ from school_data import (  # noqa: E402
     load_crosswalk_rows,
     load_division_rows,
     render_school_json,
+)
+from taxable_sales_data import (  # noqa: E402
+    FIRST_YEAR as TAXABLE_FIRST_YEAR,
+)
+from taxable_sales_data import (  # noqa: E402
+    LATEST_YEAR as TAXABLE_LATEST_YEAR,
+)
+from taxable_sales_data import (  # noqa: E402
+    STATE_TOTALS as TAXABLE_STATE_TOTALS,
+)
+from taxable_sales_data import (  # noqa: E402
+    TAXABLE_SALES_JSON_PATH,
+    TOP_CATEGORIES_PER_LOCALITY,
+    load_taxable_sales_rows,
+    load_top_category_rows,
+    render_taxable_sales_json,
 )
 from transportation_data import (  # noqa: E402
     CANCELED_EXCLUDED,
@@ -151,12 +173,14 @@ def validate() -> list[str]:
     errors.extend(_validate_local_gov(rows))
     errors.extend(_validate_schools(rows))
     errors.extend(_validate_transportation(rows))
+    errors.extend(_validate_taxable_sales(rows))
     summary = render_detail_summary_json(
         load_locality_rows(),
         load_division_rows(),
         load_crosswalk_rows(),
         load_local_gov_rows(),
         load_transportation_rows(),
+        load_taxable_sales_rows(),
     )
     if not SUMMARY_JSON_PATH.exists() or SUMMARY_JSON_PATH.read_text(
         encoding="utf-8"
@@ -215,6 +239,89 @@ def _validate_source_metadata() -> list[str]:
             "source_metadata retrieved_unique_upcs != "
             "transportation_data.RETRIEVED_UNIQUE_UPCS"
         )
+    taxable = metadata.get("taxable_sales", {})
+    if taxable.get("latest_calendar_year") != TAXABLE_LATEST_YEAR:
+        errors.append(
+            "source_metadata taxable_sales latest_calendar_year != "
+            "taxable_sales_data.LATEST_YEAR"
+        )
+    if taxable.get("first_calendar_year") != TAXABLE_FIRST_YEAR:
+        errors.append(
+            "source_metadata taxable_sales first_calendar_year != "
+            "taxable_sales_data.FIRST_YEAR"
+        )
+    return errors
+
+
+def _validate_taxable_sales(rate_rows: list[dict]) -> list[str]:
+    errors: list[str] = []
+    rows = load_taxable_sales_rows()
+    category_rows = load_top_category_rows()
+    if (
+        not TAXABLE_SALES_JSON_PATH.exists()
+        or TAXABLE_SALES_JSON_PATH.read_text(encoding="utf-8")
+        != render_taxable_sales_json(rows, category_rows)
+    ):
+        errors.append(
+            "data/taxable_sales.json is stale; "
+            "run python3 tools/build_data.py"
+        )
+    slugs = {row["slug"] for row in rate_rows}
+    years = list(range(TAXABLE_FIRST_YEAR, TAXABLE_LATEST_YEAR + 1))
+    for year in years:
+        year_rows = [r for r in rows if r["calendar_year"] == year]
+        if len(year_rows) != 133 or {r["slug"] for r in year_rows} != slugs:
+            errors.append(
+                f"taxable_sales.csv CY{year} does not resolve 133 localities"
+            )
+            continue
+        ranked = sorted(year_rows, key=lambda r: -r["taxable_sales"])
+        for index, row in enumerate(ranked):
+            if row["rank"] != index + 1:
+                errors.append(
+                    f"{row['locality']} CY{year}: rank {row['rank']} "
+                    f"!= {index + 1} by reported taxable sales"
+                )
+                break
+        total = sum(r["taxable_sales"] for r in year_rows)
+        state_total = TAXABLE_STATE_TOTALS[year]
+        # Locality blocks sum to the state Grand Total minus a
+        # small unallocated residual (<0.01% observed).
+        if not 0 <= state_total - total < state_total * 0.001:
+            errors.append(
+                f"taxable_sales.csv CY{year} locality sum {total} "
+                f"does not reconcile with state total {state_total}"
+            )
+        for row in year_rows:
+            if row["taxable_sales"] <= 0 or row["dealers"] <= 0:
+                errors.append(
+                    f"{row['locality']} CY{year}: non-positive "
+                    "taxable sales or dealer count"
+                )
+    totals = {
+        r["slug"]: r["taxable_sales"]
+        for r in rows if r["calendar_year"] == TAXABLE_LATEST_YEAR
+    }
+    by_slug: dict[str, list[dict]] = {}
+    for item in category_rows:
+        by_slug.setdefault(item["slug"], []).append(item)
+        if item["calendar_year"] != TAXABLE_LATEST_YEAR:
+            errors.append(
+                f"top category for {item['slug']} is not "
+                f"CY{TAXABLE_LATEST_YEAR}"
+            )
+    if set(by_slug) != slugs:
+        errors.append("taxable_sales_top_categories.csv does not cover 133")
+    for slug, items in by_slug.items():
+        if len(items) != TOP_CATEGORIES_PER_LOCALITY:
+            errors.append(f"{slug}: top-category count is not the cap")
+        amounts = [item["amount"] for item in items]
+        if amounts != sorted(amounts, reverse=True):
+            errors.append(f"{slug}: top categories are not in amount order")
+        if slug in totals and sum(amounts) > totals[slug] + 1:
+            errors.append(
+                f"{slug}: top categories sum past the locality total"
+            )
     return errors
 
 
@@ -514,7 +621,9 @@ def main() -> int:
         "not-reported set blank, revenue/spending sums check; "
         "school crosswalk resolves 133 localities, spending sums check; "
         "transportation aggregates resolve 133 localities and sum to "
-        "the mapped SYIP universe, top projects capped and ordered."
+        "the mapped SYIP universe, top projects capped and ordered; "
+        "taxable sales resolve 133 localities per CY2022-CY2025, "
+        "ranks and state totals check, top categories capped."
     )
     return 0
 

@@ -22,6 +22,7 @@ from check_data_updates import (  # noqa: E402
     main,
     parse_apa,
     parse_syip,
+    parse_taxable_sales,
     parse_vdoe,
     run_checks,
 )
@@ -72,12 +73,55 @@ SYIP_STATS_CURRENT = {
 }
 
 
-def _fetchers(vdoe=VDOE_CURRENT, apa=APA_CURRENT, layer=None, stats=None):
+def _ckan(years):
+    # years: {year: [resource names]}
+    return {
+        "result": {
+            "results": [
+                {
+                    "name": f"taxable-sales-data-by-locality-year-{year}",
+                    "metadata_modified": (
+                        METADATA["taxable_sales"][
+                            "latest_dataset_metadata_modified"
+                        ]
+                        if year == 2025
+                        else "2026-01-01T00:00:00"
+                    ),
+                    "resources": [{"name": name} for name in names],
+                }
+                for year, names in years.items()
+            ]
+        }
+    }
+
+
+TAXABLE_CURRENT = _ckan(
+    {
+        2024: ["year 2024 all counties", "year 2024-Q1 all counties"],
+        2025: ["year 2025-Q1 all counties", "full year 2025 - all counties"],
+        2026: ["year 2026-Q1 all counties"],
+    }
+)
+TAXABLE_NEWER = _ckan(
+    {
+        2025: ["full year 2025 - all counties"],
+        2026: ["full year 2026 - all counties"],
+    }
+)
+
+
+def _fetchers(
+    vdoe=VDOE_CURRENT, apa=APA_CURRENT, layer=None, stats=None,
+    taxable=None,
+):
     return {
         "schools": lambda: parse_vdoe(vdoe),
         "local_government": lambda: parse_apa(apa),
         "transportation": lambda: parse_syip(
             layer or SYIP_LAYER_CURRENT, stats or SYIP_STATS_CURRENT
+        ),
+        "taxable_sales": lambda: parse_taxable_sales(
+            taxable or TAXABLE_CURRENT
         ),
     }
 
@@ -87,6 +131,8 @@ def test_recorded_metadata_matches_datasets():
     assert METADATA["local_government"]["report_id"] == 24854
     assert METADATA["transportation"]["syip_first_year"] == 2027
     assert METADATA["transportation"]["syip_last_year"] == 2032
+    assert METADATA["taxable_sales"]["latest_calendar_year"] == 2025
+    assert METADATA["taxable_sales"]["first_calendar_year"] == 2022
 
 
 def test_parse_vdoe_newest_year_and_tables():
@@ -131,6 +177,28 @@ def test_parse_syip_metadata():
         pass
     else:
         raise AssertionError("expected ParseError")
+
+
+def test_parse_taxable_sales_annual_vs_quarterly():
+    observed = parse_taxable_sales(TAXABLE_CURRENT)
+    assert observed["latest_calendar_year"] == 2025
+    assert observed["partial_years"] == [2026]
+    try:
+        parse_taxable_sales({"result": {"results": []}})
+    except ParseError:
+        pass
+    else:
+        raise AssertionError("expected ParseError")
+
+
+def test_newer_taxable_year_is_change():
+    exit_code, results = run_checks(
+        METADATA, _fetchers(taxable=TAXABLE_NEWER)
+    )
+    assert exit_code == EXIT_CHANGE
+    taxable = results[3]
+    assert taxable["status"] == "change"
+    assert "CY2026" in taxable["changes"][0]
 
 
 def test_no_change_exit_ok():
@@ -201,6 +269,8 @@ def test_main_offline_no_change(tmp_path, capsys):
     apa.write_text(APA_CURRENT, encoding="utf-8")
     layer.write_text(json.dumps(SYIP_LAYER_CURRENT), encoding="utf-8")
     stats.write_text(json.dumps(SYIP_STATS_CURRENT), encoding="utf-8")
+    taxable = tmp_path / "ckan.json"
+    taxable.write_text(json.dumps(TAXABLE_CURRENT), encoding="utf-8")
     code = main(
         [
             "--vdoe-file",
@@ -211,6 +281,8 @@ def test_main_offline_no_change(tmp_path, capsys):
             str(layer),
             "--syip-stats-file",
             str(stats),
+            "--taxable-sales-file",
+            str(taxable),
         ]
     )
     assert code == EXIT_OK

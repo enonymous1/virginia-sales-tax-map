@@ -2,8 +2,9 @@ name: Check for data updates
 
 # Monthly watcher for newer vintages of the annual context layers:
 # VDOE Superintendent's Annual Report (schools), APA Comparative
-# Report (local government), and the VDOT SYIP dataset
-# (transportation). The checker (tools/check_data_updates.py)
+# Report (local government), the VDOT SYIP dataset
+# (transportation), and Virginia Tax taxable sales by locality
+# (CKAN catalog). The checker (tools/check_data_updates.py)
 # compares each live source with the vintage recorded in
 # data/source_metadata.json.
 #

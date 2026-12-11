@@ -623,7 +623,8 @@ path.locality.is-dimmed { opacity: var(--dim-opacity); }
   font-variant-numeric: tabular-nums;
 }
 #received-history-button, #school-button, #local-gov-button,
-#transportation-button, #flow-button, #compare-button,
+#transportation-button, #taxable-sales-button, #flow-button,
+#compare-button,
 .compare-buttons button {
   background: var(--surface);
   color: var(--accent);
@@ -640,7 +641,8 @@ path.locality.is-dimmed { opacity: var(--dim-opacity); }
 }
 #received-history-button:hover, #school-button:hover,
 #local-gov-button:hover,
-#transportation-button:hover, #flow-button:hover,
+#transportation-button:hover, #taxable-sales-button:hover,
+#flow-button:hover,
 #compare-button:hover, .compare-buttons button:hover { background: var(--surface-muted); }
 .transportation-project-meta {
   display: block; color: var(--muted); font-size: 0.82rem;

@@ -1,6 +1,7 @@
 # Updating the annual context layers
 
-The school, local-government, and transportation layers are one-year
+The school, local-government, transportation, and taxable-sales
+layers are one-year
 snapshots. Their recorded source vintages live in
 [`data/source_metadata.json`](../data/source_metadata.json); a
 monthly workflow (`check-data-updates.yml`, the 10th at 14:17 UTC
@@ -114,3 +115,38 @@ if figures on the page changed.
   unmapped and disclosed; canceled projects stay excluded and
   tallied; town-jurisdiction projects map to the containing
   county-equivalent.
+
+## Taxable sales — Virginia Tax by locality
+
+- **Watch:** the Virginia Open Data Portal CKAN catalog
+  (`package_search?q=name:taxable-sales-data-by-locality-year-*`).
+  One dataset per calendar year; a newer year whose resources
+  include the annual workbook ("year YYYY all counties", or
+  "full year YYYY - all counties" from CY2025) is the refresh
+  trigger. Quarterly-only years ahead of the annual workbook are
+  normal and informational only — quarterly sums do not yield
+  the annual total. The recorded year's dataset
+  `metadata_modified` moving flags a possible re-publication.
+- **Refresh:** download the new year's annual XLSX (a browser
+  User-Agent may be needed for the download redirect; do not
+  commit the workbook) and re-extract the County + City sheets
+  into `data/taxable_sales.csv` and the top-8 NAICS categories
+  into `data/taxable_sales_top_categories.csv`, rolling the
+  four-year window. Each locality block ends "<Locality> Total:",
+  "Miscellaneous and Unidentifiable Total:", then "Total:" — the
+  final Total (including miscellaneous) is the locality figure,
+  and category rows plus the miscellaneous row must sum to it.
+  Beware the All Counties/Cities + Grand Total rows after the
+  last locality in each sheet, and the spelled-out
+  Bedford/Fairfax/Franklin/Richmond/Roanoke County-vs-City
+  blocks (other blocks are bare names joined by sheet). Update
+  `STATE_TOTALS`/`FIRST_YEAR`/`LATEST_YEAR` in
+  `tools/taxable_sales_data.py` from the state sheet, and the
+  source strings in `render_taxable_sales_json`.
+- **Honesty checks:** reported taxable sales do not reconcile
+  with local-option distributions (distributions imply a larger
+  base; remote/use-tax sales are under-captured) — never present
+  them as the base the 1% was charged on or multiply them out
+  next to the distribution dollars; per-resident uses APA
+  population and stays unavailable for not-reported localities;
+  ranks are computed, not published.

@@ -223,6 +223,29 @@ its largest is the Route 1/Southpoint quadrant-road
 intersection ($68.7M estimate). Sources and datasets:
 [docs/data-sources.md](data-sources.md).
 
+The detail card also shows a taxable-sales line and a
+**Taxable sales** dialog from Virginia Tax's Taxable Sales Data
+by Locality annual workbooks (CY2022–CY2025, via
+data.virginia.gov): reported taxable sales, rank among the 133
+localities, dealers reporting, per-resident sales (APA FY2025
+population; unavailable where the locality had not reported),
+the CY2022–CY2025 trend, and the eight largest dealer business
+classifications (NAICS) with shares. These are
+**dealer-reported** sales by business classification, sourced
+where the sale occurred — retail gravity, not residents'
+spending — and they do **not** reconcile with the local-option
+distributions: statewide the distributions imply a base roughly
+1.4× the reported total (remote-seller/marketplace and use-tax
+sales sourced to the destination locality are under-captured in
+the dealer report), so reported sales must not be multiplied
+out to the local-option dollars. Example: Spotsylvania County
+reported $2.44B in CY2025 (rank 14 of 133, $16,280 per
+resident, 2,017 dealers), led by general merchandise stores
+($413M), food and beverage stores including VA ABC stores
+($359M), and restaurants ($310M) — while its FY2025 local
+option implies a $3.09B base. Sources and datasets:
+[docs/data-sources.md](data-sources.md).
+
 The **Follow $100** dialog ties the layers together: it traces the
 tax on a generally-taxable $100 purchase in the selected locality
 through its components to their destinations, as a Sankey-style

@@ -36,6 +36,24 @@ this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- Taxable-sales panel: reported taxable sales by locality
+  (Virginia Tax annual workbooks CY2022–CY2025 via
+  data.virginia.gov) — detail-strip counter (CY2025 total, rank of
+  133, per resident), a Taxable sales dialog (trend sparkline +
+  year table, dealers, eight largest dealer NAICS business
+  classifications with shares), and compare-table rows. Honesty
+  caveat in the dialog: dealer-reported sales do not reconcile
+  with local-option distributions (distributions imply a base
+  roughly 1.4x the reported total; remote/use-tax sales are
+  under-captured), so they never multiply out to the local-option
+  dollars. Per-resident uses APA FY2025 population (unavailable
+  for the 10 not-reported localities). Canonical
+  `data/taxable_sales.csv` + `data/taxable_sales_top_categories.csv`,
+  generated lazy-loaded JSON, detail-summary counter, and the
+  monthly data-refresh watcher now also checks the CKAN catalog
+  for a newer annual workbook. Spotsylvania CY2025: $2.44B
+  reported, rank 14/133, $16,280 per resident.
+
 - History sparkline: the History FY21–25 dialog now opens with an
   accessible chart (total received as an Ember area line plus
   education-return and local-option lines, zero baseline, labeled

@@ -352,6 +352,66 @@ Fund) are explicitly not traced to specific programs.
   no project is "paid by" a locality's sales tax and locality
   totals are not a return on it.
 
+## Taxable sales — Virginia Tax by locality, CY2022–CY2025
+
+- **Source:** Virginia Department of Taxation, *Taxable Sales
+  Data by Locality* annual workbooks, one dataset per calendar
+  year on the Virginia Open Data Portal
+  ([CY2025](https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2025);
+  CY2022–CY2024 likewise), retrieved **December 10, 2026**.
+  License not specified on the portal; public state data used
+  with attribution, same posture as the other layers. The
+  Cooper Center page that formerly hosted the series points to
+  the portal. Annual files only: the annual workbook is a
+  separate computation from the quarterly reports, and combining
+  quarters does not yield the annual total. CY2021's file stores
+  amounts as formulas, so the series starts CY2022.
+- **Definition/timing:** based on all sales-tax receipts received
+  by the Department of Taxation — current-period payments plus
+  audit settlements for prior periods and inter-locality
+  correction transfers; deposit, refund, and bad-check
+  adjustments are not reflected. The annual file covers sales
+  made in the calendar year as reflected by deposits made
+  February 1–January 31, so CY2025 is not aligned with FY2025
+  distributions. Amounts are by dealer NAICS business
+  classification (the dealer's type, not what was sold; food and
+  beverage stores include VA ABC stores, and grocery sales at
+  the 1% rate are not separable except by NAICS proxy). Sourcing
+  follows the return: locality where the sale occurred, remote/
+  use sales where use occurred.
+- **Datasets:** [`data/taxable_sales.csv`](../data/taxable_sales.csv)
+  is canonical — 133 localities × CY2022–CY2025 (532 rows):
+  dealers, reported taxable sales, computed rank (1 = largest),
+  per-year source URL.
+  [`data/taxable_sales_top_categories.csv`](../data/taxable_sales_top_categories.csv)
+  holds the eight largest NAICS classifications per locality for
+  CY2025 (1,064 rows). `data/taxable_sales.json` is generated
+  from both. Extraction notes and the reconciliation caveat are
+  documented in `tools/taxable_sales_data.py`; locality totals
+  are each block's final "Total:" row (including its
+  miscellaneous/unidentifiable dealers), and category rows plus
+  the miscellaneous row sum to it. Locality sums reconcile with
+  each workbook's state-sheet Grand Total within ~0.002%
+  (CY2025: $139.841B of $139.843B).
+- **Honesty rule:** reported taxable sales do **not** reconcile
+  with the local-option distributions and must never be
+  presented as the base the 1% was charged on. Spotsylvania
+  CY2025 reported $2.441B (rank 14/133, 2,017 dealers,
+  $16,280/resident on APA FY2025 population) while its FY2025
+  local option ($30,868,150) implies a $3.087B base — 1.27×.
+  Statewide CY2025 reported $139.8B vs a $187.7B
+  distribution-implied base; median locality ratio ≈1.40×.
+  Timing, audit settlements, and transfers cannot explain a gap
+  that size; the plausible driver is remote-seller/marketplace
+  and consumer/business use tax sourced to the destination
+  locality but under-captured in the dealer/NAICS report
+  (nonstore retailers are only ~$0.96B statewide in the report),
+  but that is inference — Virginia Tax publishes no
+  reconciliation, and the site says so. Per-resident uses the
+  APA FY2025 population from the local-government layer; the
+  ten not-reported localities show per-resident unavailable,
+  never estimated.
+
 ## Boundaries — U.S. Census Bureau
 
 - **Source:** Census Bureau Cartographic Boundary Files 2025,

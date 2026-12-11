@@ -43,6 +43,12 @@ from school_data import (  # noqa: E402
     load_division_rows,
     render_school_json,
 )
+from taxable_sales_data import (  # noqa: E402
+    TAXABLE_SALES_JSON_PATH,
+    load_taxable_sales_rows,
+    load_top_category_rows,
+    render_taxable_sales_json,
+)
 from transportation_data import (  # noqa: E402
     TRANSPORTATION_JSON_PATH,
     load_top_project_rows,
@@ -98,6 +104,7 @@ def main(argv: list[str] | None = None) -> int:
     crosswalk_rows = load_crosswalk_rows()
     local_gov_rows = load_local_gov_rows()
     transportation_rows = load_transportation_rows()
+    taxable_sales_rows = load_taxable_sales_rows()
     outputs = [
         (JSON_PATH, render_json(load_rows()), "data/rates.csv"),
         (
@@ -108,6 +115,7 @@ def main(argv: list[str] | None = None) -> int:
                 crosswalk_rows,
                 local_gov_rows,
                 transportation_rows,
+                taxable_sales_rows,
             ),
             "canonical layer CSVs (detail counters)",
         ),
@@ -130,6 +138,14 @@ def main(argv: list[str] | None = None) -> int:
             SCHOOL_JSON_PATH,
             render_school_json(division_rows, crosswalk_rows),
             "data/school_divisions.csv + data/locality_schools.csv",
+        ),
+        (
+            TAXABLE_SALES_JSON_PATH,
+            render_taxable_sales_json(
+                taxable_sales_rows, load_top_category_rows()
+            ),
+            "data/taxable_sales.csv + "
+            "data/taxable_sales_top_categories.csv",
         ),
         (
             TRANSPORTATION_JSON_PATH,

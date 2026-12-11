@@ -31,7 +31,8 @@ are distributed, or how each one is built from state, local, regional,
 and additional components. This map fills that gap, with the underlying
 dataset published alongside it — and then follows the money: what each
 locality received, what its schools and local government spend, and
-which transportation projects are programmed there.
+which transportation projects are programmed there, and how much
+taxable sales dealers report there.
 
 ```mermaid
 xychart-beta
@@ -59,7 +60,8 @@ xychart-beta
   Compare button: rate and stacked components, tax on $100,
   received dollars (latest year + five-year total), school
   counters and per-pupil figures, local-government spending, and
-  programmed transportation projects, with a Difference column,
+  programmed transportation projects, and reported taxable sales,
+  with a Difference column,
   swap/clear controls, and both localities outlined on the map
   (solid vs dashed blue). Shareable as
   `?locality=spotsylvania-county&compare=york-county`.
@@ -72,7 +74,7 @@ xychart-beta
   grocery/hygiene rate, "What [locality] received" (FY2025 education
   return + local option, FY2021–FY2025 history dialog; Virginia Tax
   annual report Table 4.3), and school / local-services /
-  transportation counters. Five dialogs go deeper:
+  transportation / taxable-sales counters. Six dialogs go deeper:
   - **Schools & spending** (VDOE FY2025 + NCES): counters, per-pupil
     funding sources, spending by function, an illustrative
     allocation of the education return, and a payroll estimate —
@@ -95,6 +97,14 @@ xychart-beta
     components to their destinations (Sankey-style diagram plus a
     text table; statutory splits exact, pooled destinations
     illustrative).
+  - **Taxable sales** (Virginia Tax annual workbooks CY2022–CY2025
+    via data.virginia.gov): reported taxable sales trend, rank of
+    133, dealers, per resident, and the eight largest dealer
+    business classifications — with the caveat that dealer-reported
+    sales do not reconcile with local-option distributions
+    (distributions imply a larger base; remote/use-tax sales are
+    under-captured), so they do not multiply out to the
+    local-option dollars.
   - **History FY21–25**: five years of received dollars.
 - Plain-language definitions in expandable accordion sections — what
   the tax applies to, who sets and enforces each component, and where
@@ -137,9 +147,12 @@ xychart-beta
 | [`data/transportation_projects.csv`](data/transportation_projects.csv) | SYIP FY2027–FY2032 transportation aggregates for all 133 localities: project count, estimate by phase, cumulative + FY27–32 programmed allocations, expenditures (VDOT approved-projects dataset, retrieved 2026-12-10; district-wide/multi/statewide projects unassigned, canceled excluded) |
 | [`data/transportation_top_projects.csv`](data/transportation_top_projects.csv) | Eight largest SYIP projects by current estimate per locality (929 rows; raw 2,802 project rows not committed) |
 | [`data/transportation_projects.json`](data/transportation_projects.json) | Generated from the transportation CSVs for the transportation dialog, loaded lazily on open (do not hand-edit) |
+| [`data/taxable_sales.csv`](data/taxable_sales.csv) | Reported taxable sales per locality, CY2022–CY2025, with dealers and rank of 133 (Virginia Tax annual workbooks via data.virginia.gov; dealer-reported, does not reconcile with local-option distributions — see dialog caveat) |
+| [`data/taxable_sales_top_categories.csv`](data/taxable_sales_top_categories.csv) | Eight largest dealer NAICS business classifications per locality, CY2025 (1,064 rows) |
+| [`data/taxable_sales.json`](data/taxable_sales.json) | Generated from the taxable-sales CSVs for the taxable-sales dialog, loaded lazily on open (do not hand-edit) |
 | [`data/virginia-localities.geojson`](data/virginia-localities.geojson) | Simplified locality boundaries, joined to rates on FIPS/GEOID |
-| [`data/detail_summary.json`](data/detail_summary.json) | Generated compact detail-card counters for all 133 localities (latest received dollars, school/local-government/transportation lines); the full layer JSONs below load lazily when a dialog opens (do not hand-edit) |
-| [`data/source_metadata.json`](data/source_metadata.json) | Recorded vintages of the annual context layers (schools, local government, transportation); the monthly data watcher diffs live sources against it |
+| [`data/detail_summary.json`](data/detail_summary.json) | Generated compact detail-card counters for all 133 localities (latest received dollars, school/local-government/transportation/taxable-sales lines); the full layer JSONs below load lazily when a dialog opens (do not hand-edit) |
+| [`data/source_metadata.json`](data/source_metadata.json) | Recorded vintages of the annual context layers (schools, local government, transportation, taxable sales); the monthly data watcher diffs live sources against it |
 
 Dollar figures are from Virginia Tax annual reports FY2021–FY2025
 (Tables 4.1/4.3); the state-split cards show the five-year history.
@@ -167,6 +180,7 @@ flowchart LR
         VDOE["VDOE / NCES / BLS<br/>schools + payroll"]
         APA["APA Comparative Report<br/>local government"]
         VDOT["VDOT SYIP<br/>transportation"]
+        VTAX["Virginia Tax taxable sales<br/>by locality (CKAN)"]
         CENSUS["Census cartographic<br/>boundaries"]
     end
     subgraph tools["tools/ (Python stdlib)"]
@@ -188,6 +202,7 @@ flowchart LR
     VDOE --> CSV
     APA --> CSV
     VDOT --> CSV
+    VTAX --> CSV
     CENSUS --> BUILD
     CSV --> BUILD --> JSON
     CSV --> VALIDATE
@@ -198,6 +213,7 @@ flowchart LR
     ANNUAL -. "newer vintage?" .-> VDOE
     ANNUAL -.-> APA
     ANNUAL -.-> VDOT
+    ANNUAL -.-> VTAX
 ```
 
 ## Run locally
@@ -229,7 +245,7 @@ node --check assets/app.js
 The test suite guards the dataset and the site: exactly 133
 localities, 95/38 county/city split, tier counts 94/28/8/3,
 components summing to the combined rate, a 1:1 boundary join,
-generated-data sync, fiscal/school/local-government/transportation
+generated-data sync, fiscal/school/local-government/transportation/taxable-sales
 joins and reconciliation (including the payroll estimate's tiers and
 remainder), checker parsers against synthetic fixtures, and
 site-shape rules (theme picker, external links in new tabs, no
@@ -246,7 +262,7 @@ the proposed fiscal-history row; it never edits figures itself — see
 [docs/updating-fiscal-data.md](docs/updating-fiscal-data.md). A
 third workflow checks monthly for newer vintages of the annual
 context layers (VDOE schools, APA local government, VDOT SYIP
-transportation) against `data/source_metadata.json` and opens a
+transportation, Virginia Tax taxable sales) against `data/source_metadata.json` and opens a
 tracking issue with the refresh checklist; it never edits figures
 itself — see [docs/updating-data.md](docs/updating-data.md).
 Workflows (CI, split validate/build/deploy Pages, tag releases) are
