@@ -934,6 +934,13 @@ path.locality.is-dimmed { opacity: var(--dim-opacity); }
   outline-offset: -3px;
 }
 .accordion-body { padding: 0.4rem 1.1rem 1rem; }
+/* Whole-panel accordions (referenda, meals + lodging): the panel
+   card is the frame, so the details carries no extra bottom gap;
+   summary stacks the h2 over a headline-counts note. */
+.panel-accordion { margin-bottom: 0; }
+.accordion-summary-main { display: flex; flex-direction: column; gap: 0.15rem; }
+.accordion-item > summary h2 { margin: 0; font-size: 1.3rem; }
+.accordion-summary-note { color: var(--muted); font-weight: 600; font-size: 0.92rem; }
 /* Data modals use the width: tables and the three state-split cards
    sit side by side instead of wrapping/scrolling at ~720px. Prose
    keeps a readable measure (below); mobile stays full-width. */

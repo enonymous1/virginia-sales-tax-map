@@ -3838,11 +3838,14 @@ async function init() {
 }
 
 /* ---------- Accordions (AdminLTE FAQ pattern, native details) ----------
-   Definitions/sources sections collapse; "How each rate is built"
-   stays visible. Hash targets (incl. skip links) and the modal's
-   "Full definitions" link auto-open the section they point at. A
-   legacy #index hash (the removed A-Z index) is a graceful no-op:
-   no target matches, nothing opens, the page stays at the top. */
+   Definitions/sources sections and the referenda / meals+lodging
+   panels collapse; "How each rate is built" stays visible. The
+   Expand/Collapse all buttons live in Definitions and scope to
+   definitions+sources only; print expands every accordion. Hash
+   targets (incl. skip links) and the modal's "Full definitions"
+   link auto-open the section they point at. A legacy #index hash
+   (the removed A-Z index) is a graceful no-op: no target matches,
+   nothing opens, the page stays at the top. */
 function openAccordionFor(target) {
   if (!target) return;
   const item = target.closest(".accordion-item");
@@ -3851,15 +3854,23 @@ function openAccordionFor(target) {
 }
 (function initAccordions() {
   const items = () => [...document.querySelectorAll(".accordion-item")];
+  const scopedItems = () => items().filter(
+    (el) => el.closest("#definitions, #sources"));
   document.getElementById("accordion-expand-all")
-    .addEventListener("click", () => items().forEach((el) => { el.open = true; }));
+    .addEventListener("click", () =>
+      scopedItems().forEach((el) => { el.open = true; }));
   document.getElementById("accordion-collapse-all")
-    .addEventListener("click", () => items().forEach((el) => { el.open = false; }));
+    .addEventListener("click", () =>
+      scopedItems().forEach((el) => { el.open = false; }));
   function openFromHash() {
     if (!location.hash) return;
     let target = null;
     try { target = document.querySelector(location.hash); } catch { return; }
-    if (target) openAccordionFor(target);
+    if (!target) return;
+    openAccordionFor(target);
+    // Opening shifts layout (and content-visibility panels render
+    // on approach), so re-anchor to the target after the open.
+    requestAnimationFrame(() => target.scrollIntoView({ block: "start" }));
   }
   window.addEventListener("hashchange", openFromHash);
   // Find-in-page into a closed accordion / content-visibility

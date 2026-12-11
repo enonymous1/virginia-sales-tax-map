@@ -36,7 +36,7 @@
     } catch (e) { /* storage unavailable: Auto still applies */ }
   })();
 </script>
-<link rel="stylesheet" href="assets/style.css?v=20261211m">
+<link rel="stylesheet" href="assets/style.css?v=20261211n">
 <!-- Map-critical data starts downloading with the page instead of
      after app.js parses; full layer datasets stay lazy (dialogs). -->
 <link rel="preload" href="data/rates.json" as="fetch" crossorigin="anonymous">
@@ -294,7 +294,12 @@
   </section>
 
   <section class="panel" id="referenda" aria-labelledby="referenda-title">
-    <h2 id="referenda-title">November 2026 additional-tax referenda tracker</h2>
+    <details class="accordion-item panel-accordion" id="referenda-details">
+      <summary><span class="accordion-summary-main">
+        <h2 id="referenda-title">November 2026 additional-tax referenda tracker</h2>
+        <span class="accordion-summary-note">47 voted · 15 passed · 5 adopted · none collecting yet</span>
+      </span></summary>
+      <div class="accordion-body">
     <p class="freshness">As of <strong>December 11, 2026</strong> · Certified
     results December 7, 2026 · <strong>Authorized ≠ adopted ≠ collecting</strong> —
     no new rate is effective or collecting anywhere yet, and Virginia Tax has
@@ -337,11 +342,18 @@
     “Unknown” means no ordinance action was found by December 11, 2026.
     Dataset: <a href="data/referenda_2026.csv">referenda_2026.csv</a> ·
     <a href="data/referenda_2026.json">referenda_2026.json</a>.</p>
+      </div>
+    </details>
   </section>
 
 
   <section class="panel" id="meals-lodging" aria-labelledby="meals-lodging-title">
-    <h2 id="meals-lodging-title">Meals + lodging: what stacks on the sales tax</h2>
+    <details class="accordion-item panel-accordion" id="meals-lodging-details">
+      <summary><span class="accordion-summary-main">
+        <h2 id="meals-lodging-title">Meals + lodging: what stacks on the sales tax</h2>
+        <span class="accordion-summary-note">Meals 82 reported · lodging 133 reported · blank = not reported</span>
+      </span></summary>
+      <div class="accordion-body">
     <p class="freshness">As of <strong>December 11, 2026</strong> ·
     <strong>Blank means not reported, never zero.</strong> Select a locality
     above for its detail rows and the $50 meal / $150 night calculator.</p>
@@ -418,6 +430,8 @@
     meals gap. Dataset:
     <a href="data/meals_lodging.csv">meals_lodging.csv</a> ·
     <a href="data/meals_lodging.json">meals_lodging.json</a>.</p>
+      </div>
+    </details>
   </section>
 
   <section class="panel" id="how-rates-work" aria-labelledby="how-rates-title">
@@ -1160,6 +1174,6 @@
   </div>
 </div>
 
-<script src="assets/app.js?v=20261211m" defer></script>
+<script src="assets/app.js?v=20261211n" defer></script>
 </body>
 </html>

@@ -6,6 +6,16 @@ this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## Unreleased
 
+### Changed
+- Referenda tracker and meals + lodging panels are now foldable
+  accordions like Definitions/Sources: collapsed by default with
+  headline counts in the summary (47 voted · 15 passed · 5 adopted;
+  meals 82 reported · lodging 133 reported), hash links
+  (#referenda / #meals-lodging) auto-open and scroll, print expands
+  all, and Definitions' Expand/Collapse all now scopes to
+  definitions+sources only. "How each rate is built" stays open.
+  Cache-bust 20261211n.
+
 ### Added
 - SYIP expended-to-date section (narrow; snapshot December 11,
   2026): inside the Transportation dialog only — cumulative

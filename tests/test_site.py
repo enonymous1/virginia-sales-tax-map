@@ -424,7 +424,7 @@ def test_map_and_detail_cards_natural_height_and_trimmed_detail():
     # Trimmed detail card: no Region row (the subtitle already says
     # it), locality code is a muted line under the subtitle, and the
     # $100/grocery facts are one compact two-stat row.
-    detail = INDEX.split('id="detail"')[1].split('id="how-rates-work"')[0]
+    detail = INDEX.split('id="detail"')[1].split('id="referenda"')[0]
     assert 'id="detail-region"' not in detail
     assert "<dt>Region</dt>" not in detail
     assert "detail-region" not in APP_JS
@@ -626,7 +626,7 @@ def test_locality_received_panel():
     assert 'id="history-modal-backdrop"' in INDEX
     assert 'aria-labelledby="history-modal-title"' in INDEX
     assert 'id="history-modal-close"' in INDEX
-    detail = INDEX.split('id="detail"')[1].split('id="how-rates-work"')[0]
+    detail = INDEX.split('id="detail"')[1].split('id="referenda"')[0]
     assert "<details" not in detail
     assert 'id="received-history"' not in detail
     assert "history-modal-title" in APP_JS
@@ -642,7 +642,7 @@ def test_school_layer():
     assert 'id="school-modal-backdrop"' in INDEX
     assert 'aria-labelledby="school-modal-title"' in INDEX
     assert 'id="school-modal-close"' in INDEX
-    detail = INDEX.split('id="detail"')[1].split('id="how-rates-work"')[0]
+    detail = INDEX.split('id="detail"')[1].split('id="referenda"')[0]
     assert 'id="school-modal-body"' not in detail
     # JS loads generated JSON, renders on the selection path, and the
     # illustrative allocation carries its honesty label.
@@ -673,7 +673,7 @@ def test_local_gov_layer():
     assert 'id="local-gov-modal-backdrop"' in INDEX
     assert 'aria-labelledby="local-gov-modal-title"' in INDEX
     assert 'id="local-gov-modal-close"' in INDEX
-    detail = INDEX.split('id="detail"')[1].split('id="how-rates-work"')[0]
+    detail = INDEX.split('id="detail"')[1].split('id="referenda"')[0]
     assert 'id="local-gov-modal-body"' not in detail
     # JS loads generated JSON, renders on the selection path, and the
     # honesty labels travel with it: pooled general fund, education
@@ -699,7 +699,7 @@ def test_transportation_layer():
     assert 'id="transportation-modal-backdrop"' in INDEX
     assert 'aria-labelledby="transportation-modal-title"' in INDEX
     assert 'id="transportation-modal-close"' in INDEX
-    detail = INDEX.split('id="detail"')[1].split('id="how-rates-work"')[0]
+    detail = INDEX.split('id="detail"')[1].split('id="referenda"')[0]
     assert 'id="transportation-modal-body"' not in detail
     # JS loads generated JSON, renders on the selection path, escapes
     # external project descriptions, and carries the honesty labels:
@@ -759,7 +759,7 @@ def test_taxable_sales_layer():
     assert 'id="taxable-sales-modal-backdrop"' in INDEX
     assert 'aria-labelledby="taxable-sales-modal-title"' in INDEX
     assert 'id="taxable-sales-modal-close"' in INDEX
-    detail = INDEX.split('id="detail"')[1].split('id="how-rates-work"')[0]
+    detail = INDEX.split('id="detail"')[1].split('id="referenda"')[0]
     assert 'id="taxable-sales-modal-body"' not in detail
     assert "data/taxable_sales.json" in APP_JS
     assert "renderTaxableSales(loc)" in APP_JS
@@ -785,7 +785,7 @@ def test_follow_hundred_flow():
     assert 'id="flow-modal-backdrop"' in INDEX
     assert 'aria-labelledby="flow-modal-title"' in INDEX
     assert 'id="flow-modal-close"' in INDEX
-    detail = INDEX.split('id="detail"')[1].split('id="how-rates-work"')[0]
+    detail = INDEX.split('id="detail"')[1].split('id="referenda"')[0]
     assert 'id="flow-modal-body"' not in detail
     # Statutory splits exact; pooled stages labeled illustrative.
     assert "renderFlow(loc)" in APP_JS
@@ -813,7 +813,16 @@ def test_bottom_accordions():
                 "definitions-state-split", "definitions-admin",
                 "definitions-cities", "definitions-2027", "sources-details"):
         assert f'<details class="accordion-item" id="{aid}">' in INDEX, aid
+    # Referenda + meals/lodging panels fold the same way, collapsed
+    # by default (no open attribute), headline counts in summary.
+    for aid, note in (
+            ("referenda-details", "47 voted"),
+            ("meals-lodging-details", "Meals 82 reported")):
+        assert (f'<details class="accordion-item panel-accordion" '
+                f'id="{aid}">') in INDEX, aid
+        assert note in INDEX, note
     assert INDEX.count('class="accordion-item"') == 7
+    assert INDEX.count("accordion-item panel-accordion") == 2
     assert 'id="accordion-expand-all"' in INDEX
     assert 'id="accordion-collapse-all"' in INDEX
     assert "Expand all" in INDEX and "Collapse all" in INDEX
@@ -823,6 +832,9 @@ def test_bottom_accordions():
     for hook in ("accordion-expand-all", "accordion-collapse-all",
                  "hashchange", "openAccordionFor", "beforeprint", "afterprint"):
         assert hook in APP_JS, hook
+    # Expand/Collapse all scope to definitions+sources only; print
+    # still expands every accordion (items()).
+    assert 'el.closest("#definitions, #sources")' in APP_JS
     # Chevron affordance + full-row summary in CSS.
     assert ".accordion-item > summary::after" in STYLE
     assert ".accordion-item[open] > summary::after" in STYLE
@@ -987,8 +999,8 @@ def test_review_accessibility_and_polish():
     assert ".detail-actions { order: 3; }" in mobile
     assert ".detail-context { order: 4; }" in mobile
     # Cache-bust bumped with the markup/JS/CSS changes.
-    assert "style.css?v=20261211m" in INDEX
-    assert "app.js?v=20261211m" in INDEX
+    assert "style.css?v=20261211n" in INDEX
+    assert "app.js?v=20261211n" in INDEX
 
 
 def test_performance_lazy_layers():
