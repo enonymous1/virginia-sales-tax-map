@@ -28,6 +28,8 @@ Checks (also covered by tests/test_data.py):
     capped at eight per locality in estimate order with jurisdiction
     values mapping back to their slug, and
     transportation_projects.json is in sync
+  * detail_summary.json (compact detail-card counters) is in sync
+    with the canonical layer CSVs
   * source_metadata.json recorded vintages match the school,
     local-government, and transportation datasets (the monthly
     data-refresh watcher compares live sources against it)
@@ -44,6 +46,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from build_data import JSON_PATH, load_rows, render_json  # noqa: E402
+from detail_summary import SUMMARY_JSON_PATH, render_detail_summary_json  # noqa: E402
 from fiscal_data import (  # noqa: E402
     FISCAL_JSON_PATH,
     LOCALITY_JSON_PATH,
@@ -148,6 +151,19 @@ def validate() -> list[str]:
     errors.extend(_validate_local_gov(rows))
     errors.extend(_validate_schools(rows))
     errors.extend(_validate_transportation(rows))
+    summary = render_detail_summary_json(
+        load_locality_rows(),
+        load_division_rows(),
+        load_crosswalk_rows(),
+        load_local_gov_rows(),
+        load_transportation_rows(),
+    )
+    if not SUMMARY_JSON_PATH.exists() or SUMMARY_JSON_PATH.read_text(
+        encoding="utf-8"
+    ) != summary:
+        errors.append(
+            "data/detail_summary.json is stale; run python3 tools/build_data.py"
+        )
     errors.extend(_validate_source_metadata())
     return errors
 

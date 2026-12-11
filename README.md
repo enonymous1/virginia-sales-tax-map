@@ -118,16 +118,17 @@ xychart-beta
 | [`data/fiscal_history.csv`](data/fiscal_history.csv) | Canonical dollar history FY2021–FY2025: net collections by component (Virginia Tax annual reports, Tables 4.1/4.3) with derived General Fund/K-12 columns and per-row source URLs |
 | [`data/fiscal_history.json`](data/fiscal_history.json) | Generated from the fiscal CSV for the website's dollar cards (do not hand-edit) |
 | [`data/locality_distributions.csv`](data/locality_distributions.csv) | Per-locality education return + local option distributions, FY2021–FY2025 (133 localities/year) |
-| [`data/locality_distributions.json`](data/locality_distributions.json) | Generated from the distributions CSV for the detail panel's received section (do not hand-edit) |
+| [`data/locality_distributions.json`](data/locality_distributions.json) | Generated from the distributions CSV for the history dialog, loaded lazily on open (do not hand-edit) |
 | [`data/school_divisions.csv`](data/school_divisions.csv) | FY2025 school-division context: counters, per-pupil funding sources, spending by function, positions and average salaries by role for the payroll estimate (VDOE Superintendent's Annual Report incl. full Table 19; NCES CCD school counts; VDOE meal eligibility; BLS OEWS Virginia wages for trades roles) |
 | [`data/locality_schools.csv`](data/locality_schools.csv) | Crosswalk from all 133 localities to the school division serving them, joint divisions explicit |
-| [`data/school_context.json`](data/school_context.json) | Generated from the school CSVs for the detail panel's schools dialog (do not hand-edit) |
+| [`data/school_context.json`](data/school_context.json) | Generated from the school CSVs for the schools dialog, loaded lazily on open (do not hand-edit) |
 | [`data/local_government.csv`](data/local_government.csv) | FY2025 local-government context for all 133 localities: revenue by source and spending by function incl. capital projects and debt service (APA Comparative Report, FY2025 amended; 10 not-yet-reported localities blank, never estimated) |
-| [`data/local_government.json`](data/local_government.json) | Generated from the local-government CSV for the detail panel's local-government dialog (do not hand-edit) |
+| [`data/local_government.json`](data/local_government.json) | Generated from the local-government CSV for the local-government dialog, loaded lazily on open (do not hand-edit) |
 | [`data/transportation_projects.csv`](data/transportation_projects.csv) | SYIP FY2027–FY2032 transportation aggregates for all 133 localities: project count, estimate by phase, cumulative + FY27–32 programmed allocations, expenditures (VDOT approved-projects dataset, retrieved 2026-12-10; district-wide/multi/statewide projects unassigned, canceled excluded) |
 | [`data/transportation_top_projects.csv`](data/transportation_top_projects.csv) | Eight largest SYIP projects by current estimate per locality (929 rows; raw 2,802 project rows not committed) |
-| [`data/transportation_projects.json`](data/transportation_projects.json) | Generated from the transportation CSVs for the detail panel's transportation dialog (do not hand-edit) |
+| [`data/transportation_projects.json`](data/transportation_projects.json) | Generated from the transportation CSVs for the transportation dialog, loaded lazily on open (do not hand-edit) |
 | [`data/virginia-localities.geojson`](data/virginia-localities.geojson) | Simplified locality boundaries, joined to rates on FIPS/GEOID |
+| [`data/detail_summary.json`](data/detail_summary.json) | Generated compact detail-card counters for all 133 localities (latest received dollars, school/local-government/transportation lines); the full layer JSONs below load lazily when a dialog opens (do not hand-edit) |
 | [`data/source_metadata.json`](data/source_metadata.json) | Recorded vintages of the annual context layers (schools, local government, transportation); the monthly data watcher diffs live sources against it |
 
 Dollar figures are from Virginia Tax annual reports FY2021–FY2025

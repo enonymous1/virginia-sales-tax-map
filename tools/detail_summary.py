@@ -1,0 +1,93 @@
+#!/usr/bin/env python3
+"""Compact per-locality detail counters for the website.
+
+The detail card only needs a handful of counters per locality
+(latest received dollars, school counters, local-government line,
+transportation line). Shipping the four full layer datasets
+(~1 MB decoded) on every page load just to fill those counters made
+first scroll/selection jank on slow devices, so the counters ship
+as this small generated summary and the full datasets load lazily
+when a dialog is opened (see assets/app.js).
+
+Generated from the canonical CSVs by tools/build_data.py; the JSON
+must never be edited by hand. Per-locality value layout (arrays,
+documented in the payload itself):
+
+    received:       [fiscal_year, education_return, local_option]
+    schools:        [schools, adm, teachers_fte]
+    local_gov:      [fiscal_year, status, spend_total, population]
+    transportation: [project_count, syip_allocations]
+"""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
+SUMMARY_JSON_PATH = REPO_ROOT / "data" / "detail_summary.json"
+
+
+def _num(value):
+    return None if value is None else float(value)
+
+
+def render_detail_summary_json(
+    locality_rows: list[dict],
+    division_rows: list[dict],
+    crosswalk_rows: list[dict],
+    local_gov_rows: list[dict],
+    transportation_rows: list[dict],
+) -> str:
+    latest_received: dict[str, dict] = {}
+    for row in locality_rows:
+        current = latest_received.get(row["slug"])
+        if current is None or row["fiscal_year"] > current["fiscal_year"]:
+            latest_received[row["slug"]] = row
+    divisions = {row["division_code"]: row for row in division_rows}
+    gov_by_slug = {row["slug"]: row for row in local_gov_rows}
+    transport_by_slug = {row["slug"]: row for row in transportation_rows}
+
+    localities: dict[str, dict] = {}
+    for cross in crosswalk_rows:
+        slug = cross["slug"]
+        received = latest_received[slug]
+        division = divisions[cross["division_code"]]
+        gov = gov_by_slug[slug]
+        transport = transport_by_slug[slug]
+        localities[slug] = {
+            "received": [
+                received["fiscal_year"],
+                float(received["education_return"]),
+                float(received["local_option"]),
+            ],
+            "schools": [
+                _num(division["schools"]),
+                _num(division["adm"]),
+                _num(division["teachers_fte"]),
+            ],
+            "local_gov": [
+                gov["fiscal_year"],
+                gov["status"],
+                _num(gov["spend_total"]),
+                _num(gov["population"]),
+            ],
+            "transportation": [
+                transport["project_count"],
+                _num(transport["syip_allocations"]),
+            ],
+        }
+    payload = {
+        "description": (
+            "Compact detail-card counters per locality, generated from "
+            "the canonical CSVs by tools/build_data.py; do not edit. "
+            "Full layer datasets load lazily when a dialog opens. "
+            "received=[fiscal_year, education_return, local_option]; "
+            "schools=[schools, adm, teachers_fte]; "
+            "local_gov=[fiscal_year, status, spend_total, population]; "
+            "transportation=[project_count, syip_allocations]."
+        ),
+        "localities": dict(sorted(localities.items())),
+    }
+    # Compact separators: this file is on the critical path.
+    return json.dumps(payload, separators=(",", ":")) + "\n"

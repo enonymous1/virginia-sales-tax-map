@@ -46,7 +46,9 @@ OUTPUT = REPO_ROOT / "data" / "virginia-localities.geojson"
 # ~150 m at Virginia latitudes; the 1:500k source is already generalized,
 # this mainly trims vertex count for the web.
 DEFAULT_TOLERANCE = 0.0015
-COORD_DECIMALS = 5
+# 4 decimals is ~11 m -- under a third of a pixel even at maximum
+# zoom (40x), and ~17 KB smaller gzipped than 5 decimals.
+COORD_DECIMALS = 4
 
 
 def read_dbf(data: bytes) -> list[dict[str, str]]:

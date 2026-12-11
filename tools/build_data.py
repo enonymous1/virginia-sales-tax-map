@@ -20,6 +20,10 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from detail_summary import (  # noqa: E402
+    SUMMARY_JSON_PATH,
+    render_detail_summary_json,
+)
 from fiscal_data import (  # noqa: E402
     FISCAL_JSON_PATH,
     LOCALITY_JSON_PATH,
@@ -89,8 +93,24 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--check", action="store_true", help="fail if generated JSON is stale")
     args = parser.parse_args(argv)
 
+    locality_rows = load_locality_rows()
+    division_rows = load_division_rows()
+    crosswalk_rows = load_crosswalk_rows()
+    local_gov_rows = load_local_gov_rows()
+    transportation_rows = load_transportation_rows()
     outputs = [
         (JSON_PATH, render_json(load_rows()), "data/rates.csv"),
+        (
+            SUMMARY_JSON_PATH,
+            render_detail_summary_json(
+                locality_rows,
+                division_rows,
+                crosswalk_rows,
+                local_gov_rows,
+                transportation_rows,
+            ),
+            "canonical layer CSVs (detail counters)",
+        ),
         (
             FISCAL_JSON_PATH,
             render_fiscal_json(load_fiscal_rows()),
@@ -98,23 +118,23 @@ def main(argv: list[str] | None = None) -> int:
         ),
         (
             LOCALITY_JSON_PATH,
-            render_locality_json(load_locality_rows()),
+            render_locality_json(locality_rows),
             "data/locality_distributions.csv",
         ),
         (
             LOCAL_GOV_JSON_PATH,
-            render_local_gov_json(load_local_gov_rows()),
+            render_local_gov_json(local_gov_rows),
             "data/local_government.csv",
         ),
         (
             SCHOOL_JSON_PATH,
-            render_school_json(load_division_rows(), load_crosswalk_rows()),
+            render_school_json(division_rows, crosswalk_rows),
             "data/school_divisions.csv + data/locality_schools.csv",
         ),
         (
             TRANSPORTATION_JSON_PATH,
             render_transportation_json(
-                load_transportation_rows(), load_top_project_rows()
+                transportation_rows, load_top_project_rows()
             ),
             "data/transportation_projects.csv + "
             "data/transportation_top_projects.csv",

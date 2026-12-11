@@ -8,6 +8,24 @@ this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- Performance pass (measured before/after, headless Chromium,
+  gzip): the four full layer datasets (~140 KB gzip together) no
+  longer load on every page view -- detail-card counters come from
+  a new compact generated `data/detail_summary.json` (~7 KB gzip),
+  and each dialog fetches its dataset on first open (prefetched on
+  button hover/focus, loading/error/retry states in the dialog),
+  renders its body then, and caches it per locality instead of
+  building all five dialog bodies on every selection. Combobox
+  rows build once (on idle) and toggle/reorder with diff-only
+  writes instead of an innerHTML rebuild per keystroke; below-fold
+  panels and dialog tables use `content-visibility: auto`;
+  boundary GeoJSON coordinates rounded to 4 decimals (~11 m,
+  sub-pixel even at max zoom; 97 KB -> 80 KB gzip); rates,
+  GeoJSON, and summary are preloaded; fiscal-history refresh moved
+  to idle. Load transfer 271 KB -> 138 KB gzip; mobile 4x CPU
+  load long tasks ~305 ms -> ~165 ms total, selection ~254 ms ->
+  ~84 ms, combobox open long task gone, dialog opens with no
+  long tasks, scroll frames a clean 16.7 ms.
 - README refresh: fresh real screenshots (desktop dark + light with
   Spotsylvania County selected and its detail strip visible, mobile
   dark/light side-by-side composite; manifest updated), a Mermaid

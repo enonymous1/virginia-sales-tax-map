@@ -36,7 +36,12 @@
     } catch (e) { /* storage unavailable: Auto still applies */ }
   })();
 </script>
-<link rel="stylesheet" href="assets/style.css?v=20261210i">
+<link rel="stylesheet" href="assets/style.css?v=20261210j">
+<!-- Map-critical data starts downloading with the page instead of
+     after app.js parses; full layer datasets stay lazy (dialogs). -->
+<link rel="preload" href="data/rates.json" as="fetch" crossorigin="anonymous">
+<link rel="preload" href="data/virginia-localities.geojson" as="fetch" crossorigin="anonymous">
+<link rel="preload" href="data/detail_summary.json" as="fetch" crossorigin="anonymous">
 </head>
 <body>
 <a class="skip-link" href="#detail">Skip past map to locality details</a>
@@ -826,6 +831,6 @@
   </div>
 </div>
 
-<script src="assets/app.js?v=20261210i" defer></script>
+<script src="assets/app.js?v=20261210j" defer></script>
 </body>
 </html>

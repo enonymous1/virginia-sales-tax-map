@@ -6,8 +6,11 @@
    on FIPS/GEOID; dollar history from data/fiscal_history.json and
    per-locality distributions from data/locality_distributions.json
    (both generated from their CSVs), with matching static fallback
-   text in index.html. No analytics, no external requests
-   beyond those files. */
+   text in index.html. Detail-card counters come from the compact
+   data/detail_summary.json; the four full layer datasets load
+   lazily when a dialog opens (prefetched on button hover/focus),
+   so first load/scroll/selection stay cheap. No analytics, no
+   external requests beyond those files. */
 
 const THEME_KEY = "virginia-sales-tax-map-theme";
 const REGION_LABELS = {
@@ -183,6 +186,7 @@ let pathsBySlug = new Map();
 let localityLayer = null; // <g> holding every locality path
 let labelLayer = null; // <g> holding region labels, always above paths
 let selectedSlug = null;
+let summaryBySlug = null; // slug -> compact detail counters (detail_summary.json)
 let distributionsBySlug = null; // slug -> {locality, years[]} once loaded
 let schoolsBySlug = null; // slug -> {relationship, note, division} once loaded
 let payrollWages = null; // BLS OEWS statewide wage tiers for payroll panel
@@ -195,6 +199,67 @@ let closeLocalityList = () => {};
 // Assigned by initCombobox; keeps the clear (×) button's visibility in
 // sync whenever selection/text changes outside the combobox.
 let syncComboboxClear = () => {};
+
+/* ---------- Lazy layer datasets ----------
+   The full school/local-government/transportation/distributions
+   JSONs (~1 MB decoded together) are only needed inside dialogs,
+   so they are fetched on first dialog open -- or prefetched when
+   the dialog button is hovered/focused -- instead of on every
+   page load. Detail-card counters come from detail_summary.json.
+   A failed load clears its promise so the dialog's retry button
+   (and the next open) can try again. */
+const LAYERS = {
+  distributions: {
+    url: "data/locality_distributions.json",
+    apply(payload) { distributionsBySlug = payload.localities; },
+  },
+  schools: {
+    url: "data/school_context.json",
+    apply(payload) {
+      schoolsBySlug = payload.localities;
+      payrollWages = payload.payroll_wages || null;
+    },
+  },
+  localGov: {
+    url: "data/local_government.json",
+    apply(payload) { localGovBySlug = payload.localities; },
+  },
+  transportation: {
+    url: "data/transportation_projects.json",
+    apply(payload) { transportationBySlug = payload.localities; },
+  },
+};
+const layerPromises = {};
+function loadLayer(name) {
+  if (!layerPromises[name]) {
+    const layer = LAYERS[name];
+    layerPromises[name] = fetch(layer.url)
+      .then((response) => {
+        if (!response.ok) throw new Error(`${layer.url} ${response.status}`);
+        return response.json();
+      })
+      .then((payload) => {
+        if (!payload.localities) throw new Error(`${layer.url}: no localities`);
+        layer.apply(payload);
+      })
+      .catch((error) => {
+        delete layerPromises[name];
+        throw error;
+      });
+  }
+  return layerPromises[name];
+}
+function loadDistributions() { return loadLayer("distributions"); }
+function loadSchools() { return loadLayer("schools"); }
+function loadLocalGov() { return loadLayer("localGov"); }
+function loadTransportation() { return loadLayer("transportation"); }
+function prefetchLayers(names) {
+  for (const name of names) loadLayer(name).catch(() => {});
+}
+function summaryEntry(loc) {
+  return summaryBySlug && summaryBySlug[loc.slug];
+}
+
 let featuresByRegion = {};
 let mapRovingSlug = null; // the one map path in the tab order
 function setMapRoving(slug) {
@@ -456,18 +521,17 @@ function receivedCell(value) {
 }
 
 function renderReceived(loc) {
+  // Counters from the compact summary; the FY history table renders
+  // in renderHistoryModal when the dialog opens (full dataset).
   const section = document.getElementById("detail-received");
-  const entry = distributionsBySlug && distributionsBySlug[loc.slug];
-  if (!entry || !Array.isArray(entry.years) || entry.years.length === 0) {
+  const summary = summaryEntry(loc);
+  if (!summary || !summary.received) {
     section.hidden = true;
     return;
   }
-  const years = [...entry.years].sort((a, b) => a.fiscal_year - b.fiscal_year);
-  const latest = years[years.length - 1];
+  const [fiscalYear, educationReturn, localOption] = summary.received;
   document.getElementById("received-title").textContent =
     `What ${loc.locality} received`;
-  document.getElementById("history-modal-title").textContent =
-    `${loc.locality} — history & how this works`;
   // Headline aggregates abbreviated like every other layer
   // ($61.4M, not $61,373,370 beside $777.2M); exact in title/label.
   const setReceived = (id, value) => {
@@ -476,12 +540,23 @@ function renderReceived(loc) {
     el.title = formatDollarsExact(value);
     el.setAttribute("aria-label", formatDollarsExact(value));
   };
-  setReceived("received-total",
-    latest.education_return + latest.local_option);
+  setReceived("received-total", educationReturn + localOption);
   document.getElementById("received-total-label").textContent =
-    `in FY${latest.fiscal_year}`;
-  setReceived("received-education", latest.education_return);
-  setReceived("received-local", latest.local_option);
+    `in FY${fiscalYear}`;
+  setReceived("received-education", educationReturn);
+  setReceived("received-local", localOption);
+  section.hidden = false;
+}
+
+function renderHistoryModal(loc) {
+  document.getElementById("history-modal-title").textContent =
+    `${loc.locality} — history & how this works`;
+  const entry = distributionsBySlug && distributionsBySlug[loc.slug];
+  if (!entry || !Array.isArray(entry.years) || entry.years.length === 0) {
+    document.getElementById("received-history").innerHTML = "";
+    return;
+  }
+  const years = [...entry.years].sort((a, b) => a.fiscal_year - b.fiscal_year);
   document.getElementById("received-history").innerHTML = years
     .map(
       (year) =>
@@ -508,28 +583,6 @@ function renderReceived(loc) {
     "received-five-year-total",
     sum("education_return") + sum("local_option")
   );
-  section.hidden = false;
-}
-
-async function loadDistributions() {
-  // Independent of the map: if this fails, the received section simply
-  // stays hidden and the rest of the detail panel still works.
-  try {
-    const response = await fetch("data/locality_distributions.json");
-    if (!response.ok) return;
-    const payload = await response.json();
-    if (!payload.localities) return;
-    distributionsBySlug = payload.localities;
-  } catch {
-    return;
-  }
-  if (selectedSlug && bySlug.has(selectedSlug)) {
-    renderReceived(bySlug.get(selectedSlug));
-    // School modal's illustrative column needs the education return;
-    // the local-government modal's needs the local option.
-    renderSchools(bySlug.get(selectedSlug));
-    renderLocalGov(bySlug.get(selectedSlug));
-  }
 }
 
 
@@ -575,20 +628,19 @@ function schoolEntry(loc) {
 function renderSchools(loc) {
   const counters = document.getElementById("school-counters");
   const button = document.getElementById("school-button");
-  const entry = schoolEntry(loc);
-  if (!entry) {
+  const summary = summaryEntry(loc);
+  if (!summary || !summary.schools) {
     counters.hidden = true;
     button.hidden = true;
     return;
   }
-  const d = entry.division;
-  const parts = [`${formatCount(d.schools)} schools`];
-  if (d.adm) parts.push(`${formatCount(d.adm)} students`);
-  if (d.teachers_fte) parts.push(`${formatFte(d.teachers_fte)} teachers`);
+  const [schools, adm, teachersFte] = summary.schools;
+  const parts = [`${formatCount(schools)} schools`];
+  if (adm) parts.push(`${formatCount(adm)} students`);
+  if (teachersFte) parts.push(`${formatFte(teachersFte)} teachers`);
   counters.textContent = parts.join(" · ");
   counters.hidden = false;
   button.hidden = false;
-  renderSchoolModal(loc, entry);
 }
 
 function latestEducationReturn(loc) {
@@ -781,23 +833,6 @@ function renderSchoolModal(loc, entry) {
   body.innerHTML = html;
 }
 
-async function loadSchools() {
-  try {
-    const response = await fetch("data/school_context.json");
-    if (!response.ok) return;
-    const payload = await response.json();
-    if (!payload.localities) return;
-    schoolsBySlug = payload.localities;
-    payrollWages = payload.payroll_wages || null;
-  } catch {
-    return;
-  }
-  if (selectedSlug && bySlug.has(selectedSlug)) {
-    renderSchools(bySlug.get(selectedSlug));
-    renderFlow(bySlug.get(selectedSlug));
-  }
-}
-
 /* ---------- Local-government context (APA FY2025 amended) ----------
    Compact line in the detail card; revenue by source, spending mix,
    and an illustrative allocation of the local-option 1% in a modal,
@@ -829,24 +864,24 @@ function localGovEntry(loc) {
 function renderLocalGov(loc) {
   const counters = document.getElementById("local-gov-counters");
   const button = document.getElementById("local-gov-button");
-  const entry = localGovEntry(loc);
-  if (!entry) {
+  const summary = summaryEntry(loc);
+  if (!summary || !summary.local_gov) {
     counters.hidden = true;
     button.hidden = true;
     return;
   }
-  if (entry.status !== "reported") {
+  const [fiscalYear, status, spendTotal, population] = summary.local_gov;
+  if (status !== "reported") {
     counters.textContent =
-      `FY${entry.fiscal_year}: not reported to the state auditor yet`;
+      `FY${fiscalYear}: not reported to the state auditor yet`;
   } else {
     counters.textContent =
-      `FY${entry.fiscal_year}: ` +
-      `${formatDollarsShort(entry.spend_total)} spent · ` +
-      `${formatDollars(entry.spend_total / entry.population)} per resident`;
+      `FY${fiscalYear}: ` +
+      `${formatDollarsShort(spendTotal)} spent · ` +
+      `${formatDollars(spendTotal / population)} per resident`;
   }
   counters.hidden = false;
   button.hidden = false;
-  renderLocalGovModal(loc, entry);
 }
 
 function localOptionForYear(loc, fiscalYear) {
@@ -994,22 +1029,6 @@ function renderLocalGovModal(loc, entry) {
   body.innerHTML = html;
 }
 
-async function loadLocalGov() {
-  try {
-    const response = await fetch("data/local_government.json");
-    if (!response.ok) return;
-    const payload = await response.json();
-    if (!payload.localities) return;
-    localGovBySlug = payload.localities;
-  } catch {
-    return;
-  }
-  if (selectedSlug && bySlug.has(selectedSlug)) {
-    renderLocalGov(bySlug.get(selectedSlug));
-    renderFlow(bySlug.get(selectedSlug));
-  }
-}
-
 /* ---------- Transportation projects (VDOT SYIP FY2027-FY2032) ----------
    Compact line in the detail card; counters and the eight largest
    projects in a modal, mirroring the school/local-government
@@ -1035,19 +1054,19 @@ function transportationEntry(loc) {
 function renderTransportation(loc) {
   const counters = document.getElementById("transportation-counters");
   const button = document.getElementById("transportation-button");
-  const entry = transportationEntry(loc);
-  if (!entry) {
+  const summary = summaryEntry(loc);
+  if (!summary || !summary.transportation) {
     counters.hidden = true;
     button.hidden = true;
     return;
   }
-  counters.textContent = entry.project_count === 0
+  const [projectCount, syipAllocations] = summary.transportation;
+  counters.textContent = projectCount === 0
     ? `Transportation plan FY27–32: no projects assigned in the dataset`
-    : `Transportation plan FY27–32: ${formatCount(entry.project_count)} ` +
-      `projects · ${formatDollarsShort(entry.syip_allocations)} programmed`;
+    : `Transportation plan FY27–32: ${formatCount(projectCount)} ` +
+      `projects · ${formatDollarsShort(syipAllocations)} programmed`;
   counters.hidden = false;
   button.hidden = false;
-  renderTransportationModal(loc, entry);
 }
 
 function renderTransportationModal(loc, entry) {
@@ -1151,21 +1170,6 @@ function renderTransportationModal(loc, entry) {
   }
   html += planNote + sourceNote;
   body.innerHTML = html;
-}
-
-async function loadTransportation() {
-  try {
-    const response = await fetch("data/transportation_projects.json");
-    if (!response.ok) return;
-    const payload = await response.json();
-    if (!payload.localities) return;
-    transportationBySlug = payload.localities;
-  } catch {
-    return;
-  }
-  if (selectedSlug && bySlug.has(selectedSlug)) {
-    renderTransportation(bySlug.get(selectedSlug));
-  }
 }
 
 /* ---------- Follow $100 flow ----------
@@ -1495,7 +1499,9 @@ function selectLocality(slug,
   renderSchools(loc);
   renderLocalGov(loc);
   renderTransportation(loc);
-  renderFlow(loc);
+  // Dialog bodies (incl. Follow $100) render on open, cached per
+  // locality -- building all five here made every selection pay
+  // for dialogs the reader may never open.
   document.getElementById("detail-placeholder").hidden = true;
   document.getElementById("detail-body").hidden = false;
 
@@ -1702,33 +1708,93 @@ function initCombobox() {
     );
   }
 
+  // Rows are built once (on idle after init, or first open) and
+  // then toggled/reordered: rebuilding 133 rows via innerHTML on
+  // every open/keystroke was a measurable long task on slow
+  // devices. Render diffs against the previous state so a
+  // keystroke only writes the rows that actually changed.
+  const rowBySlug = new Map();
+  let rowsBuilt = false;
+  let lastVisible = new Set();
+  let lastOrderKey = "";
+  const emptyRow = document.createElement("li");
+  emptyRow.className = "combobox-empty";
+  emptyRow.setAttribute("role", "option");
+  emptyRow.setAttribute("aria-selected", "false");
+  emptyRow.setAttribute("aria-disabled", "true");
+  emptyRow.hidden = true;
+
+  function buildRows() {
+    if (rowsBuilt) return;
+    rowsBuilt = true;
+    for (const loc of localities) {
+      const tier = loc.combined_rate.toFixed(1).replace(".", "");
+      const li = document.createElement("li");
+      li.className = "combobox-option";
+      li.setAttribute("role", "option");
+      li.id = `locality-option-${loc.slug}`;
+      li.dataset.slug = loc.slug;
+      li.setAttribute("aria-selected", "false");
+      li.hidden = true;
+      li.innerHTML =
+        `<span class="combobox-check" aria-hidden="true"></span>` +
+        `<span class="combobox-name">${escapeHtml(loc.locality)}</span>` +
+        `<span class="combobox-meta">` +
+        `<span class="combobox-region">${REGION_SHORT_LABELS[loc.region]}</span>` +
+        `<span class="combobox-rate"><span class="combobox-dot swatch-${tier}" ` +
+        `aria-hidden="true"></span>${formatRate(loc.combined_rate)}</span>` +
+        `</span>`;
+      rowBySlug.set(loc.slug, {
+        li,
+        check: li.querySelector(".combobox-check"),
+        name: li.querySelector(".combobox-name"),
+        highlight: null,
+        selected: false,
+      });
+      listbox.appendChild(li);
+    }
+    listbox.appendChild(emptyRow);
+  }
+  if ("requestIdleCallback" in window) {
+    requestIdleCallback(buildRows, { timeout: 3000 });
+  }
+
   function render(query) {
+    buildRows();
+    const visible = new Set(filtered.map((loc) => loc.slug));
+    const orderKey = filtered.map((loc) => loc.slug).join(",");
+    const reorder = orderKey !== lastOrderKey;
+    lastOrderKey = orderKey;
+    filtered.forEach((loc, i) => {
+      const row = rowBySlug.get(loc.slug);
+      const selected = loc.slug === selectedSlug;
+      if (row.li.hidden) row.li.hidden = false;
+      row.li.classList.toggle("is-active", i === activeIndex);
+      if (row.selected !== selected) {
+        row.selected = selected;
+        row.li.classList.toggle("is-selected", selected);
+        row.li.setAttribute("aria-selected", String(selected));
+        row.check.textContent = selected ? "✓" : "";
+      }
+      const highlight = highlightedName(loc, query);
+      if (row.highlight !== highlight) {
+        row.highlight = highlight;
+        row.name.innerHTML = highlight;
+      }
+      if (reorder) listbox.appendChild(row.li);
+    });
+    for (const slug of lastVisible) {
+      if (!visible.has(slug)) rowBySlug.get(slug).li.hidden = true;
+    }
+    lastVisible = visible;
     if (filtered.length === 0) {
-      listbox.innerHTML =
-        `<li class="combobox-empty" role="option" aria-selected="false" ` +
-        `aria-disabled="true">No localities match ` +
-        `&ldquo;${escapeHtml(input.value.trim())}&rdquo;</li>`;
+      emptyRow.textContent =
+        `No localities match \u201c${input.value.trim()}\u201d`;
+      emptyRow.hidden = false;
+      listbox.appendChild(emptyRow);
       statusEl.textContent = "No localities match your search.";
     } else {
-      listbox.innerHTML = filtered
-        .map((loc, i) => {
-          const tier = loc.combined_rate.toFixed(1).replace(".", "");
-          const selected = loc.slug === selectedSlug;
-          return (
-            `<li class="combobox-option${i === activeIndex ? " is-active" : ""}` +
-            `${selected ? " is-selected" : ""}" role="option" ` +
-            `id="locality-option-${loc.slug}" data-slug="${loc.slug}" ` +
-            `aria-selected="${selected}">` +
-            `<span class="combobox-check" aria-hidden="true">${selected ? "✓" : ""}</span>` +
-            `<span class="combobox-name">${highlightedName(loc, query)}</span>` +
-            `<span class="combobox-meta">` +
-            `<span class="combobox-region">${REGION_SHORT_LABELS[loc.region]}</span>` +
-            `<span class="combobox-rate"><span class="combobox-dot swatch-${tier}" ` +
-            `aria-hidden="true"></span>${formatRate(loc.combined_rate)}</span>` +
-            `</span></li>`
-          );
-        })
-        .join("");
+      emptyRow.hidden = true;
       statusEl.textContent =
         `${filtered.length} ${filtered.length === 1 ? "locality" : "localities"} available.`;
     }
@@ -1738,7 +1804,8 @@ function initCombobox() {
         ? `locality-option-${filtered[activeIndex].slug}`
         : ""
     );
-    const active = listbox.querySelector(".combobox-option.is-active");
+    const active = filtered[activeIndex] &&
+      rowBySlug.get(filtered[activeIndex].slug).li;
     if (active) active.scrollIntoView({ block: "nearest" });
   }
 
@@ -1804,20 +1871,20 @@ function initCombobox() {
 
   function setActive(index) {
     if (!filtered.length) return;
-    activeIndex = (index + filtered.length) % filtered.length;
     // Toggle classes in place rather than re-rendering: replacing the
     // row nodes under the pointer on hover would flicker and break
     // the pending mousedown/click on the row being pointed at.
-    listbox.querySelectorAll(".combobox-option").forEach((option, i) =>
-      option.classList.toggle("is-active", i === activeIndex)
-    );
+    const previous = filtered[activeIndex] &&
+      rowBySlug.get(filtered[activeIndex].slug).li;
+    if (previous) previous.classList.remove("is-active");
+    activeIndex = (index + filtered.length) % filtered.length;
+    const active = rowBySlug.get(filtered[activeIndex].slug).li;
+    active.classList.add("is-active");
     input.setAttribute(
       "aria-activedescendant",
       `locality-option-${filtered[activeIndex].slug}`
     );
-    listbox
-      .querySelector(".combobox-option.is-active")
-      ?.scrollIntoView({ block: "nearest" });
+    active.scrollIntoView({ block: "nearest" });
   }
 
   function choose(loc) {
@@ -1922,9 +1989,9 @@ function initCombobox() {
 }
 
 async function init() {
-  let ratesPayload, geojson;
+  let ratesPayload, geojson, summaryPayload;
   try {
-    [ratesPayload, geojson] = await Promise.all([
+    [ratesPayload, geojson, summaryPayload] = await Promise.all([
       fetch("data/rates.json").then((r) => {
         if (!r.ok) throw new Error(`rates.json ${r.status}`);
         return r.json();
@@ -1933,6 +2000,11 @@ async function init() {
         if (!r.ok) throw new Error(`geojson ${r.status}`);
         return r.json();
       }),
+      // Compact counters only; a failure hides the counter blocks
+      // but must not take the map down with it.
+      fetch("data/detail_summary.json")
+        .then((r) => (r.ok ? r.json() : null))
+        .catch(() => null),
     ]);
   } catch (error) {
     status.textContent =
@@ -1943,12 +2015,15 @@ async function init() {
 
   localities = ratesPayload.localities;
   bySlug = new Map(localities.map((loc) => [loc.slug, loc]));
+  summaryBySlug = summaryPayload?.localities ?? null;
 
-  renderFiscalHistory();
-  loadDistributions();
-  loadSchools();
-  loadLocalGov();
-  loadTransportation();
+  // Fiscal cards are below the fold with guard-tested static
+  // fallback figures; refresh them when the browser is idle.
+  if ("requestIdleCallback" in window) {
+    requestIdleCallback(() => renderFiscalHistory(), { timeout: 3000 });
+  } else {
+    setTimeout(renderFiscalHistory, 1000);
+  }
   renderLegend();
   renderMap(geojson.features);
   renderIndex();
@@ -2185,53 +2260,133 @@ function wireModal(backdrop, closeButton) {
   return { open, close };
 }
 
-/* ---------- Locality history modal ----------
-   FY2021-FY2024 received history + explanation live in a dialog so
-   expanding them never stretches the detail (or map) card. Content
-   is rendered by renderReceived on every selection. */
-(function initHistoryModal() {
-  const backdrop = document.getElementById("history-modal-backdrop");
-  const modal = wireModal(
-    backdrop, document.getElementById("history-modal-close"));
-  document.getElementById("received-history-button")
-    .addEventListener("click", (event) => modal.open(event.currentTarget));
-})();
+/* ---------- Lazy data dialogs ----------
+   Each dialog fetches its layer dataset(s) on first open (prefetched
+   on button hover/focus), renders its body then, and caches the
+   rendered body per locality -- selection itself builds none of
+   them. Loading and error states live in the dialog body; a failed
+   load can be retried without closing. */
+const modalBodyCache = new Map();
+function initLazyModal({ key, buttonId, backdropId, closeId, titleId,
+    bodyId, layers, loadingTitle, render }) {
+  const backdrop = document.getElementById(backdropId);
+  const title = document.getElementById(titleId);
+  const body = document.getElementById(bodyId);
+  const button = document.getElementById(buttonId);
+  const modal = wireModal(backdrop, document.getElementById(closeId));
+  // History dialog's static explanation lives in the body; the
+  // loading state replaces it, so restore before rendering.
+  const initialHtml = body.innerHTML;
+  let openToken = 0;
 
-/* ---------- Schools & spending modal ---------- */
-(function initSchoolModal() {
-  const backdrop = document.getElementById("school-modal-backdrop");
-  const modal = wireModal(
-    backdrop, document.getElementById("school-modal-close"));
-  document.getElementById("school-button")
-    .addEventListener("click", (event) => modal.open(event.currentTarget));
-})();
+  async function prepare() {
+    const loc = bySlug.get(selectedSlug);
+    if (!loc) return;
+    const token = ++openToken;
+    const cacheKey = `${key}:${loc.slug}`;
+    const cached = modalBodyCache.get(cacheKey);
+    if (cached) {
+      title.textContent = cached.title;
+      body.innerHTML = cached.html;
+      annotateExternalLinks(backdrop);
+      return;
+    }
+    title.textContent = loadingTitle(loc);
+    body.innerHTML =
+      `<p class="modal-loading" role="status">Loading ${loc.locality} data…</p>`;
+    body.setAttribute("aria-busy", "true");
+    try {
+      await Promise.all(layers.map((name) => loadLayer(name)));
+    } catch {
+      if (token !== openToken || backdrop.hidden) return;
+      body.removeAttribute("aria-busy");
+      body.innerHTML =
+        `<p role="alert">This data failed to load. Check your ` +
+        `connection and try again.</p>` +
+        `<p><button type="button" class="modal-retry">Retry</button></p>`;
+      body.querySelector(".modal-retry")
+        .addEventListener("click", prepare);
+      return;
+    }
+    if (token !== openToken || backdrop.hidden ||
+        selectedSlug !== loc.slug) {
+      return;
+    }
+    body.innerHTML = initialHtml;
+    render(loc);
+    body.removeAttribute("aria-busy");
+    annotateExternalLinks(backdrop);
+    modalBodyCache.set(cacheKey, { title: title.textContent, html: body.innerHTML });
+  }
 
-/* ---------- Local government modal ---------- */
-(function initLocalGovModal() {
-  const backdrop = document.getElementById("local-gov-modal-backdrop");
-  const modal = wireModal(
-    backdrop, document.getElementById("local-gov-modal-close"));
-  document.getElementById("local-gov-button")
-    .addEventListener("click", (event) => modal.open(event.currentTarget));
-})();
+  button.addEventListener("click", (event) => {
+    modal.open(event.currentTarget);
+    prepare();
+  });
+  // Anticipate the open: hover/focus starts the fetch so the dialog
+  // usually renders instantly on click/Enter.
+  button.addEventListener("pointerenter", () => prefetchLayers(layers));
+  button.addEventListener("focus", () => prefetchLayers(layers));
+}
 
-/* ---------- Transportation projects modal ---------- */
-(function initTransportationModal() {
-  const backdrop = document.getElementById("transportation-modal-backdrop");
-  const modal = wireModal(
-    backdrop, document.getElementById("transportation-modal-close"));
-  document.getElementById("transportation-button")
-    .addEventListener("click", (event) => modal.open(event.currentTarget));
-})();
-
-/* ---------- Follow $100 modal ---------- */
-(function initFlowModal() {
-  const backdrop = document.getElementById("flow-modal-backdrop");
-  const modal = wireModal(
-    backdrop, document.getElementById("flow-modal-close"));
-  document.getElementById("flow-button")
-    .addEventListener("click", (event) => modal.open(event.currentTarget));
-})();
+initLazyModal({
+  key: "history",
+  buttonId: "received-history-button",
+  backdropId: "history-modal-backdrop",
+  closeId: "history-modal-close",
+  titleId: "history-modal-title",
+  bodyId: "history-modal-body",
+  layers: ["distributions"],
+  loadingTitle: (loc) => `${loc.locality} — history & how this works`,
+  render: renderHistoryModal,
+});
+initLazyModal({
+  key: "schools",
+  buttonId: "school-button",
+  backdropId: "school-modal-backdrop",
+  closeId: "school-modal-close",
+  titleId: "school-modal-title",
+  bodyId: "school-modal-body",
+  // Illustrative column needs the education return too.
+  layers: ["schools", "distributions"],
+  loadingTitle: (loc) => `${loc.locality} — schools & spending`,
+  render: (loc) => renderSchoolModal(loc, schoolEntry(loc)),
+});
+initLazyModal({
+  key: "local-gov",
+  buttonId: "local-gov-button",
+  backdropId: "local-gov-modal-backdrop",
+  closeId: "local-gov-modal-close",
+  titleId: "local-gov-modal-title",
+  bodyId: "local-gov-modal-body",
+  // Illustrative column needs the local option too.
+  layers: ["localGov", "distributions"],
+  loadingTitle: (loc) => `${loc.locality} — local government`,
+  render: (loc) => renderLocalGovModal(loc, localGovEntry(loc)),
+});
+initLazyModal({
+  key: "transportation",
+  buttonId: "transportation-button",
+  backdropId: "transportation-modal-backdrop",
+  closeId: "transportation-modal-close",
+  titleId: "transportation-modal-title",
+  bodyId: "transportation-modal-body",
+  layers: ["transportation"],
+  loadingTitle: (loc) => `${loc.locality} — transportation projects`,
+  render: (loc) => renderTransportationModal(loc, transportationEntry(loc)),
+});
+initLazyModal({
+  key: "flow",
+  buttonId: "flow-button",
+  backdropId: "flow-modal-backdrop",
+  closeId: "flow-modal-close",
+  titleId: "flow-modal-title",
+  bodyId: "flow-modal-body",
+  // School/local-government spending mixes shape the pooled splits.
+  layers: ["schools", "localGov"],
+  loadingTitle: (loc) => `Follow $100 in ${loc.locality}`,
+  render: renderFlow,
+});
 
 /* ---------- Component explanation modal ----------
    Breakdown pills in "How each rate is built" open a modal whose

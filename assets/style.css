@@ -1036,3 +1036,47 @@ main > *, .controls > *, .map-layout > *, .map-toolbar > * { min-width: 0; }
     scroll-behavior: auto !important;
   }
 }
+
+/* ---------- Performance: skip off-screen rendering work ----------
+   Below-fold panels and tall dialog tables opt out of layout/paint
+   until they approach the viewport. contain-intrinsic-size keeps
+   scrollbar geometry stable; `auto` remembers the real size after
+   first render. Print forces everything visible again. */
+.panel {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 40rem;
+}
+.modal .table-scroll, .modal .flow-scroll {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 18rem;
+}
+.combobox-option {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 2.75rem;
+}
+/* Rows are built once and toggled with `hidden`; the flex display
+   above would otherwise override the hidden attribute. */
+.combobox-option[hidden], .combobox-empty[hidden] { display: none; }
+.locality-index li {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 2.5rem;
+}
+.modal-loading { color: var(--muted); }
+.modal-retry {
+  background: var(--surface);
+  color: var(--accent);
+  border: 1px solid var(--border-strong);
+  border-radius: 0.5rem;
+  padding: 0.45rem 0.9rem;
+  min-height: 2.75rem;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.modal-retry:hover { background: var(--surface-muted); }
+@media print {
+  .panel, .modal .table-scroll, .modal .flow-scroll,
+  .combobox-option, .locality-index li {
+    content-visibility: visible;
+  }
+}

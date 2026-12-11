@@ -254,7 +254,7 @@ def test_locality_search_is_custom_combobox_not_datalist():
         "REGION_SHORT_LABELS",
         "<mark>",
         "No localities match",
-        'aria-selected="${selected}"',
+            'setAttribute("aria-selected", String(selected))',
     ):
         assert token in APP_JS, token
     # Keyboard + dismissal contract.
@@ -906,5 +906,39 @@ def test_review_accessibility_and_polish():
     assert ".detail-actions { order: 3; }" in mobile
     assert ".detail-context { order: 4; }" in mobile
     # Cache-bust bumped with the markup/JS/CSS changes.
-    assert "style.css?v=20261210i" in INDEX
-    assert "app.js?v=20261210i" in INDEX
+    assert "style.css?v=20261210j" in INDEX
+    assert "app.js?v=20261210j" in INDEX
+
+
+def test_performance_lazy_layers():
+    # Detail counters ship in the compact summary; the four full
+    # layer datasets load lazily on dialog open (prefetched on
+    # hover/focus), never eagerly in init -- that eager load plus
+    # building every dialog body on selection was the scroll/modal
+    # lag. Guard the shape so it cannot regress silently.
+    assert "data/detail_summary.json" in APP_JS
+    assert 'rel="preload" href="data/rates.json"' in INDEX
+    assert 'rel="preload" href="data/virginia-localities.geojson"' in INDEX
+    assert 'rel="preload" href="data/detail_summary.json"' in INDEX
+    init = APP_JS.split("async function init()")[1].split("renderLegend()")[0]
+    for eager in ("loadDistributions()", "loadSchools()",
+                  "loadLocalGov()", "loadTransportation()"):
+        assert eager not in init
+    select = APP_JS.split("function selectLocality(")[1].split(
+        "function clearSelection()")[0]
+    for modal_render in ("renderFlow(loc)", "renderSchoolModal",
+                         "renderLocalGovModal", "renderTransportationModal"):
+        assert modal_render not in select
+    # Dialogs render on open, cache per locality, and surface
+    # loading/error/retry states.
+    assert "initLazyModal" in APP_JS
+    assert "modalBodyCache" in APP_JS
+    assert "prefetchLayers(layers)" in APP_JS
+    assert "modal-loading" in APP_JS and "modal-retry" in APP_JS
+    # Combobox rows build once and toggle; no innerHTML rebuild of
+    # the listbox per keystroke.
+    assert "function buildRows()" in APP_JS
+    assert "listbox.innerHTML" not in APP_JS
+    # Off-screen panels/dialog tables skip layout/paint.
+    assert "content-visibility: auto" in STYLE
+    assert ".combobox-option[hidden]" in STYLE

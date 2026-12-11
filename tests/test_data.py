@@ -9,6 +9,7 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO_ROOT / "tools"))
 
 from build_data import load_rows, render_json  # noqa: E402
+from detail_summary import render_detail_summary_json  # noqa: E402
 from fiscal_data import (  # noqa: E402
     TOTAL_PARTS,
     derive,
@@ -534,3 +535,25 @@ def test_transportation_json_matches_csvs():
     assert payload["mapped_projects"] == MAPPED_PROJECTS
     assert payload["unmapped_jurisdictions"] == UNMAPPED_JURISDICTIONS
     assert len(payload["localities"]["spotsylvania-county"]["top_projects"]) == 8
+
+
+def test_detail_summary_json_matches_csvs():
+    current = (REPO_ROOT / "data" / "detail_summary.json").read_text(
+        encoding="utf-8"
+    )
+    rendered = render_detail_summary_json(
+        load_locality_rows(),
+        load_division_rows(),
+        load_crosswalk_rows(),
+        load_local_gov_rows(),
+        load_transportation_rows(),
+    )
+    assert current == rendered
+    payload = json.loads(current)
+    assert len(payload["localities"]) == 133
+    spotsylvania = payload["localities"]["spotsylvania-county"]
+    assert spotsylvania["received"][0] == 2025
+    assert spotsylvania["schools"][0] == 34
+    assert spotsylvania["transportation"][0] == 54
+    # Compact by design: an order of magnitude under the full layers.
+    assert len(current.encode()) < 40_000
