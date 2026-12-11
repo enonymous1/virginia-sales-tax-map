@@ -132,6 +132,32 @@ def test_modal_scroll_trap_css():
     assert 'classList.toggle("modal-open"' in app_js
 
 
+def test_combobox_hidden_always_wins_over_display():
+    """[hidden] is the open/closed truth; no display rule may beat it.
+
+    The multicolumn grid selector (.combobox-wide
+    .combobox-listbox.is-multicolumn, specificity 0,3,0) outranked
+    .combobox-listbox[hidden] (0,2,0), so once the primary menu
+    had opened multicolumn, close() set hidden and flipped
+    aria-expanded/the chevron but the box stayed painted --
+    select, Escape, outside click, and chevron all appeared
+    frozen open. Any listbox display rule must either be
+    display:none or scoped :not([hidden]).
+    """
+    css = (REPO_ROOT / "assets" / "style.css").read_text(encoding="utf-8")
+    assert ".combobox-listbox[hidden] { display: none; }" in css
+    for selector, body in re.findall(r"([^{}]+)\{([^{}]*)\}", css):
+        if ".combobox-listbox" not in selector:
+            continue
+        for value in re.findall(r"display:\s*([a-z-]+)", body):
+            if value == "none":
+                continue
+            assert ":not([hidden])" in selector, (
+                f"{selector.strip()} sets display:{value} unscoped; "
+                "it can outrank [hidden] and freeze the menu open"
+            )
+
+
 def test_theme_dark_blocks_have_parity():
     """Auto-dark and explicit-dark variable sets must match.
 

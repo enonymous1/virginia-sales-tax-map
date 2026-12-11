@@ -254,6 +254,13 @@ this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- Multicolumn combobox menu never visually closed once opened:
+  the grid display rule outranked `.combobox-listbox[hidden]`,
+  so select/Escape/outside-click/chevron flipped
+  aria-expanded and the chevron but the box stayed painted.
+  Grid display is now scoped to `:not([hidden])`, with a guard
+  test that no listbox display rule can outrank `[hidden]`.
+
 - Combobox could stay frozen open after a click: choosing
   required press and release on the exact same row, so a click
   that drifted a few pixels (or shifted under layout/scroll

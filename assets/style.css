@@ -358,8 +358,13 @@ main {
 /* Multicolumn primary menu: JS adds .is-multicolumn only when the
    viewport breakpoint and result count (>8) call for it, keeping
    the CSS grid and the JS column count (matchMedia, same
-   breakpoints) in sync. */
-.combobox-wide .combobox-listbox.is-multicolumn {
+   breakpoints) in sync. The display:grid is scoped to
+   :not([hidden]): this selector (0,3,0) outranks
+   .combobox-listbox[hidden] (0,2,0), so unscoped it kept the
+   menu painted after close() set hidden -- aria-expanded and
+   the chevron flipped, the box stayed. The hidden attribute is
+   the single source of truth for open/closed. */
+.combobox-wide .combobox-listbox.is-multicolumn:not([hidden]) {
   display: grid;
   gap: 0.15rem 0.5rem;
   max-height: calc(8 * 3.55rem + 0.6rem); /* 8 real rows (~57px) x 3 cols */
