@@ -22,7 +22,10 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parent.parent
 
 MAX_CHECKED_AGE_DAYS = 120
-LOAD_BUDGET_GZIP_BYTES = 170 * 1024
+# Load set after the columnar/precomputed-paths pass measured
+# ~112 KB gzip; cap leaves ~8% headroom so a layer rejoining eager
+# load (or geometry regressing to GeoJSON) fails loudly.
+LOAD_BUDGET_GZIP_BYTES = 118 * 1024
 
 # Everything fetched for first paint / map render. The full layer
 # datasets (schools, local government, transportation, taxable
@@ -33,7 +36,7 @@ LOAD_SET = [
     "assets/style.css",
     "assets/app.js",
     "data/rates.json",
-    "data/virginia-localities.geojson",
+    "data/map_paths.json",
     "data/detail_summary.json",
 ]
 

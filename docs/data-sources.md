@@ -454,3 +454,27 @@ must not be edited by hand. The same applies to
 `data/fiscal_history.json` (from `data/fiscal_history.csv`); schema and
 derivation for the fiscal datasets are in the revenue-amounts section
 above.
+
+## Generated web format (canonical vs generated)
+
+The CSVs and `data/virginia-localities.geojson` are the canonical,
+human-readable open data. The JSON files the website fetches are
+generated artifacts optimized for transfer, and must not be edited
+by hand (`tools/build_data.py --check` and `tools/validate_data.py`
+fail on drift):
+
+- Tabular datasets ship columnar (`tools/web_format.py`):
+  `{columns, rows}` tables instead of repeating key names per row,
+  string dictionaries where they measurably shrink the file,
+  floats rounded to 2 decimals (cents; source values are exact at
+  that precision), minified to one line. Dotted columns
+  (`division.adm`) nest on materialization; nested tables
+  (per-locality years/projects/categories) materialize to row
+  lists. Each file carries a `format` note describing the shape.
+  The site indexes tables by slug and materializes only the
+  selected locality's row.
+- The map draws `data/map_paths.json`: SVG path strings and
+  bounding boxes precomputed from the GeoJSON with the same
+  Virginia-tuned Albers projection and 1-decimal precision the
+  browser previously computed at runtime (`tools/map_paths.py`).
+  Geometry is display-only; use the GeoJSON for analysis.

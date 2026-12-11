@@ -50,8 +50,9 @@ per-resident as unavailable, never estimated.
 from __future__ import annotations
 
 import csv
-import json
 from pathlib import Path
+
+from web_format import render_web_json
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 TAXABLE_SALES_CSV_PATH = REPO_ROOT / "data" / "taxable_sales.csv"
@@ -161,4 +162,4 @@ def render_taxable_sales_json(
         },
         "localities": dict(sorted(localities.items())),
     }
-    return json.dumps(payload, indent=2) + "\n"
+    return render_web_json(payload)

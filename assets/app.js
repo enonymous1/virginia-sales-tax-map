@@ -1,16 +1,19 @@
 "use strict";
 
 /* Virginia Sales Tax Map
-   Data: data/rates.json (generated from data/rates.csv) joined to
-   data/virginia-localities.geojson (Census cartographic boundaries)
-   on FIPS/GEOID; dollar history from data/fiscal_history.json and
-   per-locality distributions from data/locality_distributions.json
-   (both generated from their CSVs), with matching static fallback
-   text in index.html. Detail-card counters come from the compact
-   data/detail_summary.json; the four full layer datasets load
-   lazily when a dialog opens (prefetched on button hover/focus),
-   so first load/scroll/selection stay cheap. No analytics, no
-   external requests beyond those files. */
+   Data: data/rates.json (generated from data/rates.csv) joined by
+   slug to data/map_paths.json (SVG paths precomputed from the
+   Census boundary GeoJSON, which stays the canonical download);
+   dollar history from data/fiscal_history.json and per-locality
+   distributions from data/locality_distributions.json (both
+   generated from their CSVs), with matching static fallback text
+   in index.html. Generated JSON is columnar ({columns, rows};
+   tools/web_format.py) -- tables are indexed by slug and only the
+   selected locality's row is materialized. Detail-card counters
+   come from the compact data/detail_summary.json; the full layer
+   datasets load lazily when a dialog opens (prefetched on button
+   hover/focus), so first load/scroll/selection stay cheap. No
+   analytics, no external requests beyond those files. */
 
 const THEME_KEY = "virginia-sales-tax-map-theme";
 const REGION_LABELS = {
@@ -154,24 +157,6 @@ const COMPONENTS = [
   });
 })();
 
-/* ---------- Albers equal-area projection (Virginia-tuned) ---------- */
-const DEG = Math.PI / 180;
-const PHI1 = 37.0 * DEG;
-const PHI2 = 39.5 * DEG;
-const PHI0 = 37.8 * DEG;
-const LAMBDA0 = -78.5 * DEG;
-const ALBERS_N = 0.5 * (Math.sin(PHI1) + Math.sin(PHI2));
-const ALBERS_C = Math.cos(PHI1) ** 2 + 2 * ALBERS_N * Math.sin(PHI1);
-function albersRho(phi) {
-  return Math.sqrt(ALBERS_C - 2 * ALBERS_N * Math.sin(phi)) / ALBERS_N;
-}
-const RHO0 = albersRho(PHI0);
-function project(lon, lat) {
-  const rho = albersRho(lat * DEG);
-  const theta = ALBERS_N * (lon * DEG - LAMBDA0);
-  return [rho * Math.sin(theta), -(RHO0 - rho * Math.cos(theta))];
-}
-
 /* ---------- Map ---------- */
 const svg = document.getElementById("map");
 const tooltip = document.getElementById("tooltip");
@@ -188,13 +173,15 @@ let labelLayer = null; // <g> holding region labels, always above paths
 let selectedSlug = null;
 let compareSlug = null; // second locality in the compare panel
 let comparePanelOpen = false;
-let summaryBySlug = null; // slug -> compact detail counters (detail_summary.json)
-let distributionsBySlug = null; // slug -> {locality, years[]} once loaded
-let schoolsBySlug = null; // slug -> {relationship, note, division} once loaded
+// Columnar layer tables ({columns, rows, index: slug -> row number})
+// once loaded; entry helpers materialize one locality's row on use.
+let summaryTable = null; // compact detail counters (detail_summary.json)
+let distributionsTable = null;
+let schoolsTable = null;
 let payrollWages = null; // BLS OEWS statewide wage tiers for payroll panel
-let localGovBySlug = null; // slug -> APA FY2025 row once loaded
-let transportationBySlug = null; // slug -> SYIP aggregate + top projects
-let taxableSalesBySlug = null; // slug -> CY years + top NAICS categories
+let localGovTable = null;
+let transportationTable = null;
+let taxableSalesTable = null;
 let activeRegion = "all";
 // Assigned by initCombobox once data loads; selectLocality calls it so
 // choosing from the map/index/deep link also closes the dropdown.
@@ -214,29 +201,72 @@ let syncCompareClear = () => {};
    page load. Detail-card counters come from detail_summary.json.
    A failed load clears its promise so the dialog's retry button
    (and the next open) can try again. */
+/* ---------- Columnar tables (tools/web_format.py) ----------
+   Generated JSON ships {columns, rows} tables (plus an optional
+   string dictionary per column) instead of repeating key names
+   per row. Tables stay columnar in memory, indexed by slug;
+   materializeRow builds the row object for one locality only --
+   the dialogs/compare never need all 133 rows as objects. */
+function isTable(value) {
+  return value && Array.isArray(value.columns) && Array.isArray(value.rows);
+}
+function decodeCell(value) {
+  if (isTable(value)) return value.rows.map((_, i) => materializeRow(value, i));
+  if (Array.isArray(value)) return value.map(decodeCell);
+  return value;
+}
+function materializeRow(table, index) {
+  const row = {};
+  table.columns.forEach((column, i) => {
+    let value = table.rows[index][i];
+    const dictionary = table.dict && table.dict[i];
+    if (dictionary && value !== null) value = dictionary[value];
+    value = decodeCell(value);
+    const parts = column.split(".");
+    let target = row;
+    for (const part of parts.slice(0, -1)) target = target[part] ||= {};
+    target[parts[parts.length - 1]] = value;
+  });
+  return row;
+}
+function indexTable(table) {
+  const slugColumn = table.columns.indexOf("slug");
+  table.index = new Map(
+    table.rows.map((row, i) => [row[slugColumn], i]));
+  return table;
+}
+function tableEntry(table, loc) {
+  if (!table) return null;
+  const index = table.index.get(loc.slug);
+  return index === undefined ? null : materializeRow(table, index);
+}
+function materializeAll(table) {
+  return table.rows.map((_, i) => materializeRow(table, i));
+}
+
 const LAYERS = {
   distributions: {
     url: "data/locality_distributions.json",
-    apply(payload) { distributionsBySlug = payload.localities; },
+    apply(payload) { distributionsTable = indexTable(payload.localities); },
   },
   schools: {
     url: "data/school_context.json",
     apply(payload) {
-      schoolsBySlug = payload.localities;
+      schoolsTable = indexTable(payload.localities);
       payrollWages = payload.payroll_wages || null;
     },
   },
   localGov: {
     url: "data/local_government.json",
-    apply(payload) { localGovBySlug = payload.localities; },
+    apply(payload) { localGovTable = indexTable(payload.localities); },
   },
   transportation: {
     url: "data/transportation_projects.json",
-    apply(payload) { transportationBySlug = payload.localities; },
+    apply(payload) { transportationTable = indexTable(payload.localities); },
   },
   taxableSales: {
     url: "data/taxable_sales.json",
-    apply(payload) { taxableSalesBySlug = payload.localities; },
+    apply(payload) { taxableSalesTable = indexTable(payload.localities); },
   },
 };
 const layerPromises = {};
@@ -249,7 +279,9 @@ function loadLayer(name) {
         return response.json();
       })
       .then((payload) => {
-        if (!payload.localities) throw new Error(`${layer.url}: no localities`);
+        if (!isTable(payload.localities)) {
+          throw new Error(`${layer.url}: no localities table`);
+        }
         layer.apply(payload);
       })
       .catch((error) => {
@@ -268,10 +300,11 @@ function prefetchLayers(names) {
   for (const name of names) loadLayer(name).catch(() => {});
 }
 function summaryEntry(loc) {
-  return summaryBySlug && summaryBySlug[loc.slug];
+  return tableEntry(summaryTable, loc);
 }
 
-let featuresByRegion = {};
+let bboxBySlug = new Map(); // slug -> [minX, minY, maxX, maxY] viewBox units
+let regionBounds = {}; // region -> union bbox of member localities
 let mapRovingSlug = null; // the one map path in the tab order
 function setMapRoving(slug) {
   mapRovingSlug = slug;
@@ -286,33 +319,13 @@ function sortedLocalities() {
 let fullView = null; // {x, y, w, h} in projected units
 let view = null;
 
-function ringPath(ring, scale, offsetX, offsetY) {
-  return ring
-    .map(([lon, lat], i) => {
-      const [x, y] = project(lon, lat);
-      return `${i === 0 ? "M" : "L"}${(x * scale + offsetX).toFixed(1)},${(y * scale + offsetY).toFixed(1)}`;
-    })
-    .join(" ") + " Z";
-}
-
-function geometryRings(geometry) {
-  const polygons =
-    geometry.type === "MultiPolygon" ? geometry.coordinates : [geometry.coordinates];
-  return polygons.flat();
-}
-
-function projectedBounds(features) {
-  let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
-  for (const feature of features) {
-    for (const ring of geometryRings(feature.geometry)) {
-      for (const [lon, lat] of ring) {
-        const [x, y] = project(lon, lat);
-        minX = Math.min(minX, x); maxX = Math.max(maxX, x);
-        minY = Math.min(minY, y); maxY = Math.max(maxY, y);
-      }
-    }
-  }
-  return { minX, minY, maxX, maxY };
+function unionBounds(bboxes) {
+  return [
+    Math.min(...bboxes.map((b) => b[0])),
+    Math.min(...bboxes.map((b) => b[1])),
+    Math.max(...bboxes.map((b) => b[2])),
+    Math.max(...bboxes.map((b) => b[3])),
+  ];
 }
 
 function applyView() {
@@ -320,24 +333,16 @@ function applyView() {
 }
 
 function zoomToBounds(bounds, padFraction = 0.08) {
-  const bw = bounds.maxX - bounds.minX;
-  const bh = bounds.maxY - bounds.minY;
+  const [minX, minY, maxX, maxY] = bounds;
+  const bw = maxX - minX;
+  const bh = maxY - minY;
   const scale = Math.min(VIEW_W / bw, VIEW_H / bh) * (1 - padFraction);
   const w = VIEW_W / scale;
   const h = VIEW_H / scale;
   view = {
-    x: (bounds.minX + bounds.maxX) / 2 - w / 2,
-    y: (bounds.minY + bounds.maxY) / 2 - h / 2,
+    x: (minX + maxX) / 2 - w / 2,
+    y: (minY + maxY) / 2 - h / 2,
     w, h,
-  };
-  // Path coordinates are pre-scaled to VIEW_W x VIEW_H space; convert the
-  // projected-unit view into that space via the stored transform.
-  const t = svg.dataset.transform.split(",").map(Number);
-  view = {
-    x: view.x * t[0] + t[1],
-    y: view.y * t[0] + t[2],
-    w: view.w * t[0],
-    h: view.h * t[0],
   };
   applyView();
 }
@@ -375,18 +380,12 @@ function renderLegend() {
     .join("");
 }
 
-function renderMap(features) {
-  const bounds = projectedBounds(features);
-  const pad = 12;
-  const scale = Math.min(
-    (VIEW_W - pad * 2) / (bounds.maxX - bounds.minX),
-    (VIEW_H - pad * 2) / (bounds.maxY - bounds.minY)
-  );
-  const offsetX = (VIEW_W - (bounds.maxX - bounds.minX) * scale) / 2 - bounds.minX * scale;
-  const offsetY = (VIEW_H - (bounds.maxY - bounds.minY) * scale) / 2 - bounds.minY * scale;
-  svg.dataset.transform = `${scale},${offsetX},${offsetY}`;
-
-  const byFips = new Map(localities.map((loc) => [loc.fips, loc]));
+function renderMap(pathsPayload) {
+  // Path strings and bounding boxes are precomputed at build time
+  // (tools/map_paths.py) in this 960x510 viewBox space.
+  const slugCol = pathsPayload.columns.indexOf("slug");
+  const dCol = pathsPayload.columns.indexOf("d");
+  const bboxCol = pathsPayload.columns.indexOf("bbox");
   // Dedicated layers, in paint order: locality fills/highlights first,
   // region labels last so label text is never covered by a polygon.
   // Selection raises a path only within localityLayer (see
@@ -397,16 +396,12 @@ function renderMap(features) {
   labelLayer.classList.add("region-label-layer");
   labelLayer.setAttribute("aria-hidden", "true");
   const fragment = document.createDocumentFragment();
-  for (const feature of features) {
-    const loc = byFips.get(feature.properties.geoid);
+  for (const row of pathsPayload.rows) {
+    const loc = bySlug.get(row[slugCol]);
     if (!loc) continue;
+    bboxBySlug.set(loc.slug, row[bboxCol]);
     const path = document.createElementNS(SVG_NS, "path");
-    path.setAttribute(
-      "d",
-      geometryRings(feature.geometry)
-        .map((ring) => ringPath(ring, scale, offsetX, offsetY))
-        .join(" ")
-    );
+    path.setAttribute("d", row[dCol]);
     path.setAttribute("fill", `var(--${RATE_CLASSES[loc.combined_rate.toFixed(1)]})`);
     path.setAttribute("fill-rule", "evenodd");
     path.classList.add("locality");
@@ -461,18 +456,23 @@ function renderMap(features) {
   localityLayer.appendChild(fragment);
   svg.appendChild(localityLayer);
 
-  // Region labels at the centroid of each region's locality bbox centers.
+  // Region bounds (for chip zoom) and labels at each region's
+  // union-bbox center.
+  regionBounds = {};
+  for (const loc of localities) {
+    const bbox = bboxBySlug.get(loc.slug);
+    if (!bbox) continue;
+    regionBounds[loc.region] = regionBounds[loc.region]
+      ? unionBounds([regionBounds[loc.region], bbox])
+      : bbox;
+  }
   const labelRegions = ["northern-virginia", "central-virginia", "hampton-roads", "historic-triangle"];
   for (const region of labelRegions) {
-    const members = features.filter(
-      (f) => byFips.get(f.properties.geoid)?.region === region
-    );
-    if (!members.length) continue;
-    const b = projectedBounds(members);
-    const [cx, cy] = [(b.minX + b.maxX) / 2, (b.minY + b.maxY) / 2];
+    const b = regionBounds[region];
+    if (!b) continue;
     const text = document.createElementNS(SVG_NS, "text");
-    text.setAttribute("x", (cx * scale + offsetX).toFixed(1));
-    text.setAttribute("y", (cy * scale + offsetY).toFixed(1));
+    text.setAttribute("x", ((b[0] + b[2]) / 2).toFixed(1));
+    text.setAttribute("y", ((b[1] + b[3]) / 2).toFixed(1));
     text.setAttribute("text-anchor", "middle");
     text.classList.add("region-label");
     text.textContent = REGION_LABELS[region];
@@ -735,7 +735,7 @@ function renderReceived(loc) {
 function renderHistoryModal(loc) {
   document.getElementById("history-modal-title").textContent =
     `${loc.locality} — history & how this works`;
-  const entry = distributionsBySlug && distributionsBySlug[loc.slug];
+  const entry = tableEntry(distributionsTable, loc);
   if (!entry || !Array.isArray(entry.years) || entry.years.length === 0) {
     document.getElementById("received-history").innerHTML = "";
     renderHistoryChart(loc, []);
@@ -808,7 +808,7 @@ function formatFte(value) {
 }
 
 function schoolEntry(loc) {
-  return schoolsBySlug && schoolsBySlug[loc.slug];
+  return tableEntry(schoolsTable, loc);
 }
 
 function renderSchools(loc) {
@@ -830,7 +830,7 @@ function renderSchools(loc) {
 }
 
 function latestEducationReturn(loc) {
-  const entry = distributionsBySlug && distributionsBySlug[loc.slug];
+  const entry = tableEntry(distributionsTable, loc);
   if (!entry || !entry.years.length) return null;
   const years = [...entry.years].sort((a, b) => a.fiscal_year - b.fiscal_year);
   return years[years.length - 1];
@@ -1044,7 +1044,7 @@ const LOCAL_GOV_SPEND_LABELS = [
 ];
 
 function localGovEntry(loc) {
-  return localGovBySlug && localGovBySlug[loc.slug];
+  return tableEntry(localGovTable, loc);
 }
 
 function renderLocalGov(loc) {
@@ -1071,7 +1071,7 @@ function renderLocalGov(loc) {
 }
 
 function localOptionForYear(loc, fiscalYear) {
-  const entry = distributionsBySlug && distributionsBySlug[loc.slug];
+  const entry = tableEntry(distributionsTable, loc);
   if (!entry || !entry.years.length) return null;
   const years = [...entry.years].sort((a, b) => a.fiscal_year - b.fiscal_year);
   return years.find((year) => year.fiscal_year === fiscalYear) ||
@@ -1234,7 +1234,7 @@ function escapeHtml(value) {
 }
 
 function transportationEntry(loc) {
-  return transportationBySlug && transportationBySlug[loc.slug];
+  return tableEntry(transportationTable, loc);
 }
 
 function renderTransportation(loc) {
@@ -1370,7 +1370,7 @@ function renderTransportationModal(loc, entry) {
    the base the 1% was charged on. Per-resident uses the APA
    FY2025 population; not-reported localities show it unavailable. */
 function taxableSalesEntry(loc) {
-  return taxableSalesBySlug && taxableSalesBySlug[loc.slug];
+  return tableEntry(taxableSalesTable, loc);
 }
 
 function renderTaxableSales(loc) {
@@ -2243,8 +2243,8 @@ function setRegion(region, { zoom = true, announce = false } = {}) {
   if (region === "all" || region === "general") {
     view = { ...fullView };
     applyView();
-  } else if (featuresByRegion[region]) {
-    zoomToBounds(projectedBounds(featuresByRegion[region]), 0.18);
+  } else if (regionBounds[region]) {
+    zoomToBounds(regionBounds[region], 0.18);
   }
 }
 
@@ -2285,8 +2285,10 @@ async function renderFiscalHistory() {
   } catch {
     return;
   }
-  const years = payload.fiscal_years;
-  if (!Array.isArray(years) || years.length === 0) return;
+  if (!isTable(payload.fiscal_years) || payload.fiscal_years.rows.length === 0) {
+    return;
+  }
+  const years = materializeAll(payload.fiscal_years);
   const latest = years[years.length - 1];
   const prior = years.slice(0, -1);
   document.querySelectorAll("[data-fiscal-amount]").forEach((el) => {
@@ -2708,15 +2710,15 @@ function initCompare() {
 
 
 async function init() {
-  let ratesPayload, geojson, summaryPayload;
+  let ratesPayload, pathsPayload, summaryPayload;
   try {
-    [ratesPayload, geojson, summaryPayload] = await Promise.all([
+    [ratesPayload, pathsPayload, summaryPayload] = await Promise.all([
       fetch("data/rates.json").then((r) => {
         if (!r.ok) throw new Error(`rates.json ${r.status}`);
         return r.json();
       }),
-      fetch("data/virginia-localities.geojson").then((r) => {
-        if (!r.ok) throw new Error(`geojson ${r.status}`);
+      fetch("data/map_paths.json").then((r) => {
+        if (!r.ok) throw new Error(`map_paths.json ${r.status}`);
         return r.json();
       }),
       // Compact counters only; a failure hides the counter blocks
@@ -2732,9 +2734,10 @@ async function init() {
     return;
   }
 
-  localities = ratesPayload.localities;
+  localities = materializeAll(ratesPayload.localities);
   bySlug = new Map(localities.map((loc) => [loc.slug, loc]));
-  summaryBySlug = summaryPayload?.localities ?? null;
+  summaryTable = summaryPayload?.localities
+    ? indexTable(summaryPayload.localities) : null;
 
   // Fiscal cards are below the fold with guard-tested static
   // fallback figures; refresh them when the browser is idle.
@@ -2744,7 +2747,7 @@ async function init() {
     setTimeout(renderFiscalHistory, 1000);
   }
   renderLegend();
-  renderMap(geojson.features);
+  renderMap(pathsPayload);
   renderIndex();
 
   initCombobox();
@@ -2759,12 +2762,6 @@ async function init() {
     if (loc) selectLocality(loc.slug, { focusDetail: true });
   });
 
-  const byFips = new Map(localities.map((loc) => [loc.fips, loc]));
-  featuresByRegion = {};
-  for (const feature of geojson.features) {
-    const region = byFips.get(feature.properties.geoid)?.region;
-    if (region) (featuresByRegion[region] ||= []).push(feature);
-  }
   document.querySelectorAll(".region-chips .chip").forEach((chip) =>
     chip.addEventListener("click", () =>
       setRegion(chip.dataset.region, { announce: true }))

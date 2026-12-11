@@ -525,6 +525,7 @@ def test_fiscal_fallback_matches_csv_and_json():
 
     sys.path.insert(0, str(REPO_ROOT / "tools"))
     from fiscal_data import format_billions, load_fiscal_rows
+    from web_format import decode_payload
 
     fiscal = load_fiscal_rows()
     latest, prior = fiscal[-1], fiscal[:-1]
@@ -552,9 +553,9 @@ def test_fiscal_fallback_matches_csv_and_json():
     ]
     expected_totals = f"{', '.join(parts[:-1])}, and {parts[-1]}"
     assert re.sub(r"\s+", " ", totals.group(1)).strip() == expected_totals
-    payload = json.loads(
+    payload = decode_payload(json.loads(
         (REPO_ROOT / "data" / "fiscal_history.json").read_text(encoding="utf-8")
-    )
+    ))
     assert payload["fiscal_years"][-1]["total"] == latest["total"]
     assert "data/fiscal_history.json" in APP_JS
     assert "renderFiscalHistory" in APP_JS
@@ -932,8 +933,8 @@ def test_review_accessibility_and_polish():
     assert ".detail-actions { order: 3; }" in mobile
     assert ".detail-context { order: 4; }" in mobile
     # Cache-bust bumped with the markup/JS/CSS changes.
-    assert "style.css?v=20261210m" in INDEX
-    assert "app.js?v=20261210m" in INDEX
+    assert "style.css?v=20261211a" in INDEX
+    assert "app.js?v=20261211a" in INDEX
 
 
 def test_performance_lazy_layers():
@@ -944,7 +945,10 @@ def test_performance_lazy_layers():
     # lag. Guard the shape so it cannot regress silently.
     assert "data/detail_summary.json" in APP_JS
     assert 'rel="preload" href="data/rates.json"' in INDEX
-    assert 'rel="preload" href="data/virginia-localities.geojson"' in INDEX
+    assert 'rel="preload" href="data/map_paths.json"' in INDEX
+    # The GeoJSON is the canonical download, not a load-set fetch.
+    assert 'rel="preload" href="data/virginia-localities.geojson"' not in INDEX
+    assert "data/virginia-localities.geojson" not in APP_JS
     assert 'rel="preload" href="data/detail_summary.json"' in INDEX
     init = APP_JS.split("async function init()")[1].split("renderLegend()")[0]
     for eager in ("loadDistributions()", "loadSchools()",
@@ -1029,9 +1033,14 @@ def test_history_sparkline():
     assert "history-legend" in APP_JS
     assert "--spark-education" in STYLE and "--spark-local" in STYLE
     assert ".spark-area" in STYLE
-    summary = json.loads(
+    import sys
+
+    sys.path.insert(0, str(REPO_ROOT / "tools"))
+    from web_format import decode_payload
+
+    summary = decode_payload(json.loads(
         (REPO_ROOT / "data" / "detail_summary.json").read_text(encoding="utf-8")
-    )
+    ))
     assert "yearly_totals" in summary["description"]
     for entry in summary["localities"].values():
         received = entry["received"]

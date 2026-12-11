@@ -36,11 +36,11 @@
     } catch (e) { /* storage unavailable: Auto still applies */ }
   })();
 </script>
-<link rel="stylesheet" href="assets/style.css?v=20261210m">
+<link rel="stylesheet" href="assets/style.css?v=20261211a">
 <!-- Map-critical data starts downloading with the page instead of
      after app.js parses; full layer datasets stay lazy (dialogs). -->
 <link rel="preload" href="data/rates.json" as="fetch" crossorigin="anonymous">
-<link rel="preload" href="data/virginia-localities.geojson" as="fetch" crossorigin="anonymous">
+<link rel="preload" href="data/map_paths.json" as="fetch" crossorigin="anonymous">
 <link rel="preload" href="data/detail_summary.json" as="fetch" crossorigin="anonymous">
 </head>
 <body>
@@ -797,7 +797,11 @@
         simplified for web display. Census TIGER/Line products are not
         copyrighted and are free to use with acknowledgment to the Census
         Bureau as the source. Boundaries are for statistical purposes and are
-        not legal land descriptions.</li>
+        not legal land descriptions. Dataset:
+        <a href="data/virginia-localities.geojson">virginia-localities.geojson</a>
+        (the map itself draws precomputed paths generated from it).
+        The CSV/GeoJSON files are the canonical downloads; the JSON
+        files are generated columnar copies for the website.</li>
       <li>Exact-address lookup: Virginia Tax,
         <a href="https://www.tax.virginia.gov/sales-tax-rate-and-locality-code-lookup" target="_blank" rel="noopener noreferrer">Sales
         Tax Rate and Locality Code Lookup</a>.</li>
@@ -927,6 +931,6 @@
   </div>
 </div>
 
-<script src="assets/app.js?v=20261210m" defer></script>
+<script src="assets/app.js?v=20261211a" defer></script>
 </body>
 </html>

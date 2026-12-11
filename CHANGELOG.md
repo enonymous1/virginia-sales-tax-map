@@ -8,6 +8,21 @@ this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- Data-format pass (measured, gzip): the map now draws precomputed
+  SVG paths (`data/map_paths.json`, relative deltas at the same
+  1-decimal precision the runtime Albers projection produced;
+  80.2 KB -> 35.0 KB) instead of fetching/projecting the boundary
+  GeoJSON, and every generated website JSON is columnar
+  (`{columns, rows}` + string dictionaries, floats rounded to
+  cents, minified; schools division flattened into columns) with
+  the JS materializing only the selected locality's row. Canonical
+  CSVs and GeoJSON remain the human-readable open-data downloads;
+  generated files are sync-guard-tested against them. First load
+  ~159 KB -> ~112 KB gzip (payload budget tightened 170 -> 118 KB);
+  lazy layers ~157 KB -> ~123 KB if every dialog is opened.
+  Binary/database formats (MsgPack/CBOR/SQLite/Parquet) were
+  measured and rejected at 133 rows: decoder cost exceeds savings.
+
 - Performance pass (measured before/after, headless Chromium,
   gzip): the four full layer datasets (~140 KB gzip together) no
   longer load on every page view -- detail-card counters come from
@@ -49,7 +64,7 @@ this project adheres to [Semantic Versioning](https://semver.org/).
   `data/rates.csv` checked_at everywhere it appears and stay under
   120 days old (quarterly human re-verification even when the
   weekly checker sees no change), and the first-load payload must
-  stay within 170 KB gzip with the full layer datasets kept out of
+  stay within 118 KB gzip (tightened after the data-format pass) with the full layer datasets kept out of
   the eager load path.
 
 - Taxable-sales panel: reported taxable sales by locality

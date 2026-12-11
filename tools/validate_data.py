@@ -36,6 +36,8 @@ Checks (also covered by tests/test_data.py):
     taxable_sales.json is in sync
   * detail_summary.json (compact detail-card counters) is in sync
     with the canonical layer CSVs
+  * map_paths.json (precomputed SVG paths) is in sync with the
+    canonical boundary GeoJSON
   * source_metadata.json recorded vintages match the school,
     local-government, and transportation datasets (the monthly
     data-refresh watcher compares live sources against it)
@@ -74,6 +76,7 @@ from local_gov_data import (  # noqa: E402
     load_local_gov_rows,
     render_local_gov_json,
 )
+from map_paths import MAP_PATHS_JSON_PATH, render_map_paths_json  # noqa: E402
 from school_data import (  # noqa: E402
     BLS_OEWS_URL,
     BLS_OEWS_VINTAGE,
@@ -170,6 +173,13 @@ def validate() -> list[str]:
 
     if not JSON_PATH.exists() or JSON_PATH.read_text(encoding="utf-8") != render_json(rows):
         errors.append("data/rates.json is stale; run python3 tools/build_data.py")
+    map_paths = render_map_paths_json({row["fips"]: row["slug"] for row in rows})
+    if not MAP_PATHS_JSON_PATH.exists() or MAP_PATHS_JSON_PATH.read_text(
+        encoding="utf-8"
+    ) != map_paths:
+        errors.append(
+            "data/map_paths.json is stale; run python3 tools/build_data.py"
+        )
 
     errors.extend(_validate_fiscal(rows))
     errors.extend(_validate_local_gov(rows))

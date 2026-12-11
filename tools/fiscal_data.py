@@ -18,9 +18,10 @@ return to localities, so the unrestricted share is a subtraction).
 from __future__ import annotations
 
 import csv
-import json
 from decimal import Decimal
 from pathlib import Path
+
+from web_format import render_web_json
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 FISCAL_CSV_PATH = REPO_ROOT / "data" / "fiscal_history.csv"
@@ -147,7 +148,7 @@ def render_fiscal_json(rows: list[dict]) -> str:
         "source_url": "https://www.tax.virginia.gov/annual-reports",
         "fiscal_years": years,
     }
-    return json.dumps(payload, indent=2) + "\n"
+    return render_web_json(payload)
 
 
 def render_locality_json(rows: list[dict]) -> str:
@@ -177,4 +178,4 @@ def render_locality_json(rows: list[dict]) -> str:
         "source_url": "https://www.tax.virginia.gov/annual-reports",
         "localities": dict(sorted(localities.items())),
     }
-    return json.dumps(payload, indent=2) + "\n"
+    return render_web_json(payload)

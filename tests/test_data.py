@@ -27,6 +27,7 @@ from local_gov_data import (  # noqa: E402
     load_local_gov_rows,
     render_local_gov_json,
 )
+from map_paths import render_map_paths_json  # noqa: E402
 from school_data import (  # noqa: E402
     BLS_OEWS_VINTAGE,
     EXPECTED_RELATIONSHIPS,
@@ -58,6 +59,7 @@ from transportation_data import (  # noqa: E402
     slug_for_jurisdiction,
 )
 from validate_data import validate  # noqa: E402
+from web_format import decode_payload, encode_payload  # noqa: E402
 
 ROWS = load_rows()
 BY_SLUG = {row["slug"]: row for row in ROWS}
@@ -198,7 +200,7 @@ def test_fiscal_known_figures():
 def test_fiscal_json_in_sync():
     current = (REPO_ROOT / "data" / "fiscal_history.json").read_text(encoding="utf-8")
     assert current == render_fiscal_json(FISCAL)
-    payload = json.loads(current)
+    payload = decode_payload(json.loads(current))
     assert [y["fiscal_year"] for y in payload["fiscal_years"]] == [
         2021,
         2022,
@@ -229,7 +231,7 @@ def test_locality_distributions_json_matches_csv():
         encoding="utf-8"
     )
     assert current == render_locality_json(LOCALITY_DISTRIBUTIONS)
-    payload = json.loads(current)
+    payload = decode_payload(json.loads(current))
     assert set(payload["localities"]) == set(BY_SLUG)
     csv_by_slug_year = {
         (row["slug"], row["fiscal_year"]): row
@@ -307,7 +309,7 @@ def test_school_json_matches_csvs():
         encoding="utf-8"
     )
     assert current == render_school_json(DIVISIONS, CROSSWALK)
-    payload = json.loads(current)
+    payload = decode_payload(json.loads(current))
     assert set(payload["localities"]) == set(BY_SLUG)
     assert payload["fiscal_year"] == 2025
     # Payroll wage tiers ship in the payload so the site and the
@@ -417,7 +419,7 @@ def test_local_gov_json_matches_csv():
         encoding="utf-8"
     )
     assert current == render_local_gov_json(LOCAL_GOV)
-    payload = json.loads(current)
+    payload = decode_payload(json.loads(current))
     assert set(payload["localities"]) == set(BY_SLUG)
     assert payload["fiscal_year"] == 2025
 
@@ -534,7 +536,7 @@ def test_transportation_json_matches_csvs():
     assert current == render_transportation_json(
         TRANSPORTATION, TRANSPORTATION_TOP
     )
-    payload = json.loads(current)
+    payload = decode_payload(json.loads(current))
     assert set(payload["localities"]) == set(BY_SLUG)
     assert (payload["syip_first_year"], payload["syip_last_year"]) == (
         2027,
@@ -558,7 +560,7 @@ def test_detail_summary_json_matches_csvs():
         load_taxable_sales_rows(),
     )
     assert current == rendered
-    payload = json.loads(current)
+    payload = decode_payload(json.loads(current))
     assert len(payload["localities"]) == 133
     spotsylvania = payload["localities"]["spotsylvania-county"]
     assert spotsylvania["received"][0] == 2025
@@ -619,7 +621,7 @@ def test_taxable_sales_json_matches_csvs():
         encoding="utf-8"
     )
     assert current == render_taxable_sales_json(TAXABLE, TAXABLE_CATEGORIES)
-    payload = json.loads(current)
+    payload = decode_payload(json.loads(current))
     assert set(payload["localities"]) == set(BY_SLUG)
     assert (payload["first_year"], payload["latest_year"]) == (2022, 2025)
     entry = payload["localities"]["spotsylvania-county"]
@@ -628,3 +630,75 @@ def test_taxable_sales_json_matches_csvs():
     # Honesty caveat travels with the payload.
     assert "do not" in payload["description"]
     assert "multiply out" in payload["description"]
+
+
+def test_web_format_round_trip():
+    # Columnar encoding must be lossless (modulo 2dp float rounding):
+    # keyed localities, dotted division columns, nested year tables,
+    # string dictionaries, nulls, and plain metadata (payroll_wages
+    # shape must survive untouched -- the dialog reads roles as a list).
+    payload = {
+        "description": "synthetic",
+        "payroll_wages": {"roles": [{"role": "aides", "wage": 40960}]},
+        "localities": {
+            f"slug-{i}": {
+                "locality": f"Place {i}",
+                "region": "general" if i % 2 else "hampton-roads",
+                "note": None if i % 3 else "shared note text here",
+                "division": {"adm": 100.005 + i, "schools": i},
+                "years": [{"year": 2024, "amount": 1.005},
+                          {"year": 2025, "amount": 2.5}],
+            }
+            for i in range(12)
+        },
+    }
+    encoded = encode_payload(payload)
+    table = encoded["localities"]
+    assert table["columns"][0] == "slug"
+    assert "division.adm" in table["columns"]
+    assert table["dict"]  # repeated region/note strings dictionary-coded
+    decoded = decode_payload(encoded)
+    assert decoded["payroll_wages"] == payload["payroll_wages"]
+    assert set(decoded["localities"]) == set(payload["localities"])
+    entry = decoded["localities"]["slug-4"]
+    assert entry["region"] == "hampton-roads"
+    assert entry["division"] == {"adm": 104.0, "schools": 4}
+    assert entry["years"][1] == {"year": 2025, "amount": 2.5}
+    assert "slug" not in entry  # inserted key dropped on decode
+
+
+def test_generated_web_json_minified_columnar():
+    # Every generated website JSON is one minified line with a
+    # columnar table; canonical CSV/GeoJSON stay human-readable.
+    for name in (
+        "rates.json", "detail_summary.json", "fiscal_history.json",
+        "locality_distributions.json", "local_government.json",
+        "school_context.json", "taxable_sales.json",
+        "transportation_projects.json", "map_paths.json",
+    ):
+        text = (REPO_ROOT / "data" / name).read_text(encoding="utf-8")
+        assert text.count("\n") == 1 and text.endswith("\n"), name
+        payload = json.loads(text)
+        table = payload.get("localities") or payload.get("fiscal_years") or payload
+        assert isinstance(table["columns"], list), name
+        assert isinstance(table["rows"], list), name
+
+
+def test_map_paths_in_sync_with_geojson():
+    # Precomputed paths regenerate exactly from the canonical
+    # GeoJSON + rates slugs; drift fails here and in validate_data.
+    current = (REPO_ROOT / "data" / "map_paths.json").read_text(encoding="utf-8")
+    rendered = render_map_paths_json(
+        {row["fips"]: row["slug"] for row in ROWS}
+    )
+    assert current == rendered
+    payload = json.loads(current)
+    assert payload["view_box"] == [960, 510]
+    assert payload["columns"] == ["slug", "d", "bbox"]
+    assert len(payload["rows"]) == 133
+    assert {row[0] for row in payload["rows"]} == set(BY_SLUG)
+    for slug, d, bbox in payload["rows"]:
+        assert d.startswith("M") and d.endswith("Z"), slug
+        min_x, min_y, max_x, max_y = bbox
+        assert 0 <= min_x < max_x <= 960, slug
+        assert 0 <= min_y < max_y <= 510, slug

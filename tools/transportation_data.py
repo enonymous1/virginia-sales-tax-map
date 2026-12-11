@@ -61,8 +61,9 @@ cannot be separated out.
 from __future__ import annotations
 
 import csv
-import json
 from pathlib import Path
+
+from web_format import render_web_json
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 TRANSPORTATION_CSV_PATH = REPO_ROOT / "data" / "transportation_projects.csv"
@@ -328,4 +329,4 @@ def render_transportation_json(rows: list[dict], top_rows: list[dict]) -> str:
         "top_projects_per_locality": TOP_PROJECTS_PER_LOCALITY,
         "localities": localities,
     }
-    return json.dumps(payload, indent=2) + "\n"
+    return render_web_json(payload)

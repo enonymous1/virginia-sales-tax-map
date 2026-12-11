@@ -20,8 +20,9 @@ return in the division's actual spending proportions and says so.
 from __future__ import annotations
 
 import csv
-import json
 from pathlib import Path
+
+from web_format import render_web_json
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 DIVISIONS_CSV_PATH = REPO_ROOT / "data" / "school_divisions.csv"
@@ -305,4 +306,4 @@ def render_school_json(divisions: list[dict], crosswalk: list[dict]) -> str:
         },
         "localities": dict(sorted(localities.items())),
     }
-    return json.dumps(payload, indent=2) + "\n"
+    return render_web_json(payload)

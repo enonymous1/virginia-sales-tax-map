@@ -28,8 +28,9 @@ two layers must not be added together, and neither is the state
 from __future__ import annotations
 
 import csv
-import json
 from pathlib import Path
+
+from web_format import render_web_json
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 LOCAL_GOV_CSV_PATH = REPO_ROOT / "data" / "local_government.csv"
@@ -130,4 +131,4 @@ def render_local_gov_json(rows: list[dict]) -> str:
         "fiscal_year": rows[0]["fiscal_year"],
         "localities": {row["slug"]: row for row in sorted(rows, key=lambda r: r["slug"])},
     }
-    return json.dumps(payload, indent=2) + "\n"
+    return render_web_json(payload)

@@ -150,9 +150,18 @@ xychart-beta
 | [`data/taxable_sales.csv`](data/taxable_sales.csv) | Reported taxable sales per locality, CY2022–CY2025, with dealers and rank of 133 (Virginia Tax annual workbooks via data.virginia.gov; dealer-reported, does not reconcile with local-option distributions — see dialog caveat) |
 | [`data/taxable_sales_top_categories.csv`](data/taxable_sales_top_categories.csv) | Eight largest dealer NAICS business classifications per locality, CY2025 (1,064 rows) |
 | [`data/taxable_sales.json`](data/taxable_sales.json) | Generated from the taxable-sales CSVs for the taxable-sales dialog, loaded lazily on open (do not hand-edit) |
-| [`data/virginia-localities.geojson`](data/virginia-localities.geojson) | Simplified locality boundaries, joined to rates on FIPS/GEOID |
+| [`data/virginia-localities.geojson`](data/virginia-localities.geojson) | Canonical simplified locality boundaries (download; joined to rates on FIPS/GEOID) |
+| [`data/map_paths.json`](data/map_paths.json) | Generated precomputed SVG paths + bounding boxes the map actually draws, derived from the GeoJSON (do not hand-edit) |
 | [`data/detail_summary.json`](data/detail_summary.json) | Generated compact detail-card counters for all 133 localities (latest received dollars, school/local-government/transportation/taxable-sales lines); the full layer JSONs below load lazily when a dialog opens (do not hand-edit) |
 | [`data/source_metadata.json`](data/source_metadata.json) | Recorded vintages of the annual context layers (schools, local government, transportation, taxable sales); the monthly data watcher diffs live sources against it |
+
+The CSVs and GeoJSON are the canonical open-data downloads. The
+generated JSON the website fetches is columnar (`{columns, rows}`
+tables with string dictionaries, minified; `tools/web_format.py`)
+and the map draws precomputed SVG paths instead of projecting the
+GeoJSON in the browser — same figures and geometry, ~112 KB gzip
+first load instead of ~159 KB. Generated files carry a `format`
+note and are guard-tested against the canonical sources.
 
 Dollar figures are from Virginia Tax annual reports FY2021–FY2025
 (Tables 4.1/4.3); the state-split cards show the five-year history.
@@ -189,7 +198,7 @@ flowchart LR
     end
     subgraph data["data/"]
         CSV["Canonical CSVs<br/>+ source_metadata.json"]
-        JSON["Generated JSON<br/>+ GeoJSON"]
+        JSON["Generated columnar JSON<br/>+ map paths (GeoJSON canonical)"]
     end
     SITE["Static site<br/>index.html + assets/"]
     PAGES["GitHub Pages<br/>validate → build → deploy"]
@@ -251,7 +260,7 @@ remainder), checker parsers against synthetic fixtures, and
 site-shape rules (theme picker, external links in new tabs, no
 analytics or external assets, split Pages jobs), the visible
 "Rates checked" date matching `data/rates.csv` and staying under
-120 days old, and a 170 KB gzip budget for the first-load payload
+120 days old, and a 118 KB gzip budget for the first-load payload
 with the full layer datasets kept lazy.
 
 A weekly GitHub Actions workflow watches Virginia Tax's published rate

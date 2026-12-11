@@ -1,21 +1,22 @@
 #!/usr/bin/env python3
-"""Generate the website JSON datasets from the canonical CSVs.
+"""Generate the website JSON datasets from the canonical sources.
 
-rates.csv and fiscal_history.csv are the hand-verified sources of truth
-(see docs/updating-rates.md and docs/updating-fiscal-data.md). The JSON
-files are generated for the website and must never be edited by hand;
-CI fails if they drift apart.
+The CSVs and the boundary GeoJSON are the hand-verified sources of
+truth (see docs/updating-rates.md and docs/updating-fiscal-data.md).
+The JSON files are generated for the website -- columnar/minified
+tabular data (tools/web_format.py) and precomputed SVG map paths
+(tools/map_paths.py) -- and must never be edited by hand; CI fails
+if they drift apart.
 
 Usage:
-    python3 tools/build_data.py           # rewrite data/rates.json
-    python3 tools/build_data.py --check   # fail if rates.json is stale
+    python3 tools/build_data.py           # rewrite generated JSON
+    python3 tools/build_data.py --check   # fail if generated JSON is stale
 """
 
 from __future__ import annotations
 
 import argparse
 import csv
-import json
 import sys
 from pathlib import Path
 
@@ -37,6 +38,7 @@ from local_gov_data import (  # noqa: E402
     load_local_gov_rows,
     render_local_gov_json,
 )
+from map_paths import MAP_PATHS_JSON_PATH, render_map_paths_json  # noqa: E402
 from school_data import (  # noqa: E402
     SCHOOL_JSON_PATH,
     load_crosswalk_rows,
@@ -55,6 +57,7 @@ from transportation_data import (  # noqa: E402
     load_transportation_rows,
     render_transportation_json,
 )
+from web_format import render_web_json  # noqa: E402
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 CSV_PATH = REPO_ROOT / "data" / "rates.csv"
@@ -91,7 +94,7 @@ def render_json(rows: list[dict]) -> str:
         "checked_at": max(row["checked_at"] for row in rows),
         "localities": rows,
     }
-    return json.dumps(payload, indent=2) + "\n"
+    return render_web_json(payload)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -105,8 +108,16 @@ def main(argv: list[str] | None = None) -> int:
     local_gov_rows = load_local_gov_rows()
     transportation_rows = load_transportation_rows()
     taxable_sales_rows = load_taxable_sales_rows()
+    rate_rows = load_rows()
     outputs = [
-        (JSON_PATH, render_json(load_rows()), "data/rates.csv"),
+        (JSON_PATH, render_json(rate_rows), "data/rates.csv"),
+        (
+            MAP_PATHS_JSON_PATH,
+            render_map_paths_json(
+                {row["fips"]: row["slug"] for row in rate_rows}
+            ),
+            "data/virginia-localities.geojson",
+        ),
         (
             SUMMARY_JSON_PATH,
             render_detail_summary_json(
