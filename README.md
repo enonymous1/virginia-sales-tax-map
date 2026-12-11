@@ -11,11 +11,13 @@ and definitions for every locality.
 
 **Live demo:** https://enonymous1.github.io/virginia-sales-tax-map/
 
-![Virginia Sales Tax Map, desktop dark theme](screenshots/desktop-dark.png)
+![Virginia Sales Tax Map, desktop dark theme, Spotsylvania County selected with its detail strip](screenshots/desktop-dark.png)
 
-| Desktop light | Mobile dark |
-| --- | --- |
-| ![Desktop light theme](screenshots/desktop-light.png) | ![Mobile dark theme](screenshots/mobile-dark.png) |
+![Desktop light theme, Spotsylvania County selected](screenshots/desktop-light.png)
+
+<p align="center">
+  <img src="screenshots/mobile-dark-light.png" alt="Mobile dark theme (left) and mobile light theme (right), side by side" width="640">
+</p>
 
 ## Why
 
@@ -25,49 +27,87 @@ but there was no clean statewide view of how the four combined rates —
 **5.3%** (94 localities), **6.0%** (28), **6.3%** (8), and **7.0%** (3) —
 are distributed, or how each one is built from state, local, regional,
 and additional components. This map fills that gap, with the underlying
-dataset published alongside it.
+dataset published alongside it — and then follows the money: what each
+locality received, what its schools and local government spend, and
+which transportation projects are programmed there.
+
+```mermaid
+xychart-beta
+    title "Localities by combined general rate"
+    x-axis ["5.3%", "6.0%", "6.3%", "7.0%"]
+    y-axis "Localities" 0 --> 100
+    bar [94, 28, 8, 3]
+```
 
 ## Features
 
 - Choropleth of every county and independent city from Census Bureau
   cartographic boundaries (shoreline-clipped, so Chesapeake Bay and the
-  Eastern Shore render correctly), simplified for the web.
-- Legend with tier counts; region chips (Northern Virginia, Central
-  Virginia, Hampton Roads, Historic Triangle, additional-local-tax
-  localities) that highlight and zoom.
-- Hover tooltips; click/tap/keyboard selection; pan and zoom so tiny
-  independent cities stay reachable; name search and a filterable A–Z
-  index of all 133 localities.
-- Detail panel with stacked component breakdown, tax on a $100 purchase,
-  the 1% grocery/hygiene rate, shareable `?locality=spotsylvania-county`
-  deep links, and a "What [locality] received" section: FY2025 education
-  return + local option, with FY2021–FY2024 history in a dialog
-  (Virginia Tax annual report Table 4.3), school counters with a
-  "Schools & spending" dialog (VDOE FY2025), a local-government
-  line with a "Local government" dialog (APA Comparative Report
-  FY2025 amended: revenue by source, spending mix by function, and
-  an illustrative, pooled-not-earmarked allocation of the
-  local-option 1%), and a transportation line with a
-  "Transportation projects" dialog (VDOT Six-Year Improvement
-  Program FY2027–FY2032: projects assigned to the locality,
-  programmed allocations, and the eight largest projects — a
-  plan funded from pooled sources, not actuals and not paid by
-  the locality's sales tax), and a "Follow $100" dialog tracing
-  the tax on a $100 purchase through its components to their
-  destinations (Sankey-style diagram plus a text table;
-  statutory splits exact, pooled destinations illustrative).
+  Eastern Shore render correctly), simplified for the web. Legend with
+  tier counts; highlight chips (Northern Virginia, Central Virginia,
+  Hampton Roads, Historic Triangle, additional-local-tax localities,
+  general rate) that dim the rest, zoom, and announce the count.
+- Find a locality three ways, kept in sync: click/tap the map, a
+  custom search combobox (filter-as-you-type with rate chips, clear
+  button, full keyboard support), or the collapsible, filterable A–Z
+  index of all 133 localities. Shareable
+  `?locality=spotsylvania-county` deep links (a bad slug shows a
+  notice instead of failing silently).
+- Map navigation that does not trap the page: plain wheel and
+  one-finger touch scroll past it; Ctrl/Cmd+wheel, pinch, drag, and
+  the +/− buttons pan and zoom, so tiny independent cities stay
+  reachable.
+- A horizontal detail strip under the map for the selected locality:
+  stacked rate-component breakdown, tax on a $100 purchase, the 1%
+  grocery/hygiene rate, "What [locality] received" (FY2025 education
+  return + local option, FY2021–FY2025 history dialog; Virginia Tax
+  annual report Table 4.3), and school / local-services /
+  transportation counters. Five dialogs go deeper:
+  - **Schools & spending** (VDOE FY2025 + NCES): counters, per-pupil
+    funding sources, spending by function, an illustrative
+    allocation of the education return, and a payroll estimate —
+    positions × average pay by role, instructional roles at the
+    division's own VDOE Table 19 salaries and
+    transportation/operations trades at BLS OEWS Virginia statewide
+    wages, each row labeled, base pay before benefits, reconciled
+    against total disbursements.
+  - **Local government** (APA Comparative Report FY2025 amended):
+    revenue by source, spending mix by function, and an
+    illustrative, pooled-not-earmarked allocation of the
+    local-option 1% (10 not-yet-reported localities shown as
+    unavailable, never estimated).
+  - **Transportation projects** (VDOT Six-Year Improvement Program
+    FY2027–FY2032): projects assigned to the locality, programmed
+    allocations, and the eight largest projects — a plan funded
+    from pooled sources, not actuals and not paid by the locality's
+    sales tax.
+  - **Follow $100**: the tax on a $100 purchase traced through its
+    components to their destinations (Sankey-style diagram plus a
+    text table; statutory splits exact, pooled destinations
+    illustrative).
+  - **History FY21–25**: five years of received dollars.
 - Plain-language definitions in expandable accordion sections — what
   the tax applies to, who sets and enforces each component, and where
-  the money goes (including the split inside the state 4.3%) — plus
-  scope notes, the 2027 voter-approved local-option caveat, and cited
-  sources. Rate-breakdown components are pill buttons opening an
-  explanation dialog. Longer version:
-  [docs/definitions.md](docs/definitions.md).
-- Light/Dark/Auto theme picker (single icon button — sun/moon/half-circle — with icon + label dropdown) — Auto by
-  default, follows the OS live;
-  the stored value is the mode, not the resolved theme.
-- No analytics, no tracking, no external requests beyond the site's own
-  data files. Vanilla HTML/CSS/JS; Python standard library tooling.
+  the money goes (including the split inside the state 4.3% and
+  FY2021–FY2025 dollar history) — plus scope notes, the 2027
+  voter-approved local-option caveat, and cited sources.
+  Rate-breakdown components are pill buttons opening an explanation
+  dialog. Longer version: [docs/definitions.md](docs/definitions.md).
+- Accessibility as a feature, audited as a first-time visitor:
+  skip links past the map, the map as one tab stop (roving tabindex,
+  arrows/Home/End/PageUp/PageDown, Enter selects), focus that follows
+  selection to the detail heading, live-region announcements, sticky
+  dialog headers with focus trap and return, 40px+ touch targets,
+  reduced-motion support, and rates always in text, never color
+  alone. Axe-core reports 0 violations across desktop/mobile ×
+  dark/light, dialogs included.
+- Light/Dark/Auto theme picker (single icon button —
+  sun/moon/half-circle — with icon + label dropdown, keyboard menu
+  pattern) — Auto by default, follows the OS live; the stored value
+  is the mode, not the resolved theme. Themed scrollbars throughout.
+- No analytics, no tracking, no external requests beyond the site's
+  own data files. Vanilla HTML/CSS/JS; Python standard library
+  tooling.
 
 ## Data
 
@@ -79,7 +119,7 @@ dataset published alongside it.
 | [`data/fiscal_history.json`](data/fiscal_history.json) | Generated from the fiscal CSV for the website's dollar cards (do not hand-edit) |
 | [`data/locality_distributions.csv`](data/locality_distributions.csv) | Per-locality education return + local option distributions, FY2021–FY2025 (133 localities/year) |
 | [`data/locality_distributions.json`](data/locality_distributions.json) | Generated from the distributions CSV for the detail panel's received section (do not hand-edit) |
-| [`data/school_divisions.csv`](data/school_divisions.csv) | FY2025 school-division context: counters, per-pupil funding sources, spending by function (VDOE Superintendent's Annual Report; NCES CCD school counts; VDOE meal eligibility) |
+| [`data/school_divisions.csv`](data/school_divisions.csv) | FY2025 school-division context: counters, per-pupil funding sources, spending by function, positions and average salaries by role for the payroll estimate (VDOE Superintendent's Annual Report incl. full Table 19; NCES CCD school counts; VDOE meal eligibility; BLS OEWS Virginia wages for trades roles) |
 | [`data/locality_schools.csv`](data/locality_schools.csv) | Crosswalk from all 133 localities to the school division serving them, joint divisions explicit |
 | [`data/school_context.json`](data/school_context.json) | Generated from the school CSVs for the detail panel's schools dialog (do not hand-edit) |
 | [`data/local_government.csv`](data/local_government.csv) | FY2025 local-government context for all 133 localities: revenue by source and spending by function incl. capital projects and debt service (APA Comparative Report, FY2025 amended; 10 not-yet-reported localities blank, never estimated) |
@@ -88,6 +128,7 @@ dataset published alongside it.
 | [`data/transportation_top_projects.csv`](data/transportation_top_projects.csv) | Eight largest SYIP projects by current estimate per locality (929 rows; raw 2,802 project rows not committed) |
 | [`data/transportation_projects.json`](data/transportation_projects.json) | Generated from the transportation CSVs for the detail panel's transportation dialog (do not hand-edit) |
 | [`data/virginia-localities.geojson`](data/virginia-localities.geojson) | Simplified locality boundaries, joined to rates on FIPS/GEOID |
+| [`data/source_metadata.json`](data/source_metadata.json) | Recorded vintages of the annual context layers (schools, local government, transportation); the monthly data watcher diffs live sources against it |
 
 Dollar figures are from Virginia Tax annual reports FY2021–FY2025
 (Tables 4.1/4.3); the state-split cards show the five-year history.
@@ -100,6 +141,53 @@ provenance, licensing, and schema: [docs/data-sources.md](docs/data-sources.md).
 > This is an unofficial reference visualization, not tax advice and not
 > affiliated with Virginia Tax or the Census Bureau. Verify the rate for
 > a specific transaction with Virginia Tax's official lookup.
+
+## How it fits together
+
+Canonical CSVs are the source of truth; JSON is generated, never
+hand-edited. Three scheduled checkers watch the upstream sources and
+open a single tracking issue when something moves — they never edit
+figures themselves, so every published number is human-verified.
+
+```mermaid
+flowchart LR
+    subgraph sources["Official sources"]
+        VT["Virginia Tax<br/>rates + annual reports"]
+        VDOE["VDOE / NCES / BLS<br/>schools + payroll"]
+        APA["APA Comparative Report<br/>local government"]
+        VDOT["VDOT SYIP<br/>transportation"]
+        CENSUS["Census cartographic<br/>boundaries"]
+    end
+    subgraph tools["tools/ (Python stdlib)"]
+        BUILD["build_data.py<br/>build_boundaries.py"]
+        VALIDATE["validate_data.py<br/>joins, sums, tiers"]
+    end
+    subgraph data["data/"]
+        CSV["Canonical CSVs<br/>+ source_metadata.json"]
+        JSON["Generated JSON<br/>+ GeoJSON"]
+    end
+    SITE["Static site<br/>index.html + assets/"]
+    PAGES["GitHub Pages<br/>validate → build → deploy"]
+    subgraph checkers["Scheduled checkers (issue-only)"]
+        RATES["Rates: weekly"]
+        FISCAL["Fiscal: monthly Nov–Feb"]
+        ANNUAL["Annual layers: monthly"]
+    end
+    VT --> CSV
+    VDOE --> CSV
+    APA --> CSV
+    VDOT --> CSV
+    CENSUS --> BUILD
+    CSV --> BUILD --> JSON
+    CSV --> VALIDATE
+    JSON --> VALIDATE
+    JSON --> SITE --> PAGES
+    RATES -. "diff vs rates.csv" .-> VT
+    FISCAL -. "new annual report?" .-> VT
+    ANNUAL -. "newer vintage?" .-> VDOE
+    ANNUAL -.-> APA
+    ANNUAL -.-> VDOT
+```
 
 ## Run locally
 
@@ -127,9 +215,14 @@ python -m pytest
 node --check assets/app.js
 ```
 
-The test suite guards the dataset: exactly 133 localities, 95/38
-county/city split, tier counts 94/28/8/3, components summing to the
-combined rate, a 1:1 boundary join, and generated-data sync.
+The test suite guards the dataset and the site: exactly 133
+localities, 95/38 county/city split, tier counts 94/28/8/3,
+components summing to the combined rate, a 1:1 boundary join,
+generated-data sync, fiscal/school/local-government/transportation
+joins and reconciliation (including the payroll estimate's tiers and
+remainder), checker parsers against synthetic fixtures, and
+site-shape rules (theme picker, external links in new tabs, no
+analytics or external assets, split Pages jobs).
 
 A weekly GitHub Actions workflow watches Virginia Tax's published rate
 table for changes (especially the 2027 voter-approved local-option

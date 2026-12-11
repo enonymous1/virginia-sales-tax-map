@@ -6,6 +6,16 @@ this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## 1.1.0 - 2026-12-10
 
+### Changed
+
+- README refresh: fresh real screenshots (desktop dark + light with
+  Spotsylvania County selected and its detail strip visible, mobile
+  dark/light side-by-side composite; manifest updated), a Mermaid
+  rate-tier chart and a sources → tools → datasets → site/checkers
+  flow diagram, and feature/data descriptions brought current
+  (custom combobox, horizontal detail strip, payroll estimate,
+  accessibility pass, source-metadata dataset).
+
 ### Added
 
 - Payroll estimate panel in the Schools & spending dialog:

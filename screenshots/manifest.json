@@ -1,38 +1,46 @@
 {
   "captured_at": "2026-12-10",
-  "tool": "Playwright Chromium headless, real local serve of the repo (tools/serve.py)",
+  "tool": "Playwright Chromium headless, real local serve of the repo (tools/serve.py); mobile composite assembled from the two mobile captures",
   "screenshots": [
     {
       "file": "desktop-dark.png",
-      "viewport": "1440x900",
+      "viewport": "1440x1560 viewport, cropped to 1440x1540",
       "theme": "dark",
       "page": "/?locality=spotsylvania-county",
-      "sha256": "93e288c9332a5b12ca10507a21f2edcde7577bb133070b570816a1c86abc2899",
-      "bytes": 189188
+      "sha256": "5cea8e7ad9650de12eb5ff2c4a153d1cebd1fc105027eca25a2247a119efe71b",
+      "bytes": 288511
     },
     {
       "file": "desktop-light.png",
-      "viewport": "1440x900",
+      "viewport": "1440x1560 viewport, cropped to 1440x1540",
       "theme": "light",
       "page": "/?locality=spotsylvania-county",
-      "sha256": "cbc9a70d74f6d68579befb4061518390b783932f57462bde3bad07c0df6bcddb",
-      "bytes": 176401
+      "sha256": "6e5f61014f9c8142961554888d2c502a30ca847eebe7dd42e30b66070a281cba",
+      "bytes": 272038
     },
     {
       "file": "mobile-dark.png",
       "viewport": "390x844",
       "theme": "dark",
       "page": "/?locality=spotsylvania-county",
-      "sha256": "19b5f234aa575067220c27894758d2e3e13506f92e14e1538c25761e87a92b77",
-      "bytes": 67493
+      "sha256": "427a5c0327497afbc601316b0ed7da44684abb23d519667fafb14228415bf5f8",
+      "bytes": 67552
     },
     {
       "file": "mobile-light.png",
       "viewport": "390x844",
       "theme": "light",
       "page": "/?locality=spotsylvania-county",
-      "sha256": "0ff5a333aa430b77100e4912441b8083432e421c4d1ca833ae22cff0bbca4b41",
-      "bytes": 65847
+      "sha256": "8a57b5da7690730f5e47137fa32b68aa848e04bde38700914785503ce66289a9",
+      "bytes": 65954
+    },
+    {
+      "file": "mobile-dark-light.png",
+      "viewport": "796x844 composite of mobile-dark + mobile-light, 16px gap",
+      "theme": "dark + light",
+      "page": "/?locality=spotsylvania-county",
+      "sha256": "b1b6f694f9865204b56d4bf7ac6d3b09e5b9503878b5671295b6ac47db1f6aef",
+      "bytes": 140740
     }
   ]
 }
