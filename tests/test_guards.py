@@ -1,0 +1,107 @@
+"""Trust/perf guards: rates-checked date sync + load payload budget.
+
+The stale-date guard has two halves. Mismatch always fails: every
+"checked <date>" claim in index.html must equal the newest
+checked_at in data/rates.csv, so the page can never claim a fresher
+check than the dataset records (or lag behind it). Age fails only
+past 120 days: the weekly rate checker already watches for changes,
+but the visible "Rates checked" date is the site's trust signal and
+should be re-verified by a human at least quarterly even when
+nothing changed -- bumping checked_at (after actually re-checking
+Virginia Tax) is the fix, not editing the HTML alone. 120 days is
+long enough that normal work never trips it, short enough that the
+date cannot silently rot for a year.
+"""
+
+import csv
+import gzip
+import re
+from datetime import date, datetime
+from pathlib import Path
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
+
+MAX_CHECKED_AGE_DAYS = 120
+LOAD_BUDGET_GZIP_BYTES = 170 * 1024
+
+# Everything fetched for first paint / map render. The full layer
+# datasets (schools, local government, transportation, taxable
+# sales, distributions) and fiscal history are deliberately absent:
+# they load on dialog open / idle (see assets/app.js LAYERS).
+LOAD_SET = [
+    "index.html",
+    "assets/style.css",
+    "assets/app.js",
+    "data/rates.json",
+    "data/virginia-localities.geojson",
+    "data/detail_summary.json",
+]
+
+LAZY_DATASETS = [
+    "data/locality_distributions.json",
+    "data/school_context.json",
+    "data/local_government.json",
+    "data/transportation_projects.json",
+    "data/taxable_sales.json",
+    "data/fiscal_history.json",
+]
+
+
+def _checked_dates_in_html():
+    html = (REPO_ROOT / "index.html").read_text(encoding="utf-8")
+    found = re.findall(
+        r"[Cc]hecked\s*(?:<strong>)?([A-Z][a-z]+ \d{1,2}, \d{4})", html
+    )
+    return [datetime.strptime(text, "%B %d, %Y").date() for text in found]
+
+
+def _rates_checked_at():
+    with (REPO_ROOT / "data" / "rates.csv").open(
+        newline="", encoding="utf-8"
+    ) as handle:
+        rows = list(csv.DictReader(handle))
+    return max(date.fromisoformat(row["checked_at"]) for row in rows)
+
+
+def test_html_checked_date_matches_rates_csv():
+    html_dates = _checked_dates_in_html()
+    # Freshness line, sources list, and footer all carry the date.
+    assert len(html_dates) >= 3, html_dates
+    assert set(html_dates) == {_rates_checked_at()}
+
+
+def test_rates_checked_date_not_stale():
+    checked = _rates_checked_at()
+    age = (date.today() - checked).days
+    assert age >= 0, f"checked_at {checked} is in the future"
+    assert age <= MAX_CHECKED_AGE_DAYS, (
+        f"rates last checked {checked} ({age} days ago); re-verify "
+        "against Virginia Tax and bump checked_at in data/rates.csv "
+        "plus the index.html dates together"
+    )
+
+
+def test_load_payload_within_budget():
+    sizes = {
+        name: len(gzip.compress((REPO_ROOT / name).read_bytes(), 9))
+        for name in LOAD_SET
+    }
+    total = sum(sizes.values())
+    assert total <= LOAD_BUDGET_GZIP_BYTES, (
+        f"load set {total} gzip bytes over "
+        f"{LOAD_BUDGET_GZIP_BYTES} budget: {sizes}"
+    )
+
+
+def test_lazy_datasets_not_eagerly_loaded():
+    app_js = (REPO_ROOT / "assets" / "app.js").read_text(encoding="utf-8")
+    # The initial Promise.all fetches only the load-set datasets.
+    init_block = app_js.split("await Promise.all([", 1)[1].split("]);", 1)[0]
+    for name in LAZY_DATASETS:
+        assert name not in init_block, f"{name} rejoined eager load"
+    # Each lazy dataset is referenced once, in the LAYERS table
+    # (fiscal history is fetched by its idle renderer, also once).
+    for name in LAZY_DATASETS:
+        assert app_js.count(f'"{name}"') == 1, name
+    # Fiscal history refresh stays idle-scheduled, not on init path.
+    assert "requestIdleCallback(() => renderFiscalHistory()" in app_js

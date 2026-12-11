@@ -36,6 +36,13 @@ this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- CI guards: the visible "Rates checked" date must match
+  `data/rates.csv` checked_at everywhere it appears and stay under
+  120 days old (quarterly human re-verification even when the
+  weekly checker sees no change), and the first-load payload must
+  stay within 170 KB gzip with the full layer datasets kept out of
+  the eager load path.
+
 - Taxable-sales panel: reported taxable sales by locality
   (Virginia Tax annual workbooks CY2022–CY2025 via
   data.virginia.gov) — detail-strip counter (CY2025 total, rank of

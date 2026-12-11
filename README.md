@@ -249,7 +249,10 @@ generated-data sync, fiscal/school/local-government/transportation/taxable-sales
 joins and reconciliation (including the payroll estimate's tiers and
 remainder), checker parsers against synthetic fixtures, and
 site-shape rules (theme picker, external links in new tabs, no
-analytics or external assets, split Pages jobs).
+analytics or external assets, split Pages jobs), the visible
+"Rates checked" date matching `data/rates.csv` and staying under
+120 days old, and a 170 KB gzip budget for the first-load payload
+with the full layer datasets kept lazy.
 
 A weekly GitHub Actions workflow watches Virginia Tax's published rate
 table for changes (especially the 2027 voter-approved local-option
