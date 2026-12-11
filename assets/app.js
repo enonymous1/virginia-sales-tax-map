@@ -234,6 +234,8 @@ let localGovTable = null;
 let transportationTable = null;
 let taxableSalesTable = null;
 let generalFundData = null; // statewide, not per-locality
+let schoolCapitalTable = null;
+let schoolCapitalStatewide = null; // APA/VDOE/additional-tax totals
 let activeRegion = "all";
 // Assigned by initCombobox once data loads; selectLocality calls it so
 // choosing from the map/index/deep link also closes the dropdown.
@@ -320,6 +322,13 @@ const LAYERS = {
     url: "data/taxable_sales.json",
     apply(payload) { taxableSalesTable = indexTable(payload.localities); },
   },
+  schoolCapital: {
+    url: "data/school_capital.json",
+    apply(payload) {
+      schoolCapitalTable = indexTable(payload.localities);
+      schoolCapitalStatewide = payload.statewide || null;
+    },
+  },
   generalFund: {
     url: "data/general_fund.json",
     // Statewide tables, not slug-keyed localities.
@@ -363,6 +372,7 @@ function loadLocalGov() { return loadLayer("localGov"); }
 function loadTransportation() { return loadLayer("transportation"); }
 function loadTaxableSales() { return loadLayer("taxableSales"); }
 function loadGeneralFund() { return loadLayer("generalFund"); }
+function loadSchoolCapital() { return loadLayer("schoolCapital"); }
 function prefetchLayers(names) {
   for (const name of names) loadLayer(name).catch(() => {});
 }
@@ -948,6 +958,113 @@ function latestEducationReturn(loc) {
   return years[years.length - 1];
 }
 
+
+/* ---------- School capital + debt (APA vs VDOE) ----------
+   Two views of school capital money, shown side by side and never
+   summed: APA locality books (education capital + education debt
+   service, 123 of 133 localities reported) and VDOE division books
+   (facilities + division-paid debt, 130 of 131 divisions; 46 report
+   zero debt because the locality pays it directly). The headline
+   per-pupil figure is APA capital+debt over division ADM, own
+   division only. Capital is lumpy -- one year is a snapshot. The
+   eight additional-1%-tax localities also get a profile: cumulative
+   collections through FY2025, referendum/expiry, projects; exact
+   FY2025 collections are not open data except Pittsylvania. */
+function schoolCapitalEntry(loc) {
+  return tableEntry(schoolCapitalTable, loc);
+}
+
+function formatDateLong(iso) {
+  const [year, month, day] = iso.split("-").map(Number);
+  return new Date(Date.UTC(year, month - 1, day)).toLocaleDateString(
+    "en-US", { year: "numeric", month: "long", day: "numeric",
+      timeZone: "UTC" });
+}
+
+function renderSchoolCapitalSection(loc) {
+  const cap = schoolCapitalEntry(loc);
+  const sw = schoolCapitalStatewide;
+  if (!cap || !sw) return "";
+  let html = `<h3>School capital &amp; debt (FY${cap.fiscal_year})</h3>`;
+  if (cap.apa_status === "reported") {
+    html += `<p><strong>${formatDollarsShort(cap.apa_total)}</strong> ` +
+      `on the locality's books` +
+      (cap.apa_per_pupil !== null
+        ? ` — <strong>${formatDollars(cap.apa_per_pupil)} per pupil</strong>`
+        : "") +
+      `: ${exactDollarsHtml(cap.apa_education_capital)} education ` +
+      `capital + ${exactDollarsHtml(cap.apa_education_debt_service)} ` +
+      `education debt service (Auditor of Public Accounts).</p>`;
+    if (cap.apa_per_pupil === null) {
+      html += `<p class="school-note">No per-pupil figure: ` +
+        `${escapeHtml(cap.division_name)} is a shared division, so its ` +
+        `students cover both localities.</p>`;
+    }
+  } else {
+    html += `<p>${loc.locality} had not reported FY${cap.fiscal_year} ` +
+      `figures to the Auditor of Public Accounts, so locality-books ` +
+      `capital and debt are unavailable — missing, never as zero.</p>`;
+  }
+  if (cap.vdoe_facilities !== null) {
+    html += `<p>On the division's books (VDOE), ` +
+      `${escapeHtml(cap.division_name)} spent ` +
+      `${exactDollarsHtml(cap.vdoe_facilities)} on facilities and ` +
+      `${exactDollarsHtml(cap.vdoe_debt_service)} on debt service` +
+      (cap.vdoe_debt_service === 0
+        ? ` — zero usually means the locality pays school debt ` +
+          `directly (${sw.vdoe_zero_debt_divisions} of ` +
+          `${sw.vdoe_reported_divisions} divisions report zero)`
+        : "") + `.</p>`;
+  } else {
+    html += `<p>The division did not submit FY${cap.fiscal_year} ` +
+      `finance tables to VDOE; facilities/debt are unavailable.</p>`;
+  }
+  html += `<p class="school-note"><strong>Two views, never added ` +
+    `together:</strong> locality-books (APA) and division-books ` +
+    `(VDOE) figures overlap — a locality-funded project can appear ` +
+    `in both, and debt sits on whichever books pay it. Statewide: ` +
+    `${sw.apa_reported_localities} reporting localities, ` +
+    `${formatDollarsShort(sw.apa_education_capital)} capital + ` +
+    `${formatDollarsShort(sw.apa_education_debt_service)} debt ` +
+    `service (${sw.apa_not_reported_localities} not reported); ` +
+    `${sw.vdoe_reported_divisions} reporting divisions, ` +
+    `${formatDollarsShort(sw.vdoe_facilities)} facilities + ` +
+    `${formatDollarsShort(sw.vdoe_debt_service)} division-paid ` +
+    `debt. Capital is lumpy: one year is a snapshot of a building ` +
+    `cycle, not steady effort.</p>`;
+  if (cap.cumulative_through_fy2025 !== null) {
+    html += `<h3>Additional 1% school tax profile</h3>` +
+      `<p>${loc.locality} levies the additional <strong>1.0% tax ` +
+      `restricted to school construction/renovation capital</strong> ` +
+      `(incl. bond costs; not on groceries/hygiene). Approved ` +
+      `${formatDateLong(cap.referendum_date)}, effective ` +
+      `${formatDateLong(cap.additional_effective)}, expires ` +
+      `${formatDateLong(cap.referendum_expiry)} ` +
+      `(${escapeHtml(cap.expiry_basis)}).</p>` +
+      `<p>Collected <strong>` +
+      `${exactDollarsHtml(cap.cumulative_through_fy2025)}</strong> ` +
+      `cumulatively FY${cap.first_collection_fy}–FY${cap.fiscal_year} ` +
+      `— one of ${sw.additional_localities} levying localities ` +
+      `(${formatDollarsShort(sw.additional_cumulative_through_fy2025)} ` +
+      `together through FY${cap.fiscal_year}).</p>` +
+      (cap.fy2025_collections !== null
+        ? `<p>Exact FY${cap.fiscal_year} collections: <strong>` +
+          `${formatDollarsExact(cap.fy2025_collections)}</strong> ` +
+          `(${escapeHtml(cap.fy2025_collections_source)}).</p>`
+        : `<p class="school-note">Exact FY${cap.fiscal_year} ` +
+          `collections here are not published as open data (the ` +
+          `cumulative state figures came from a records request), ` +
+          `so no single-year figure is estimated.</p>`) +
+      `<p><strong>Projects:</strong> ${escapeHtml(cap.projects)}</p>` +
+      (cap.notes
+        ? `<p class="school-note">${escapeHtml(cap.notes)}</p>` : "") +
+      `<p class="school-note">Cumulative: Virginia Tax records via ` +
+      `the Virginia Mercury; <a href="${escapeHtml(cap.referendum_source_url)}" target="_blank" rel="noopener noreferrer">referendum/ordinance record</a>; ` +
+      `<a href="data/school_capital.csv">school_capital.csv</a>.</p>`;
+  }
+  return html;
+}
+
 function renderSchoolModal(loc, entry) {
   const d = entry.division;
   document.getElementById("school-modal-title").textContent =
@@ -1120,6 +1237,8 @@ function renderSchoolModal(loc, entry) {
       `the division did not submit FY${d.fiscal_year} staffing tables.</p>`;
   }
 
+  html += renderSchoolCapitalSection(loc);
+
   html += `<p class="school-note">Sources: Virginia Department of ` +
     `Education, <a href="https://www.doe.virginia.gov/data-policy-funding/data-reports/statistics-reports/superintendent-s-annual-report" target="_blank" rel="noopener noreferrer">Superintendent's Annual Report FY${d.fiscal_year}</a> ` +
     `(Tables 1, 12, 13, 15, 17b, 18, 19); school count from NCES ` +
@@ -1127,7 +1246,10 @@ function renderSchoolModal(loc, entry) {
     `Nutrition (October 31, 2024); statewide wage proxies from ` +
     `<a href="https://www.bls.gov/oes/2025/may/oessrcst.htm" target="_blank" rel="noopener noreferrer">BLS OEWS May 2025, Virginia</a>. Datasets: ` +
     `<a href="data/school_divisions.csv">school_divisions.csv</a> · ` +
-    `<a href="data/locality_schools.csv">locality_schools.csv</a>.</p>`;
+    `<a href="data/locality_schools.csv">locality_schools.csv</a> · ` +
+    `<a href="data/school_capital.csv">school_capital.csv</a> ` +
+    `(capital/debt: APA Comparative Report FY${d.fiscal_year} amended + VDOE ` +
+    `facilities/debt).</p>`;
   body.innerHTML = html;
 }
 
@@ -2035,6 +2157,11 @@ function renderCompare() {
   const govPerResident = (sum) =>
     govTotal(sum) !== null && sum.local_gov[3]
       ? govTotal(sum) / sum.local_gov[3] : null;
+  const capital = (sum, i) =>
+    sum.school_capital ? sum.school_capital[i] : null;
+  const capitalCell = (sum) =>
+    sum.local_gov && sum.local_gov[1] !== "reported"
+      ? "Not yet reported" : moneyExact(capital(sum, 0));
   const govCell = (sum) =>
     sum.local_gov && sum.local_gov[1] !== "reported"
       ? "Not yet reported" : moneyExact(govTotal(sum));
@@ -2084,6 +2211,19 @@ function renderCompare() {
       schools(sumB, 4),
       (v) => (v === null || v === undefined ? "—" : formatDollars(v)),
       formatDollars) +
+    `<tr><th scope="row">School capital + debt (locality books)</th>` +
+    `<td>${capitalCell(sumA)}</td><td>${capitalCell(sumB)}</td>` +
+    `<td class="compare-delta">${compareDelta(
+      capital(sumA, 0), capital(sumB, 0), money)}</td></tr>` +
+    row("School capital + debt per pupil", capital(sumA, 1),
+      capital(sumB, 1),
+      (v) => (v === null || v === undefined ? "—" : formatDollars(v)),
+      formatDollars) +
+    (capital(sumA, 2) !== null || capital(sumB, 2) !== null
+      ? row(`Additional 1% school tax, cumulative thru ` +
+          `FY${(sumA.local_gov || sumB.local_gov || [])[0] || fiscalYear}`,
+          capital(sumA, 2), capital(sumB, 2), moneyExact, money)
+      : "") +
     group(`Local government (FY${(sumA.local_gov || sumB.local_gov || [])[0] || fiscalYear})`) +
     `<tr><th scope="row">Total spending</th><td>${govCell(sumA)}</td>` +
     `<td>${govCell(sumB)}</td>` +
@@ -3401,8 +3541,9 @@ initLazyModal({
   closeId: "school-modal-close",
   titleId: "school-modal-title",
   bodyId: "school-modal-body",
-  // Illustrative column needs the education return too.
-  layers: ["schools", "distributions"],
+  // Illustrative column needs the education return too; the
+  // capital/debt section loads its own lazy dataset.
+  layers: ["schools", "distributions", "schoolCapital"],
   loadingTitle: (loc) => `${loc.locality} — schools & spending`,
   render: (loc) => renderSchoolModal(loc, schoolEntry(loc)),
 });

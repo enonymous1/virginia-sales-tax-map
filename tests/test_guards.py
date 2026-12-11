@@ -22,14 +22,17 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parent.parent
 
 MAX_CHECKED_AGE_DAYS = 120
-# Load set after the columnar/precomputed-paths pass measured
-# ~112 KB gzip; cap leaves ~8% headroom so a layer rejoining eager
-# load (or geometry regressing to GeoJSON) fails loudly.
-LOAD_BUDGET_GZIP_BYTES = 118 * 1024
+# Load set measured ~120 KB gzip after the General Fund and
+# school-capital dialog sections + compare fields (the columnar/
+# precomputed-paths pass had it at ~112 KB); cap leaves ~5%
+# headroom so a layer rejoining eager load (or geometry
+# regressing to GeoJSON) still fails loudly.
+LOAD_BUDGET_GZIP_BYTES = 126 * 1024
 
 # Everything fetched for first paint / map render. The full layer
 # datasets (schools, local government, transportation, taxable
-# sales, distributions, General Fund) and fiscal history are absent:
+# sales, distributions, General Fund, school capital) and fiscal
+# history are absent:
 # they load on dialog open / idle (see assets/app.js LAYERS).
 LOAD_SET = [
     "index.html",
@@ -48,6 +51,7 @@ LAZY_DATASETS = [
     "data/taxable_sales.json",
     "data/fiscal_history.json",
     "data/general_fund.json",
+    "data/school_capital.json",
 ]
 
 

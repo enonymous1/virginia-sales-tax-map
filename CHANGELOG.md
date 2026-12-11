@@ -8,6 +8,32 @@ this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- School capital + debt layer with additional-tax profiles: the
+  Schools dialog now shows FY2025 capital and debt two ways, never
+  summed — locality books (APA amended Comparative Report:
+  education capital $2,221,206,264 + education debt service
+  $1,430,842,743 across 123 reporting localities, 10 not reported
+  shown missing never zero, headline capital+debt per pupil for a
+  locality's own division) beside division books (VDOE:
+  facilities $1,918,932,182.31 + division-paid debt service
+  $748,947,702.47 across 130 of 131 divisions; 46 divisions report
+  zero debt because the locality pays it directly). Capital is
+  labeled lumpy — a one-year snapshot. The eight
+  additional-1%-school-tax localities (Charlotte, Danville,
+  Gloucester, Halifax, Henry, Northampton, Patrick, Pittsylvania)
+  get profiles: referendum/effective/expiry (Charlotte's expiry
+  is the ordinance as amended June 30, 2040, not the ballot's
+  August 1, 2050; Pittsylvania's failed 2021 question and passed
+  2022 question distinguished), projects (Halifax and Gloucester
+  high schools, Danville's $88M George Washington High School
+  overhaul, Northampton's middle/high complex, …), and cumulative
+  collections through FY2025 totaling $119,686,128 (Virginia Tax
+  records via the Virginia Mercury). Exact FY2025 collections by
+  locality are not open data — shown only for Pittsylvania
+  County ($3,739,965.71, county dashboard), never as residuals.
+  Canonical `data/school_capital.csv` (cross-checked against the
+  APA/VDOE CSVs by the validator), generated lazy-loaded JSON,
+  compare-table rows, guard tests, and watcher metadata/runbooks.
 - State General Fund actuals layer: a dialog from the 2.025%
   state card with audited FY2025 expenditures by function
   ($34,099,267,000, Department of Accounts ACFR; Education 43.7%,

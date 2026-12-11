@@ -273,6 +273,81 @@ Fund) are explicitly not traced to specific programs.
   spreads it in the locality's actual spending proportions and
   labels it illustrative — it is not a trace of specific dollars.
 
+## School capital + debt — APA vs VDOE, and additional-tax profiles
+
+- **Dataset:** [`data/school_capital.csv`](../data/school_capital.csv)
+  is canonical — one row per locality (133 rows, FY2025);
+  `data/school_capital.json` is generated from it and loads lazily
+  with the Schools dialog. The validator cross-checks every APA
+  figure against `local_government.csv` and every VDOE figure
+  against `school_divisions.csv`/`locality_schools.csv`, so the
+  layer cannot drift from its sources.
+- **Locality books (APA):** education capital projects
+  (`capital_education`, Exhibit D) and education debt service
+  (`debt_education`, Exhibit E) from the FY2025 amended
+  Comparative Report (report 24854). 123 of 133 localities
+  reported: $2,221,206,264 capital + $1,430,842,743 debt service.
+  The 10 not-reported localities stay blank — missing, never
+  zero-filled or estimated.
+- **Division books (VDOE):** facilities spending and division-paid
+  debt service (Superintendent's Annual Report FY2025 spending by
+  function), joined through the locality/division crosswalk. 130
+  of 131 divisions reported (Northumberland County did not
+  submit): $1,918,932,182.31 facilities + $748,947,702.47
+  division-paid debt. 46 divisions report zero debt service
+  because the locality pays the school debt directly — that debt
+  is excluded from the division books, not absent.
+- **Never summed:** the two views overlap (a locality-funded
+  project can appear as APA capital and as VDOE facilities; debt
+  sits on whichever books pay it). The site shows them side by
+  side, separately labeled. The headline per-pupil figure is APA
+  capital + debt over division ADM, shown only where the locality
+  has its own division; shared divisions get no per-pupil figure
+  because their ADM covers both localities. Capital spending is
+  lumpy: one year is a snapshot of where a locality sits in its
+  building cycle, not a steady-state effort measure.
+- **Additional 1% school tax:** eight localities levy it
+  (Charlotte, Gloucester, Halifax, Henry, Northampton, Patrick,
+  and Pittsylvania Counties and Danville City) under Va. Code
+  [§ 58.1-605.1](https://law.lis.virginia.gov/vacode/title58.1/chapter6/section58.1-605.1/):
+  referendum-approved, restricted to school construction/
+  renovation capital projects including bond financing costs, not
+  levied on groceries or essential hygiene products. (Mecklenburg
+  County was authorized but never levied; the Historic Triangle
+  1% is a different tax.) Cumulative collections through FY2025
+  total $119,686,128 — Danville $30,739,149, Henry $22,212,783,
+  Gloucester $22,183,901, Halifax $20,857,413, Northampton
+  $7,888,115, Pittsylvania $6,753,163 (county-reported, about
+  $5,000 above the state record), Patrick $5,926,293, Charlotte
+  $3,125,311 — from Virginia Tax records obtained by the Virginia
+  Mercury (syndicated at
+  [allvirginia.news](https://allvirginia.news/news/virginia-localities-weigh-1-sales-tax-for-school-construction-as-voters-decide-o);
+  retrieved 2026-12-11). Collection start fiscal years differ
+  (Halifax/Henry FY2021; Charlotte/Gloucester/Northampton/Patrick
+  FY2022; Danville FY2023; Pittsylvania FY2024 — Virginia Tax
+  Bulletin 23-4 effective dates), so cumulative totals are not
+  like-for-like annual rates.
+- **Exact FY2025 collections are not open data:** the state
+  figures came from a records request, so no per-locality FY2025
+  figure is published except Pittsylvania County's
+  $3,739,965.71 from its county financial dashboard. The dataset
+  leaves the other seven blank and never presents a
+  cumulative-minus-prior residual as a year's collections.
+- **Referenda and expiries** are from the Virginia Department of
+  Elections ballot-question records (per-row
+  `referendum_source_url`), with two conflicts resolved from
+  primary records: Charlotte County's 2020 ballot said expiry
+  August 1, 2050, but the March 8, 2021 amendment to its
+  December 14, 2020 sales-tax ordinance changed the expiration to
+  June 30, 2040 (the ordinance date is shown, basis labeled);
+  Pittsylvania County's November 2, 2021 question (expiry
+  September 30, 2051) failed by 23 votes and its November 8,
+  2022 question (expiry February 15, 2042) passed — only the
+  passed question is the profile. Projects are as reported by the
+  Mercury (Halifax's new high school, Gloucester High School's
+  renovation, Danville's $88M George Washington High School
+  overhaul, Northampton's middle/high complex, and so on).
+
 ## Transportation projects — VDOT SYIP FY2027–FY2032
 
 - **Source:** Virginia Department of Transportation (VDOT)

@@ -62,7 +62,9 @@ xychart-beta
 - Compare two localities side by side from the detail strip's
   Compare button: rate and stacked components, tax on $100,
   received dollars (latest year + five-year total), school
-  counters and per-pupil figures, local-government spending, and
+  counters and per-pupil figures, school capital + debt (locality
+  books, per pupil, and cumulative additional-1% collections where
+  levied), local-government spending, and
   programmed transportation projects, and reported taxable sales —
   with a Difference column,
   swap/clear controls, and both localities outlined on the map
@@ -85,7 +87,18 @@ xychart-beta
     division's own VDOE Table 19 salaries and
     transportation/operations trades at BLS OEWS Virginia statewide
     wages, each row labeled, base pay before benefits, reconciled
-    against total disbursements.
+    against total disbursements. A capital & debt section shows
+    FY2025 school capital + debt two ways, never summed: locality
+    books (APA education capital $2.221B + debt service $1.431B
+    across 123 reporting localities, headline per pupil for a
+    locality's own division) beside division books (VDOE facilities
+    $1.919B + division-paid debt $748.9M across 130 of 131
+    divisions; 46 divisions report zero debt because the locality
+    pays it directly) — lumpy, a one-year snapshot. The eight
+    additional-1%-school-tax localities also get a profile:
+    referendum, expiry, projects, and cumulative collections
+    through FY2025 ($119.7M together; exact FY2025 by locality is
+    not open data except Pittsylvania County's dashboard figure).
   - **Local government** (APA Comparative Report FY2025 amended):
     revenue by source, spending mix by function, and an
     illustrative, pooled-not-earmarked allocation of the
@@ -155,6 +168,8 @@ xychart-beta
 | [`data/school_context.json`](data/school_context.json) | Generated from the school CSVs for the schools dialog, loaded lazily on open (do not hand-edit) |
 | [`data/local_government.csv`](data/local_government.csv) | FY2025 local-government context for all 133 localities: revenue by source and spending by function incl. capital projects and debt service (APA Comparative Report, FY2025 amended; 10 not-yet-reported localities blank, never estimated) |
 | [`data/local_government.json`](data/local_government.json) | Generated from the local-government CSV for the local-government dialog, loaded lazily on open (do not hand-edit) |
+| [`data/school_capital.csv`](data/school_capital.csv) | FY2025 school capital + debt for all 133 localities, two views never summed: APA locality-books education capital/debt (123 reported, 10 blank) and VDOE division-books facilities/division-paid debt (130 of 131 divisions, 46 zero-debt), plus additional-1%-school-tax profiles for the eight levying localities (referendum/expiry/projects, cumulative through FY2025 $119,686,128; exact FY2025 only Pittsylvania, county dashboard) |
+| [`data/school_capital.json`](data/school_capital.json) | Generated from the school-capital CSV for the schools dialog, loaded lazily on open (do not hand-edit) |
 | [`data/transportation_projects.csv`](data/transportation_projects.csv) | SYIP FY2027–FY2032 transportation aggregates for all 133 localities: project count, estimate by phase, cumulative + FY27–32 programmed allocations, expenditures (VDOT approved-projects dataset, retrieved 2026-12-10; district-wide/multi/statewide projects unassigned, canceled excluded) |
 | [`data/transportation_top_projects.csv`](data/transportation_top_projects.csv) | Eight largest SYIP projects by current estimate per locality (929 rows; raw 2,802 project rows not committed) |
 | [`data/transportation_projects.json`](data/transportation_projects.json) | Generated from the transportation CSVs for the transportation dialog, loaded lazily on open (do not hand-edit) |
@@ -166,7 +181,7 @@ xychart-beta
 | [`data/detail_summary.json`](data/detail_summary.json) | Generated compact detail-strip counters for all 133 localities (latest received dollars, school/local-government/transportation/taxable-sales lines); the full layer JSONs above load lazily when a dialog opens (do not hand-edit) |
 | [`data/general_fund.csv`](data/general_fund.csv) | State General Fund FY2025 actuals: audited expenditures by function (DOA ACFR, $34,099,267,000), preliminary cash-basis service areas (Comptroller RD451, $34,025,179,000), and context (sales-tax slice, income tax, transfers, rebate commitment) with per-row source/basis |
 | [`data/general_fund.json`](data/general_fund.json) | Generated from the General Fund CSV for the General Fund dialog, loaded lazily on open (do not hand-edit) |
-| [`data/source_metadata.json`](data/source_metadata.json) | Recorded vintages of the annual context layers (schools, local government, transportation, taxable sales, state General Fund, BLS OEWS wages, Census boundaries); the monthly data watcher diffs live sources against it |
+| [`data/source_metadata.json`](data/source_metadata.json) | Recorded vintages of the annual context layers (schools, school capital, local government, transportation, taxable sales, state General Fund, BLS OEWS wages, Census boundaries); the monthly data watcher diffs live sources against it |
 
 The CSVs and GeoJSON are the canonical open-data downloads. The
 generated JSON the website fetches is columnar (`{columns, rows}`

@@ -472,6 +472,12 @@ RUNBOOKS = {
         "unavailable, never estimated; sales-tax receipts are the 1% "
         "education return plus 1/8% SOQ, not the return alone; the "
         "illustrative allocation stays labeled pooled/not earmarked.",
+        "School capital layer: rebuild data/school_capital.csv from "
+        "the new division facilities/debt/ADM plus the APA education "
+        "capital/debt, update tools/school_capital_data.py constants "
+        "and school_capital in data/source_metadata.json together; "
+        "APA and VDOE views are never summed, zero division debt "
+        "means locality-paid debt excluded from division books.",
         "If doe.virginia.gov returned 403, open the page in a "
         "browser by hand and compare the newest school-year section "
         "with data/source_metadata.json — the bot block is known.",
@@ -489,6 +495,11 @@ RUNBOOKS = {
         "published with a row note; education function overlaps the "
         "school layer and must not be added to it; B-2 local sales "
         "tax is not the 1% local option.",
+        "School capital layer: rebuild data/school_capital.csv from "
+        "the new education capital/debt plus VDOE facilities/debt; "
+        "additional-1% cumulative collections are not open data -- "
+        "refresh only from a new Virginia Tax records request or a "
+        "locality dashboard, never from cumulative residuals.",
     ],
     "taxable_sales": [
         "Download the new calendar year's annual workbook (the "
@@ -532,7 +543,7 @@ RUNBOOKS = {
         "and preliminary cash service-area shares keep separate "
         "denominators and are never mixed; the fund is pooled, "
         "so the pro-rata slice stays labeled illustrative and "
-        never says the slice funded a program; any rebate "
+        "never says the slice funded a program; any rebate "
         "committed at year-end for next-year issue stays out of "
         "the expenditure denominators; adopted-budget figures "
         "are not quoted as actuals.",

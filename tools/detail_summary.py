@@ -24,12 +24,18 @@ documented in the payload itself):
                      syip_first_year, syip_last_year]
     taxable_sales:  [calendar_year, taxable_sales, rank,
                      per_resident_or_null, population_fiscal_year]
+    school_capital: [apa_capital_plus_debt_or_null,
+                     apa_per_pupil_or_null,
+                     additional_cumulative_through_fy2025_or_null]
+                     (fiscal year/status ride local_gov: same APA
+                     report)
 """
 
 from __future__ import annotations
 
 from pathlib import Path
 
+from school_capital_data import apa_per_pupil, apa_total
 from web_format import render_web_json
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -47,6 +53,7 @@ def render_detail_summary_json(
     local_gov_rows: list[dict],
     transportation_rows: list[dict],
     taxable_sales_rows: list[dict],
+    school_capital_rows: list[dict],
 ) -> str:
     latest_received: dict[str, dict] = {}
     # Multi-year received total for the compare table, so it never
@@ -67,6 +74,7 @@ def render_detail_summary_json(
     divisions = {row["division_code"]: row for row in division_rows}
     gov_by_slug = {row["slug"]: row for row in local_gov_rows}
     transport_by_slug = {row["slug"]: row for row in transportation_rows}
+    capital_by_slug = {row["slug"]: row for row in school_capital_rows}
     taxable_latest: dict[str, dict] = {}
     for row in taxable_sales_rows:
         current = taxable_latest.get(row["slug"])
@@ -81,6 +89,7 @@ def render_detail_summary_json(
         gov = gov_by_slug[slug]
         transport = transport_by_slug[slug]
         taxable = taxable_latest[slug]
+        capital = capital_by_slug[slug]
         population = _num(gov["population"])
         localities[slug] = {
             "received": [
@@ -124,6 +133,13 @@ def render_detail_summary_json(
                  if population else None),
                 gov["fiscal_year"],
             ],
+            "school_capital": [
+                apa_total(capital),
+                # Whole dollars: the compare table formats it so.
+                (round(apa_per_pupil(capital))
+                 if apa_per_pupil(capital) is not None else None),
+                capital["cumulative_through_fy2025"],
+            ],
         }
     payload = {
         "description": (
@@ -139,7 +155,10 @@ def render_detail_summary_json(
             "transportation=[project_count, syip_allocations, "
             "syip_first_year, syip_last_year]; "
             "taxable_sales=[calendar_year, taxable_sales, rank, "
-            "per_resident_or_null, population_fiscal_year]."
+            "per_resident_or_null, population_fiscal_year]; "
+            "school_capital=[apa_capital_plus_debt_or_null, "
+            "apa_per_pupil_or_null, "
+            "additional_cumulative_through_fy2025_or_null]."
         ),
         "localities": dict(sorted(localities.items())),
     }

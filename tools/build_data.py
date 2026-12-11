@@ -44,6 +44,11 @@ from local_gov_data import (  # noqa: E402
     render_local_gov_json,
 )
 from map_paths import MAP_PATHS_JSON_PATH, render_map_paths_json  # noqa: E402
+from school_capital_data import (  # noqa: E402
+    SCHOOL_CAPITAL_JSON_PATH,
+    load_school_capital_rows,
+    render_school_capital_json,
+)
 from school_data import (  # noqa: E402
     SCHOOL_JSON_PATH,
     load_crosswalk_rows,
@@ -113,6 +118,7 @@ def main(argv: list[str] | None = None) -> int:
     local_gov_rows = load_local_gov_rows()
     transportation_rows = load_transportation_rows()
     taxable_sales_rows = load_taxable_sales_rows()
+    school_capital_rows = load_school_capital_rows()
     rate_rows = load_rows()
     outputs = [
         (JSON_PATH, render_json(rate_rows), "data/rates.csv"),
@@ -132,6 +138,7 @@ def main(argv: list[str] | None = None) -> int:
                 local_gov_rows,
                 transportation_rows,
                 taxable_sales_rows,
+                school_capital_rows,
             ),
             "canonical layer CSVs (detail counters)",
         ),
@@ -159,6 +166,11 @@ def main(argv: list[str] | None = None) -> int:
             SCHOOL_JSON_PATH,
             render_school_json(division_rows, crosswalk_rows),
             "data/school_divisions.csv + data/locality_schools.csv",
+        ),
+        (
+            SCHOOL_CAPITAL_JSON_PATH,
+            render_school_capital_json(school_capital_rows),
+            "data/school_capital.csv",
         ),
         (
             TAXABLE_SALES_JSON_PATH,

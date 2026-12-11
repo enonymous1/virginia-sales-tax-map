@@ -98,6 +98,37 @@ CHANGELOG entry, and re-shoot screenshots (updating
   Exhibit B-2 local sales and use taxes can include regional
   returns and are not the 1% local option.
 
+## School capital + additional-tax profiles
+
+- **Watch:** no separate probe — the APA and VDOE figures ride the
+  local-government and schools watches above. The recorded
+  totals live under `school_capital` in
+  `data/source_metadata.json` and are validator-checked against
+  `tools/school_capital_data.py` constants.
+- **Refresh:** when either source layer refreshes, rebuild
+  `data/school_capital.csv` from the new `local_government.csv`
+  (education capital/debt) and `school_divisions.csv` +
+  `locality_schools.csv` (facilities, division-paid debt, ADM),
+  update the universe constants (reported counts, totals,
+  zero-debt division count) in `tools/school_capital_data.py` and
+  `school_capital` in `data/source_metadata.json` together, and
+  regenerate JSON. The validator fails if the CSV drifts from
+  either source CSV.
+- **Additional-tax profiles:** cumulative collections are not
+  open data. Refreshing them means a new Virginia Tax records
+  request (or a locality's own published dashboard, as with
+  Pittsylvania's FY2025 figure) — never estimate a year from
+  cumulative residuals. New levying localities (2026 law lets
+  every locality ask voters; see the 2027 caveat) get a profile
+  only once the tax is actually levied, with referendum/expiry
+  from the ballot question or ordinance, conflicts labeled by
+  basis as Charlotte's and Pittsylvania's are.
+- **Honesty checks:** APA and VDOE views are never summed;
+  not-reported stays blank, never zero; zero division debt means
+  locality-paid debt excluded from division books; per-pupil only
+  for a locality's own division; capital is lumpy, one year a
+  snapshot.
+
 ## Transportation — VDOT Six-Year Improvement Program
 
 - **Watch:** the ArcGIS FeatureServer behind data.virginia.gov

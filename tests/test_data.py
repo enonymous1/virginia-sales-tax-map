@@ -35,6 +35,20 @@ from local_gov_data import (  # noqa: E402
     render_local_gov_json,
 )
 from map_paths import render_map_paths_json  # noqa: E402
+from school_capital_data import (  # noqa: E402
+    ADDITIONAL_CUMULATIVE_TOTAL,
+    ADDITIONAL_LOCALITIES,
+    APA_EDUCATION_CAPITAL_TOTAL,
+    APA_EDUCATION_DEBT_TOTAL,
+    PITTSYLVANIA_FY2025_COLLECTIONS,
+    VDOE_DEBT_TOTAL,
+    VDOE_FACILITIES_TOTAL,
+    VDOE_ZERO_DEBT_DIVISIONS,
+    apa_per_pupil,
+    apa_total,
+    load_school_capital_rows,
+    render_school_capital_json,
+)
 from school_data import (  # noqa: E402
     BLS_OEWS_VINTAGE,
     EXPECTED_RELATIONSHIPS,
@@ -565,6 +579,7 @@ def test_detail_summary_json_matches_csvs():
         load_local_gov_rows(),
         load_transportation_rows(),
         load_taxable_sales_rows(),
+        load_school_capital_rows(),
     )
     assert current == rendered
     payload = decode_payload(json.loads(current))
@@ -585,6 +600,15 @@ def test_detail_summary_json_matches_csvs():
     assert spotsylvania["taxable_sales"][2] == 14
     assert round(spotsylvania["taxable_sales"][3]) == 16280
     assert payload["localities"]["warren-county"]["taxable_sales"][3] is None
+    # School-capital compare fields: APA total/per-pupil present for
+    # a reported own-division locality, null (never zero) where not
+    # reported, cumulative only for the eight levying localities.
+    capital = spotsylvania["school_capital"]
+    assert capital[0] > 0 and capital[1] > 0 and capital[2] is None
+    warren = payload["localities"]["warren-county"]["school_capital"]
+    assert warren[0] is None and warren[1] is None
+    danville = payload["localities"]["danville-city"]["school_capital"]
+    assert danville[2] == 30_739_149
     # Compact by design: an order of magnitude under the full layers.
     assert len(current.encode()) < 60_000
 
@@ -682,7 +706,7 @@ def test_generated_web_json_minified_columnar():
         "locality_distributions.json", "local_government.json",
         "school_context.json", "taxable_sales.json",
         "transportation_projects.json", "map_paths.json",
-        "general_fund.json",
+        "general_fund.json", "school_capital.json",
     ):
         text = (REPO_ROOT / "data" / name).read_text(encoding="utf-8")
         assert text.count("\n") == 1 and text.endswith("\n"), name
@@ -792,3 +816,124 @@ def test_general_fund_json_matches_csv():
     assert len(payload["service_areas"]) == 41
     assert "pooled" in payload["description"]
     assert "illustrative" in payload["description"]
+
+
+SCHOOL_CAPITAL = load_school_capital_rows()
+CAPITAL_BY_SLUG = {row["slug"]: row for row in SCHOOL_CAPITAL}
+
+
+def test_school_capital_apa_and_vdoe_universes():
+    assert len(SCHOOL_CAPITAL) == 133
+    assert {row["slug"] for row in SCHOOL_CAPITAL} == set(BY_SLUG)
+    reported = [r for r in SCHOOL_CAPITAL if r["apa_status"] == "reported"]
+    not_reported = [r for r in SCHOOL_CAPITAL if r["apa_status"] != "reported"]
+    assert len(reported) == 123 and len(not_reported) == 10
+    # Not reported stays blank, never zero-filled.
+    for row in not_reported:
+        assert row["apa_education_capital"] is None
+        assert row["apa_education_debt_service"] is None
+        assert apa_total(row) is None and apa_per_pupil(row) is None
+    assert sum(r["apa_education_capital"] for r in reported) == float(
+        APA_EDUCATION_CAPITAL_TOTAL
+    )
+    assert sum(r["apa_education_debt_service"] for r in reported) == float(
+        APA_EDUCATION_DEBT_TOTAL
+    )
+    # VDOE totals count each division once (130 of 131 reported;
+    # Northumberland blank), not once per locality.
+    # Locality rows map to 129 divisions (4 joint pairs); the two
+    # town divisions (Colonial Beach, West Point) are in the VDOE
+    # statewide totals but serve no county-equivalent row.
+    mapped = {r["division_code"] for r in SCHOOL_CAPITAL}
+    assert len(mapped) == 129
+    divisions = load_division_rows()
+    vdoe = [r for r in divisions if r["spend_facilities"] is not None]
+    assert len(divisions) == 131 and len(vdoe) == 130
+    assert round(sum(r["spend_facilities"] for r in vdoe), 2) == (
+        VDOE_FACILITIES_TOTAL
+    )
+    assert round(sum(r["spend_debt_service"] for r in vdoe), 2) == VDOE_DEBT_TOTAL
+    # 46 zero-debt divisions: locality pays the debt directly.
+    assert sum(1 for r in vdoe if r["spend_debt_service"] == 0) == (
+        VDOE_ZERO_DEBT_DIVISIONS
+    )
+    northumberland = CAPITAL_BY_SLUG["northumberland-county"]
+    assert northumberland["vdoe_facilities"] is None
+    assert northumberland["vdoe_debt_service"] is None
+
+
+def test_school_capital_per_pupil_own_division_only():
+    danville = CAPITAL_BY_SLUG["danville-city"]
+    assert apa_total(danville) == 88_042_636 + 10_974_517
+    assert apa_per_pupil(danville) == round(
+        apa_total(danville) / danville["adm"], 2
+    )
+    # Shared divisions: no per-pupil figure from one locality's
+    # dollars over both localities' ADM.
+    for slug in ("fairfax-city", "fairfax-county", "williamsburg-city",
+                 "james-city-county", "covington-city"):
+        assert apa_per_pupil(CAPITAL_BY_SLUG[slug]) is None, slug
+
+
+def test_additional_tax_profiles():
+    profiles = [
+        r for r in SCHOOL_CAPITAL
+        if r["cumulative_through_fy2025"] is not None
+    ]
+    assert {r["slug"] for r in profiles} == set(ADDITIONAL_LOCALITIES)
+    assert sum(r["cumulative_through_fy2025"] for r in profiles) == float(
+        ADDITIONAL_CUMULATIVE_TOTAL
+    )
+    expected = {
+        "danville-city": 30_739_149,
+        "henry-county": 22_212_783,
+        "gloucester-county": 22_183_901,
+        "halifax-county": 20_857_413,
+        "northampton-county": 7_888_115,
+        "pittsylvania-county": 6_753_163,
+        "patrick-county": 5_926_293,
+        "charlotte-county": 3_125_311,
+    }
+    for slug, amount in expected.items():
+        assert CAPITAL_BY_SLUG[slug]["cumulative_through_fy2025"] == amount
+        assert BY_SLUG[slug]["region"] == "additional-local"
+    # Historic Triangle additional rate is a different tax: no profile.
+    for slug in ("james-city-county", "williamsburg-city", "york-county",
+                 "mecklenburg-county"):
+        assert CAPITAL_BY_SLUG[slug]["cumulative_through_fy2025"] is None
+    # Exact FY2025 collections: Pittsylvania only (county dashboard);
+    # the other seven are not open data and stay blank.
+    fy2025 = [r for r in SCHOOL_CAPITAL if r["fy2025_collections"] is not None]
+    assert [r["slug"] for r in fy2025] == ["pittsylvania-county"]
+    assert fy2025[0]["fy2025_collections"] == PITTSYLVANIA_FY2025_COLLECTIONS
+    # Referendum/expiry conflicts resolved and labeled by basis.
+    charlotte = CAPITAL_BY_SLUG["charlotte-county"]
+    assert charlotte["referendum_expiry"] == "2040-06-30"
+    assert "ordinance as amended" in charlotte["expiry_basis"]
+    assert "2050" in charlotte["notes"]
+    pittsylvania = CAPITAL_BY_SLUG["pittsylvania-county"]
+    assert pittsylvania["referendum_date"] == "2022-11-08"
+    assert pittsylvania["referendum_expiry"] == "2042-02-15"
+    assert "2021" in pittsylvania["notes"] and "failed" in pittsylvania["notes"]
+    halifax = CAPITAL_BY_SLUG["halifax-county"]
+    assert halifax["apa_status"] == "not-reported"
+    assert halifax["cumulative_through_fy2025"] == 20_857_413
+
+
+def test_school_capital_json_matches_csv():
+    current = (REPO_ROOT / "data" / "school_capital.json").read_text(
+        encoding="utf-8"
+    )
+    assert current == render_school_capital_json(SCHOOL_CAPITAL)
+    payload = decode_payload(json.loads(current))
+    assert payload["fiscal_year"] == 2025
+    assert len(payload["localities"]) == 133
+    statewide = payload["statewide"]
+    assert statewide["apa_education_capital"] == APA_EDUCATION_CAPITAL_TOTAL
+    assert statewide["additional_cumulative_through_fy2025"] == (
+        ADDITIONAL_CUMULATIVE_TOTAL
+    )
+    assert "never summed" in payload["description"]
+    assert payload["localities"]["danville-city"]["apa_per_pupil"] > 0
+    assert payload["localities"]["fairfax-city"]["apa_per_pupil"] is None
+    assert payload["localities"]["halifax-county"]["apa_total"] is None

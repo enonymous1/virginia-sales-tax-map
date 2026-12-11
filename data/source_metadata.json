@@ -12,7 +12,7 @@
     "source_url": "https://www2.census.gov/geo/tiger/GENZ2025/shp/cb_2025_us_county_500k.zip",
     "year": 2025
   },
-  "description": "Recorded source vintages for the annual context layers (schools, local government, transportation, taxable sales, state General Fund) plus BLS OEWS payroll wages and Census boundaries. tools/check_data_updates.py compares each live source against this file monthly and opens one tracking issue when a newer year, amended report, or dataset edit appears. Update this file in the same commit that refreshes a layer's CSVs; tools/validate_data.py checks it against the datasets. The watcher never edits data.",
+  "description": "Recorded source vintages for the annual context layers (schools, school capital + additional-tax profiles, local government, transportation, taxable sales, state General Fund) plus BLS OEWS payroll wages and Census boundaries. tools/check_data_updates.py compares each live source against this file monthly and opens one tracking issue when a newer year, amended report, or dataset edit appears. Update this file in the same commit that refreshes a layer's CSVs; tools/validate_data.py checks it against the datasets. The watcher never edits data.",
   "general_fund": {
     "acfr_page_url": "https://www.doa.virginia.gov/reports/ACFReport/2025-ACFReport.shtml",
     "acfr_url": "https://www.doa.virginia.gov/reports/ACFReport/2025/G_Major_Governmental_Funds.pdf",
@@ -54,6 +54,24 @@
       "18",
       "19"
     ]
+  },
+  "school_capital": {
+    "additional_cumulative_through_fy2025": 119686128,
+    "additional_localities": 8,
+    "apa_education_capital_total": 2221206264,
+    "apa_education_debt_total": 1430842743,
+    "apa_not_reported_localities": 10,
+    "apa_reported_localities": 123,
+    "apa_url": "https://www.apa.virginia.gov/local-government/reports/comparative-reports/24854",
+    "cumulative_source_url": "https://allvirginia.news/news/virginia-localities-weigh-1-sales-tax-for-school-construction-as-voters-decide-o",
+    "dataset": "data/school_capital.csv",
+    "fiscal_year": 2025,
+    "retrieved_at": "2026-12-11",
+    "source": "APA FY2025 amended Comparative Report education capital/debt (locality books) + VDOE Superintendent's Annual Report FY2025 facilities/division-paid debt (division books), never summed; additional 1% school-tax cumulative collections through FY2025 from Virginia Tax records obtained by the Virginia Mercury (exact FY2025 by locality not open data except Pittsylvania County dashboard)",
+    "vdoe_debt_total": 748947702.47,
+    "vdoe_facilities_total": 1918932182.31,
+    "vdoe_reported_divisions": 130,
+    "vdoe_zero_debt_divisions": 46
   },
   "taxable_sales": {
     "dataset": "data/taxable_sales.csv + data/taxable_sales_top_categories.csv",

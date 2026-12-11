@@ -36,7 +36,7 @@
     } catch (e) { /* storage unavailable: Auto still applies */ }
   })();
 </script>
-<link rel="stylesheet" href="assets/style.css?v=20261211h">
+<link rel="stylesheet" href="assets/style.css?v=20261211i">
 <!-- Map-critical data starts downloading with the page instead of
      after app.js parses; full layer datasets stay lazy (dialogs). -->
 <link rel="preload" href="data/rates.json" as="fetch" crossorigin="anonymous">
@@ -262,7 +262,12 @@
         </div>
         <p class="compare-note">Difference is the second locality minus the
         first. Received dollars are FY2025 (five-year total FY2021–FY2025);
-        school counters are FY2025 division figures; local-government
+        school counters are FY2025 division figures; school capital +
+        debt is the locality-books (APA) FY2025 figure — lumpy, a
+        one-year snapshot — with per-pupil shown only for a locality's
+        own division, and the additional-1% cumulative row appears
+        only when a compared locality levies that tax;
+        local-government
         spending is the state auditor’s FY2025 comparative report
         (not-yet-reported localities show as such, never estimated);
         transportation is the FY2027–FY2032 programmed plan, not actuals;
@@ -746,6 +751,14 @@
         <a href="data/school_divisions.csv">school_divisions.csv</a> ·
         <a href="data/locality_schools.csv">locality_schools.csv</a> ·
         <a href="data/school_context.json">school_context.json</a>.</li>
+      <li>School capital &amp; debt: APA FY2025 education
+        capital/debt (locality books, 123 of 133 reported) beside
+        VDOE facilities/division-paid debt (130 of 131 divisions) —
+        never summed; additional-1% profiles for the eight levying
+        localities (cumulative through FY2025 $119.7M, Virginia Tax
+        records via the Virginia Mercury). Dataset:
+        <a href="data/school_capital.csv">school_capital.csv</a> ·
+        <a href="data/school_capital.json">school_capital.json</a>.</li>
       <li>Local government: Virginia Auditor of Public Accounts,
         <a href="https://www.apa.virginia.gov/local-government/reports/comparative-reports/24854" target="_blank" rel="noopener noreferrer">Comparative
         Report of Local Government Revenues and Expenditures, FY2025
@@ -942,6 +955,6 @@
   </div>
 </div>
 
-<script src="assets/app.js?v=20261211h" defer></script>
+<script src="assets/app.js?v=20261211i" defer></script>
 </body>
 </html>

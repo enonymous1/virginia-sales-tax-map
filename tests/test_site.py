@@ -956,8 +956,8 @@ def test_review_accessibility_and_polish():
     assert ".detail-actions { order: 3; }" in mobile
     assert ".detail-context { order: 4; }" in mobile
     # Cache-bust bumped with the markup/JS/CSS changes.
-    assert "style.css?v=20261211h" in INDEX
-    assert "app.js?v=20261211h" in INDEX
+    assert "style.css?v=20261211i" in INDEX
+    assert "app.js?v=20261211i" in INDEX
 
 
 def test_performance_lazy_layers():
@@ -1103,3 +1103,31 @@ def test_general_fund_dialog():
                    "rebate is not in these totals",
                    "Adopted is not actual"):
         assert caveat in gf, caveat
+
+
+def test_school_capital_section_and_profiles():
+    # Lazy dataset wired into the Schools dialog; APA vs VDOE views
+    # separately labeled and never summed; not-reported missing
+    # never zero; additional-tax profile with cumulative totals and
+    # the exact-FY2025-not-open-data caveat.
+    assert "data/school_capital.json" in APP_JS
+    assert "renderSchoolCapitalSection" in APP_JS
+    assert '"schoolCapital"' in APP_JS
+    section = APP_JS.split("renderSchoolCapitalSection")[1].split(
+        "function renderSchoolModal")[0]
+    assert "School capital &amp; debt" in section
+    assert "per pupil" in section
+    assert "locality's books" in section
+    assert "division's books" in section
+    assert "Two views, never added" in section
+    assert "never as zero" in section
+    assert "lumpy" in section
+    assert "Additional 1% school tax profile" in section
+    assert "cumulatively" in section
+    assert "not published as open data" in section
+    assert "school_capital.csv" in section
+    assert "school_capital.csv" in INDEX
+    # Compare rows ride the detail summary, cumulative row only when
+    # a compared locality levies the additional tax.
+    assert "School capital + debt (locality books)" in APP_JS
+    assert "Additional 1% school tax, cumulative thru" in APP_JS

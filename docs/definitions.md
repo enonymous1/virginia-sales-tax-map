@@ -369,10 +369,26 @@ plans are plans.
 - **Local 1% ($1.88B) — distribution only.** Distributed monthly to
   each locality where sales were sourced (Table 4.3 per locality),
   then pooled in local general funds; local budgets decide spending.
-- **Additional local 1% ($36.1M) — restricted by law.** School
-  construction/renovation capital only, including financing, under
-  each locality's referendum terms; the tax expires. Project detail
-  is in each levying locality's school capital budget.
+- **Additional local 1% ($36.1M in FY2025) — restricted by law.**
+  School construction/renovation capital only, including bond
+  financing costs, under each locality's referendum terms; the tax
+  expires (ballot-question dates, or Charlotte County's ordinance
+  as amended). Eight localities levy it; cumulative collections
+  through FY2025 total $119,686,128, from Virginia Tax records
+  obtained by the Virginia Mercury — Danville leads at $30.7M
+  since FY2023, funding the $88M George Washington High School
+  overhaul among other projects. Exact FY2025 collections by
+  locality are not open data (only Pittsylvania County publishes
+  its $3,739,965.71, via its county dashboard), so the Schools
+  dialog profiles show cumulative totals, referendum/expiry, and
+  projects, never an estimated single year. For scale, FY2025
+  school capital + debt statewide was $2.221B capital + $1.431B
+  debt service on locality books (APA, 123 of 133 localities
+  reported) beside $1.919B facilities + $748.9M division-paid debt
+  on division books (VDOE, 130 of 131 divisions; 46 divisions
+  report zero debt because the locality pays it directly) — two
+  overlapping views, never summed, and capital is lumpy: one year
+  is a snapshot of a building cycle, not steady effort.
 - **Historic Triangle 1% ($30.2M) — split by law, then pooled.**
   Half (about $15.1M) to the Historic Triangle Marketing Fund for
   tourism promotion/product development, half back to the locality

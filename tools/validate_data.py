@@ -34,6 +34,13 @@ Checks (also covered by tests/test_data.py):
     residual), top categories are capped at eight per locality in
     amount order summing to no more than the locality total, and
     taxable_sales.json is in sync
+  * school_capital.csv resolves all 133 localities, APA figures
+    match local_government.csv and VDOE figures match
+    school_divisions.csv exactly (the two views overlap and are
+    never summed), not-reported stays blank, the eight additional-
+    tax profiles sum to the recorded cumulative total with exact
+    FY2025 collections only where open data exists, and
+    school_capital.json is in sync
   * general_fund.csv audited function rows sum to the ACFR total,
     preliminary cash service-area rows sum to the RD451 total, the
     sales-tax slice matches fiscal_history.csv, and
@@ -100,6 +107,33 @@ from local_gov_data import (  # noqa: E402
     render_local_gov_json,
 )
 from map_paths import MAP_PATHS_JSON_PATH, render_map_paths_json  # noqa: E402
+from school_capital_data import (  # noqa: E402
+    ADDITIONAL_CUMULATIVE_TOTAL,
+    ADDITIONAL_LOCALITIES,
+    APA_EDUCATION_CAPITAL_TOTAL,
+    APA_EDUCATION_DEBT_TOTAL,
+    APA_NOT_REPORTED_LOCALITIES,
+    APA_REPORTED_LOCALITIES,
+    CUMULATIVE_SOURCE_URL,
+    PITTSYLVANIA_FY2025_COLLECTIONS,
+    SCHOOL_CAPITAL_JSON_PATH,
+    VDOE_DEBT_TOTAL,
+    VDOE_DIVISIONS,
+    VDOE_FACILITIES_TOTAL,
+    VDOE_REPORTED_DIVISIONS,
+    VDOE_ZERO_DEBT_DIVISIONS,
+    load_school_capital_rows,
+    render_school_capital_json,
+)
+from school_capital_data import (
+    APA_URL as SCHOOL_CAPITAL_APA_URL,
+)
+from school_capital_data import (  # noqa: E402
+    FISCAL_YEAR as SCHOOL_CAPITAL_YEAR,
+)
+from school_capital_data import (  # noqa: E402
+    RETRIEVED_AT as SCHOOL_CAPITAL_RETRIEVED_AT,
+)
 from school_data import (  # noqa: E402
     BLS_OEWS_URL,
     BLS_OEWS_VINTAGE,
@@ -209,6 +243,7 @@ def validate() -> list[str]:
     errors.extend(_validate_schools(rows))
     errors.extend(_validate_transportation(rows))
     errors.extend(_validate_taxable_sales(rows))
+    errors.extend(_validate_school_capital(rows))
     errors.extend(_validate_general_fund())
     summary = render_detail_summary_json(
         load_locality_rows(),
@@ -217,6 +252,7 @@ def validate() -> list[str]:
         load_local_gov_rows(),
         load_transportation_rows(),
         load_taxable_sales_rows(),
+        load_school_capital_rows(),
     )
     if not SUMMARY_JSON_PATH.exists() or SUMMARY_JSON_PATH.read_text(
         encoding="utf-8"
@@ -311,12 +347,166 @@ def _validate_source_metadata() -> list[str]:
         errors.append(
             "source_metadata general_fund != general_fund_data constants"
         )
+    capital = metadata.get("school_capital", {})
+    if (
+        capital.get("fiscal_year") != SCHOOL_CAPITAL_YEAR
+        or capital.get("apa_education_capital_total")
+        != APA_EDUCATION_CAPITAL_TOTAL
+        or capital.get("apa_education_debt_total")
+        != APA_EDUCATION_DEBT_TOTAL
+        or capital.get("apa_reported_localities")
+        != APA_REPORTED_LOCALITIES
+        or capital.get("vdoe_facilities_total") != VDOE_FACILITIES_TOTAL
+        or capital.get("vdoe_debt_total") != VDOE_DEBT_TOTAL
+        or capital.get("additional_cumulative_through_fy2025")
+        != ADDITIONAL_CUMULATIVE_TOTAL
+        or capital.get("apa_url") != SCHOOL_CAPITAL_APA_URL
+        or capital.get("cumulative_source_url") != CUMULATIVE_SOURCE_URL
+        or capital.get("retrieved_at") != SCHOOL_CAPITAL_RETRIEVED_AT
+    ):
+        errors.append(
+            "source_metadata school_capital != school_capital_data "
+            "constants"
+        )
     schools_meta = metadata.get("schools", {})
     if not schools_meta.get("nces_ccd_year") or not schools_meta.get(
         "nutrition_eligibility_date"
     ):
         errors.append(
             "source_metadata schools missing NCES/nutrition sub-vintages"
+        )
+    return errors
+
+
+def _validate_school_capital(rate_rows: list[dict]) -> list[str]:
+    errors: list[str] = []
+    rows = load_school_capital_rows()
+    if (
+        not SCHOOL_CAPITAL_JSON_PATH.exists()
+        or SCHOOL_CAPITAL_JSON_PATH.read_text(encoding="utf-8")
+        != render_school_capital_json(rows)
+    ):
+        errors.append(
+            "data/school_capital.json is stale; "
+            "run python3 tools/build_data.py"
+        )
+    if len(rows) != 133 or {row["slug"] for row in rows} != {
+        row["slug"] for row in rate_rows
+    }:
+        errors.append("school_capital.csv does not resolve all 133 localities")
+        return errors
+    if {row["fiscal_year"] for row in rows} != {SCHOOL_CAPITAL_YEAR}:
+        errors.append("school_capital.csv fiscal years != recorded year")
+    # APA figures must match local_government.csv exactly; the
+    # not-reported set stays blank, never zero-filled.
+    gov = {row["slug"]: row for row in load_local_gov_rows()}
+    reported = [row for row in rows if row["apa_status"] == "reported"]
+    not_reported = [row for row in rows if row["apa_status"] != "reported"]
+    if len(reported) != APA_REPORTED_LOCALITIES or len(
+        not_reported
+    ) != APA_NOT_REPORTED_LOCALITIES:
+        errors.append(
+            f"school_capital APA reported/not-reported "
+            f"{len(reported)}/{len(not_reported)} != "
+            f"{APA_REPORTED_LOCALITIES}/{APA_NOT_REPORTED_LOCALITIES}"
+        )
+    for row in rows:
+        source = gov[row["slug"]]
+        if row["apa_status"] != source["status"]:
+            errors.append(f"{row['slug']}: apa_status != local_government.csv")
+        for field, source_field in (
+            ("apa_education_capital", "capital_education"),
+            ("apa_education_debt_service", "debt_education"),
+        ):
+            expected = source[source_field]
+            expected = float(expected) if expected not in ("", None) else None
+            if row[field] != expected:
+                errors.append(
+                    f"{row['slug']}: {field} != local_government.csv "
+                    f"{source_field}"
+                )
+        if row["apa_status"] != "reported" and (
+            row["apa_education_capital"] is not None
+            or row["apa_education_debt_service"] is not None
+        ):
+            errors.append(f"{row['slug']}: not-reported APA figures not blank")
+    if sum(row["apa_education_capital"] for row in reported) != float(
+        APA_EDUCATION_CAPITAL_TOTAL
+    ):
+        errors.append("school_capital APA capital does not sum to recorded total")
+    if sum(row["apa_education_debt_service"] for row in reported) != float(
+        APA_EDUCATION_DEBT_TOTAL
+    ):
+        errors.append("school_capital APA debt does not sum to recorded total")
+    # VDOE figures must match school_divisions.csv via the crosswalk;
+    # statewide totals count each division once, not per locality.
+    divisions = {row["division_code"]: row for row in load_division_rows()}
+    crosswalk = {row["slug"]: row for row in load_crosswalk_rows()}
+    for row in rows:
+        cross = crosswalk[row["slug"]]
+        division = divisions[cross["division_code"]]
+        if (
+            row["division_code"] != cross["division_code"]
+            or row["relationship"] != cross["relationship"]
+            or row["adm"] != division["adm"]
+            or row["vdoe_facilities"] != division["spend_facilities"]
+            or row["vdoe_debt_service"] != division["spend_debt_service"]
+        ):
+            errors.append(
+                f"{row['slug']}: VDOE fields != school_divisions.csv/"
+                "locality_schools.csv"
+            )
+    if len(divisions) != VDOE_DIVISIONS:
+        errors.append("school_divisions.csv division count != recorded")
+    vdoe_reported = [
+        row for row in divisions.values()
+        if row["spend_facilities"] is not None
+    ]
+    if len(vdoe_reported) != VDOE_REPORTED_DIVISIONS:
+        errors.append("VDOE reported divisions != recorded count")
+    if round(sum(row["spend_facilities"] for row in vdoe_reported), 2) != (
+        VDOE_FACILITIES_TOTAL
+    ):
+        errors.append("VDOE facilities does not sum to recorded total")
+    if round(sum(row["spend_debt_service"] for row in vdoe_reported), 2) != (
+        VDOE_DEBT_TOTAL
+    ):
+        errors.append("VDOE debt service does not sum to recorded total")
+    zero_debt = sum(
+        1 for row in vdoe_reported if row["spend_debt_service"] == 0
+    )
+    if zero_debt != VDOE_ZERO_DEBT_DIVISIONS:
+        errors.append(
+            f"VDOE zero-debt divisions {zero_debt} != "
+            f"{VDOE_ZERO_DEBT_DIVISIONS} (locality-paid debt excluded)"
+        )
+    # Additional-tax profiles: exactly the eight levying localities
+    # (rates.csv additional-local region), cumulative sums to the
+    # recorded total, exact FY2025 only where open data exists.
+    profiles = [
+        row for row in rows if row["cumulative_through_fy2025"] is not None
+    ]
+    if {row["slug"] for row in profiles} != set(ADDITIONAL_LOCALITIES):
+        errors.append("additional-tax profiles != the eight levying localities")
+    rates = {row["slug"]: row for row in rate_rows}
+    for row in profiles:
+        if rates[row["slug"]]["region"] != "additional-local":
+            errors.append(f"{row['slug']}: profile but not additional-local rate")
+        if row["additional_rate"] != 1.0 or not row["referendum_date"] or not row[
+            "referendum_expiry"
+        ] or not row["projects"]:
+            errors.append(f"{row['slug']}: incomplete additional-tax profile")
+    if sum(row["cumulative_through_fy2025"] for row in profiles) != float(
+        ADDITIONAL_CUMULATIVE_TOTAL
+    ):
+        errors.append("additional-tax cumulative does not sum to recorded total")
+    fy2025 = [row for row in rows if row["fy2025_collections"] is not None]
+    if [row["slug"] for row in fy2025] != ["pittsylvania-county"] or fy2025[
+        0
+    ]["fy2025_collections"] != PITTSYLVANIA_FY2025_COLLECTIONS:
+        errors.append(
+            "exact FY2025 additional-tax collections must be "
+            "Pittsylvania County only (not open data elsewhere)"
         )
     return errors
 
@@ -781,6 +971,8 @@ def main() -> int:
         "the mapped SYIP universe, top projects capped and ordered; "
         "taxable sales resolve 133 localities per CY2022-CY2025, "
         "ranks and state totals check, top categories capped; "
+        "school capital APA/VDOE figures match their source CSVs and "
+        "additional-tax profiles sum to the recorded cumulative; "
         "General Fund functions/service areas sum to the ACFR/RD451 "
         "totals and the sales-tax slice matches fiscal history."
     )
