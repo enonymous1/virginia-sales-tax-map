@@ -2175,10 +2175,9 @@ function swapCompare() {
   document.getElementById("compare-swap").focus({ preventScroll: true });
 }
 
-/* Single selection path for map click/tap, keyboard, search, A-Z index,
-   and deep links: every path syncs the detail panel, map highlight,
-   search box, index active state, region chips, and the ?locality= URL
-   identically. */
+/* Single selection path for map click/tap, keyboard, search, and
+   deep links: every path syncs the detail panel, map highlight,
+   search box, region chips, and the ?locality= URL identically. */
 function selectLocality(slug,
     { scrollIfOffscreen = true, focusDetail = false } = {}) {
   const loc = bySlug.get(slug);
@@ -2257,15 +2256,6 @@ function selectLocality(slug,
   document.getElementById("locality-search").value = loc.locality;
   syncComboboxClear();
   closeLocalityList();
-  document.querySelectorAll("#locality-index button[data-slug]").forEach((button) => {
-    const isActive = button.dataset.slug === loc.slug;
-    button.classList.toggle("is-active", isActive);
-    if (isActive) {
-      button.setAttribute("aria-current", "true");
-    } else {
-      button.removeAttribute("aria-current");
-    }
-  });
   // If a region filter is active and this locality is outside it, follow
   // the selection (without forcing a zoom change) so the selected
   // locality is never dimmed under a contradicting chip. On "All
@@ -2297,8 +2287,8 @@ function selectLocality(slug,
 }
 
 /* Inverse of selectLocality: back to the placeholder state — detail
-   panel, map highlight, search text, index active state, region chip,
-   and ?locality= all reset together. */
+   panel, map highlight, search text, region chip, and ?locality=
+   all reset together. */
 function clearSelection() {
   if (selectedSlug && pathsBySlug.has(selectedSlug)) {
     pathsBySlug.get(selectedSlug).classList.remove("is-selected");
@@ -2314,17 +2304,13 @@ function clearSelection() {
   setComparePanel(false);
   document.getElementById("detail-name").textContent = "Select a locality";
   document.getElementById("detail-summary").textContent =
-    "Click or tap a county or city on the map, search by name, or " +
-    "pick from the index below to see how its rate is built.";
+    "Click or tap a county or city on the map or search by name " +
+    "to see how its rate is built.";
   document.getElementById("detail-live").textContent = "Selection cleared.";
   document.getElementById("detail-body").hidden = true;
   document.getElementById("detail-placeholder").hidden = false;
   document.getElementById("detail-fips").hidden = true;
   document.getElementById("locality-search").value = "";
-  document.querySelectorAll("#locality-index button[data-slug]").forEach((button) => {
-    button.classList.remove("is-active");
-    button.removeAttribute("aria-current");
-  });
   setRegion("all");
   updateUrl();
   closeLocalityList();
@@ -2361,26 +2347,6 @@ function setRegion(region, { zoom = true, announce = false } = {}) {
   } else if (regionBounds[region]) {
     zoomToBounds(regionBounds[region], 0.18);
   }
-}
-
-function renderIndex() {
-  const list = document.getElementById("locality-index");
-  list.innerHTML = localities
-    .map(
-      (loc) =>
-        `<li><button type="button" data-slug="${escapeHtml(loc.slug)}">` +
-        `<span class="swatch swatch-${RATE_CLASSES[loc.combined_rate.toFixed(1)] ? loc.combined_rate.toFixed(1).replace(".", "") : "unknown"}" aria-hidden="true"></span>` +
-        `${escapeHtml(loc.locality)} <span class="index-rate">${formatRate(loc.combined_rate)}</span>` +
-        `</button></li>`
-    )
-    .join("");
-  list.querySelectorAll("button[data-slug]").forEach((button) =>
-    button.addEventListener("click", (event) =>
-      // The page scrolls to the detail; focus follows it there
-      // instead of being stranded on the off-screen index button.
-      selectLocality(button.dataset.slug, { focusDetail: true })
-    )
-  );
 }
 
 /* ---------- Fiscal dollar history (state 4.3% cards) ---------- */
@@ -2977,15 +2943,14 @@ async function init() {
   try {
     renderLegend();
     renderMap(pathsPayload);
-    renderIndex();
     initCombobox();
     initCompare();
     syncScrollRegions();
   } catch (error) {
     status.setAttribute("role", "alert");
     status.textContent =
-      "The map failed to render. Reload to try again; the A–Z " +
-      "index and definitions below still work.";
+      "The map failed to render. Reload to try again; the " +
+      "definitions below still work.";
     const retry = document.createElement("button");
     retry.type = "button";
     retry.textContent = "Reload";
@@ -3123,20 +3088,6 @@ async function init() {
   svg.addEventListener("pointerup", (event) => endPointer(event, false));
   svg.addEventListener("pointercancel", (event) => endPointer(event, true));
 
-  const filter = document.getElementById("index-filter");
-  const filterStatus = document.getElementById("index-filter-status");
-  filter.addEventListener("input", () => {
-    const wanted = filter.value.trim().toLowerCase();
-    let shown = 0;
-    document.querySelectorAll("#locality-index li").forEach((item) => {
-      item.hidden = wanted !== "" && !item.textContent.toLowerCase().includes(wanted);
-      if (!item.hidden) shown += 1;
-    });
-    filterStatus.textContent = shown === 0
-      ? `No localities match “${filter.value.trim()}”.`
-      : `${shown} ${shown === 1 ? "locality" : "localities"}`;
-  });
-
   annotateExternalLinks();
   const params = new URLSearchParams(location.search);
   const initial = params.get("locality");
@@ -3147,7 +3098,7 @@ async function init() {
   } else if (initial) {
     notices.push(
       `We couldn't find a locality called “${initial}” — ` +
-      `search above or pick from the map or A–Z index.`);
+      `search above or pick from the map.`);
   }
   if (initialCompare) {
     if (!bySlug.has(initialCompare)) {
@@ -3175,9 +3126,11 @@ async function init() {
 }
 
 /* ---------- Accordions (AdminLTE FAQ pattern, native details) ----------
-   Definitions/sources/A-Z index sections collapse; "How each rate is
-   built" stays visible. Hash targets (incl. #index / skip link) and the
-   modal's "Full definitions" link auto-open the section they point at. */
+   Definitions/sources sections collapse; "How each rate is built"
+   stays visible. Hash targets (incl. skip links) and the modal's
+   "Full definitions" link auto-open the section they point at. A
+   legacy #index hash (the removed A-Z index) is a graceful no-op:
+   no target matches, nothing opens, the page stays at the top. */
 function openAccordionFor(target) {
   if (!target) return;
   const item = target.closest(".accordion-item");

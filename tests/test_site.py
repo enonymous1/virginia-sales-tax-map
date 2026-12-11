@@ -218,13 +218,16 @@ def test_definitions_show_fy2025_dollar_amounts():
 
 
 def test_selection_syncs_all_controls():
-    # One shared selection path syncs search box, index, region, and URL.
+    # One shared selection path syncs search box, region, and URL.
     assert 'getElementById("locality-search").value = loc.locality' in APP_JS
-    assert 'button.classList.toggle("is-active", isActive)' in APP_JS
-    assert 'setAttribute("aria-current", "true")' in APP_JS
     assert "setRegion(loc.region, { zoom: false })" in APP_JS
     assert "history.replaceState" in APP_JS
-    assert ".locality-index button.is-active" in STYLE
+    # A-Z index removed: no section, list, filter, or dead hooks.
+    for gone in ('id="index"', 'id="locality-index"', 'id="index-filter"',
+                 'href="#index"', "A–Z index"):
+        assert gone not in INDEX, gone
+    assert "locality-index" not in APP_JS and "renderIndex" not in APP_JS
+    assert ".locality-index" not in STYLE
 
 
 def test_locality_search_is_custom_combobox_not_datalist():
@@ -770,27 +773,18 @@ def test_follow_hundred_flow():
 
 
 def test_bottom_accordions():
-    # Definitions/sources/A-Z index collapse AdminLTE-FAQ style (native
+    # Definitions/sources collapse AdminLTE-FAQ style (native
     # details); How each rate is built stays visible (not in an accordion).
     for aid in ("definitions-what", "definitions-components",
                 "definitions-state-split", "definitions-admin",
                 "definitions-cities", "definitions-2027", "sources-details"):
         assert f'<details class="accordion-item" id="{aid}">' in INDEX, aid
     assert INDEX.count('class="accordion-item"') == 7
-    assert INDEX.count('class="accordion-item index-accordion"') == 1
     assert 'id="accordion-expand-all"' in INDEX
     assert 'id="accordion-collapse-all"' in INDEX
     assert "Expand all" in INDEX and "Collapse all" in INDEX
     how = INDEX.split('id="how-rates-work"')[1].split('id="definitions"')[0]
     assert "accordion-item" not in how
-    index = INDEX.split('id="index"')[1].split('id="sources"')[0]
-    # Index collapses like the other sections: collapsed by default (no
-    # open attr), summary carries title + 133 count, filter+list inside.
-    assert '<details class="accordion-item index-accordion" id="index-details">' in index
-    assert "133 localities" in index.split("</summary>")[0]
-    assert index.index('id="index-filter"') > index.index("</summary>")
-    assert index.index('id="locality-index"') > index.index("</summary>")
-    assert ".index-accordion" in STYLE and ".index-count" in STYLE
     # JS: expand/collapse, hash auto-open, print expand/restore.
     for hook in ("accordion-expand-all", "accordion-collapse-all",
                  "hashchange", "openAccordionFor", "beforeprint", "afterprint"):
@@ -857,8 +851,8 @@ def _contrast(a, b):
 
 
 def test_accessibility_guards():
-    # Skip link past the 133 focusable map paths to the A-Z index.
-    assert 'class="skip-link" href="#index"' in INDEX
+    # Skip links past the map (detail + definitions).
+    assert 'class="skip-link" href="#detail"' in INDEX
     assert ".skip-link:focus-visible" in STYLE
     # Legend label needs a role to be exposed; chips expose state.
     assert 'id="legend" role="group"' in INDEX
@@ -942,13 +936,11 @@ def test_review_accessibility_and_polish():
     assert INDEX.count('class="modal-header"') == 7
     assert ".modal-header {" in STYLE
     assert "position: sticky;" in STYLE.split(".modal-header {")[1].split("}")[0]
-    # Touch targets >= 40px for index rows / combobox buttons.
+    # Touch targets >= 40px for combobox buttons.
     assert "min-height: 2.5rem" in STYLE
-    # Bad deep link + index filter feedback.
+    # Bad deep link feedback.
     assert 'id="deep-link-notice"' in INDEX
     assert "couldn't find a locality" in APP_JS
-    assert 'id="index-filter-status"' in INDEX
-    assert "No localities match" in APP_JS
     # External links announce the new tab to screen readers.
     assert "annotateExternalLinks" in APP_JS
     assert "(opens in new tab)" in APP_JS
@@ -960,8 +952,8 @@ def test_review_accessibility_and_polish():
     assert ".detail-actions { order: 3; }" in mobile
     assert ".detail-context { order: 4; }" in mobile
     # Cache-bust bumped with the markup/JS/CSS changes.
-    assert "style.css?v=20261211f" in INDEX
-    assert "app.js?v=20261211f" in INDEX
+    assert "style.css?v=20261211g" in INDEX
+    assert "app.js?v=20261211g" in INDEX
 
 
 def test_performance_lazy_layers():

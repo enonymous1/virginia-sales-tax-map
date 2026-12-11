@@ -24,7 +24,7 @@
   /* Sequential heat ramp (ColorBrewer OrRd family): luminance steps
      keep tiers distinguishable without relying on hue alone, in both
      themes (dark ramp lightened so luminance falls monotonically as
-     the rate rises). Legend/index also give every rate in text. */
+     the rate rises). Legend/search also give every rate in text. */
   --rate-53: #fee8c8;
   --rate-60: #fdbb84;
   --rate-63: #e34a33;
@@ -259,12 +259,12 @@ main {
   align-items: end;
   justify-content: space-between;
 }
-.search-box label, .index-controls label {
+.search-box label {
   display: block;
   font-weight: 600;
   margin-bottom: 0.3rem;
 }
-.search-box input, .index-controls input {
+.search-box input {
   font: inherit;
   color: var(--text);
   background: var(--surface);
@@ -828,36 +828,6 @@ path.locality.is-dimmed { opacity: var(--dim-opacity); }
 .spending-details ul { margin: 0.4rem 0; padding-left: 1.2rem; }
 .state-split .spending-details { border-top: 1px solid var(--border); padding-top: 0.45rem; }
 
-.index-controls { margin-bottom: 0.8rem; }
-.index-filter-status { color: var(--muted); font-size: 0.9rem; margin: 0.35rem 0 0; }
-.locality-index {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  columns: 3;
-  column-gap: 2rem;
-}
-.locality-index li { break-inside: avoid; margin-bottom: 0.3rem; }
-.locality-index button {
-  background: none;
-  border: 0;
-  padding: 0.45rem 0.3rem;
-  min-height: 2.5rem;
-  width: 100%;
-  font: inherit;
-  color: var(--text);
-  cursor: pointer;
-  text-align: left;
-  border-radius: 0.3rem;
-}
-.locality-index button:hover { background: var(--surface-muted); text-decoration: underline; }
-.locality-index button.is-active {
-  background: var(--surface-muted);
-  outline: 2px solid var(--accent);
-  font-weight: 700;
-}
-.locality-index .index-rate { color: var(--muted); font-variant-numeric: tabular-nums; }
-
 /* Breakdown components as pill buttons: clearly clickable, dot
    matches the stacked-bar segment color, left-aligned wrapping. */
 .breakdown-pills {
@@ -946,17 +916,6 @@ path.locality.is-dimmed { opacity: var(--dim-opacity); }
   outline-offset: -3px;
 }
 .accordion-body { padding: 0.4rem 1.1rem 1rem; }
-/* A-Z index: the accordion itself is the card (no panel padding/border
-   around it), summary carries the section title + locality count. */
-.index-panel { padding: 0; border: 0; background: none; box-shadow: none; }
-.index-accordion { margin-bottom: 0; box-shadow: var(--shadow); }
-.accordion-item > summary h2 { margin: 0; font-size: 1.35rem; }
-.index-count {
-  color: var(--muted);
-  font-size: 0.95rem;
-  font-weight: 600;
-  white-space: nowrap;
-}
 /* Data modals use the width: tables and the three state-split cards
    sit side by side instead of wrapping/scrolling at ~720px. Prose
    keeps a readable measure (below); mobile stays full-width. */
@@ -1108,7 +1067,6 @@ path.locality.is-dimmed { opacity: var(--dim-opacity); }
   .detail-placeholder { display: none; }
   .received h3 { min-height: 0; }
   .detail-context-block { min-height: 0; margin-bottom: 0.7rem; }
-  .locality-index { columns: 2; }
 }
 @media (max-width: 640px) {
   /* Stack component rows instead of a horizontally scrolling table. */
@@ -1122,7 +1080,6 @@ path.locality.is-dimmed { opacity: var(--dim-opacity); }
   .component-table td:first-child { white-space: normal; font-size: 1rem; }
 }
 @media (max-width: 520px) {
-  .locality-index { columns: 1; }
   h1 { font-size: 1.4rem; }
 }
 
@@ -1161,10 +1118,6 @@ main > *, .controls > *, .map-layout > *, .map-toolbar > * { min-width: 0; }
 /* Rows are built once and toggled with `hidden`; the flex display
    above would otherwise override the hidden attribute. */
 .combobox-option[hidden], .combobox-empty[hidden] { display: none; }
-.locality-index li {
-  content-visibility: auto;
-  contain-intrinsic-size: auto 2.5rem;
-}
 .modal-loading { color: var(--muted); }
 .modal-retry {
   background: var(--surface);
@@ -1180,7 +1133,7 @@ main > *, .controls > *, .map-layout > *, .map-toolbar > * { min-width: 0; }
 .modal-retry:hover { background: var(--surface-muted); }
 @media print {
   .panel, .modal .table-scroll, .modal .flow-scroll,
-  .combobox-option, .locality-index li {
+  .combobox-option {
     content-visibility: visible;
   }
 }

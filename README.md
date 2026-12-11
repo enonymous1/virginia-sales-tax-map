@@ -53,11 +53,10 @@ xychart-beta
   tier counts; highlight chips (Northern Virginia, Central Virginia,
   Hampton Roads, Historic Triangle, additional-local-tax localities,
   general rate) that dim the rest, zoom, and announce the count.
-- Find a locality three ways, kept in sync: click/tap the map, a
+- Find a locality two ways, kept in sync: click/tap the map or a
   custom search combobox (full-width, multicolumn menu on wider
   viewports; filter-as-you-type with rate chips, clear button, full
-  keyboard support), or the collapsible, filterable A–Z
-  index of all 133 localities. Shareable
+  keyboard support). Shareable
   `?locality=spotsylvania-county` deep links (a bad slug shows a
   notice instead of failing silently).
 - Compare two localities side by side from the detail strip's

@@ -6,6 +6,12 @@ this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## 1.1.0 - 2026-12-11
 
+### Removed
+
+- A–Z index of localities section: the full-width multicolumn
+  search combobox covers browsing/filtering all 133 localities.
+  Legacy `#index` links are a graceful no-op.
+
 ### Changed
 
 - Primary locality combobox stretches full width with a

@@ -36,7 +36,7 @@
     } catch (e) { /* storage unavailable: Auto still applies */ }
   })();
 </script>
-<link rel="stylesheet" href="assets/style.css?v=20261211f">
+<link rel="stylesheet" href="assets/style.css?v=20261211g">
 <!-- Map-critical data starts downloading with the page instead of
      after app.js parses; full layer datasets stay lazy (dialogs). -->
 <link rel="preload" href="data/rates.json" as="fetch" crossorigin="anonymous">
@@ -46,7 +46,6 @@
 <body>
 <a class="skip-link" href="#detail">Skip past map to locality details</a>
 <a class="skip-link" href="#definitions">Skip to definitions</a>
-<a class="skip-link" href="#index">Skip to A–Z index of localities</a>
 <header class="site-header">
   <div class="header-inner">
     <div>
@@ -109,8 +108,8 @@
       <button type="button" data-region="additional-local" class="chip" aria-pressed="false">Additional local tax</button>
       <button type="button" data-region="general" class="chip" aria-pressed="false">General rate</button>
     </div>
-    <p class="select-hint">Select a locality on the map, by search, or from
-    the A–Z index to see its rate breakdown and where the money goes ↓</p>
+    <p class="select-hint">Select a locality on the map or by search
+    to see its rate breakdown and where the money goes ↓</p>
     <p id="region-status" class="sr-only" aria-live="polite"></p>
     <p id="deep-link-notice" class="deep-link-notice" role="status" hidden></p>
   </section>
@@ -127,13 +126,13 @@
       </div>
       <div class="map-wrap" id="map-wrap">
         <svg id="map" role="group"
-             aria-label="Choropleth map of Virginia localities colorized by combined sales tax rate. Tab to the map, use arrow keys to move between localities, and press Enter to select. Or use the search box or the A to Z index below."></svg>
+             aria-label="Choropleth map of Virginia localities colorized by combined sales tax rate. Tab to the map, use arrow keys to move between localities, and press Enter to select. Or use the search box above."></svg>
         <div id="tooltip" class="tooltip" hidden></div>
         <p id="map-status" class="map-status">Loading map data…</p>
       </div>
       <p class="map-note">Drag to pan (on touch, drag sideways; vertical swipes scroll the page); Ctrl+scroll, pinch, or use +/− to zoom —
       plain scrolling moves the page. Tiny independent
-      cities are easiest to pick via search or the A–Z index. Colors are a
+      cities are easiest to pick via search. Colors are a
       sequential scale — darker means a higher combined rate — and every
       locality’s rate is also given in text, never by color alone.</p>
     </div>
@@ -142,7 +141,7 @@
       <p id="detail-live" class="sr-only" aria-live="polite"></p>
       <h2 id="detail-name" tabindex="-1">Select a locality</h2>
       <p id="detail-summary" class="detail-summary">Click or tap a county or city on the
-      map, search by name, or pick from the index below to see how its rate is built.</p>
+      map or search by name to see how its rate is built.</p>
       <p id="detail-fips" class="detail-code" hidden></p>
       <div id="detail-placeholder" class="detail-placeholder" aria-hidden="true">
         <div><h3>Rate breakdown</h3><p>Combined rate, stacked components,
@@ -714,22 +713,6 @@
     </div>
   </section>
 
-  <section class="panel index-panel" id="index" aria-labelledby="index-title" tabindex="-1">
-    <details class="accordion-item index-accordion" id="index-details">
-    <summary><h2 id="index-title">A–Z index of localities <span class="index-count">133 localities</span></h2></summary>
-    <div class="accordion-body">
-    <p>All 133 localities with their combined general rate. Select a name to see
-    its breakdown and highlight it on the map.</p>
-    <div class="index-controls">
-      <label for="index-filter">Filter index</label>
-      <input id="index-filter" type="search" placeholder="Filter by name or rate, e.g. 6.3" autocomplete="off">
-      <p id="index-filter-status" class="index-filter-status" aria-live="polite">133 localities</p>
-    </div>
-    <ul id="locality-index" class="locality-index"></ul>
-    </div>
-    </details>
-  </section>
-
   <section class="panel" id="sources" aria-labelledby="sources-title">
     <h2 id="sources-title">Sources</h2>
     <details class="accordion-item" id="sources-details">
@@ -931,6 +914,6 @@
   </div>
 </div>
 
-<script src="assets/app.js?v=20261211f" defer></script>
+<script src="assets/app.js?v=20261211g" defer></script>
 </body>
 </html>
