@@ -221,11 +221,11 @@ def estimate_payroll(division: dict) -> dict | None:
     return {
         "rows": rows,
         "priced_payroll": priced,
-        "priced_share_pct": 100 * priced / total,
+        "priced_share_pct": round(100 * priced / total, 2),
         "remainder": total - priced,
-        "remainder_share_pct": 100 * (total - priced) / total,
+        "remainder_share_pct": round(100 * (total - priced) / total, 2),
         "teaching_share_of_instruction_pct": (
-            100 * rows[0]["payroll"] / division["spend_instruction"]
+            round(100 * rows[0]["payroll"] / division["spend_instruction"], 2)
             if rows and division.get("spend_instruction") else None
         ),
         "unpriced_positions": {

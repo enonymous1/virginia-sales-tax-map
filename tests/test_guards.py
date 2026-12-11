@@ -130,3 +130,114 @@ def test_modal_scroll_trap_css():
             assert ".flow-scroll" not in selector, selector
     app_js = (REPO_ROOT / "assets" / "app.js").read_text(encoding="utf-8")
     assert 'classList.toggle("modal-open"' in app_js
+
+
+def test_theme_dark_blocks_have_parity():
+    """Auto-dark and explicit-dark variable sets must match.
+
+    Explicit Dark on a light OS once missed --compare-stroke, so
+    the compare outline rendered light-blue on dark.
+    """
+    css = (REPO_ROOT / "assets" / "style.css").read_text(encoding="utf-8")
+
+    def variables(block):
+        return dict(re.findall(r"(--[a-z-]+):\s*([^;]+);", block))
+
+    auto = css.split("@media (prefers-color-scheme: dark)")[1]
+    auto = auto.split(":root[data-theme=\"dark\"]")[0]
+    explicit = css.split(":root[data-theme=\"dark\"]")[1].split("}")[0]
+    assert variables(auto) == variables(explicit)
+
+
+def test_js_rate_tiers_match_validator():
+    """A new tier must be added to both, or the map paints fallback."""
+    app_js = (REPO_ROOT / "assets" / "app.js").read_text(encoding="utf-8")
+    validator = (REPO_ROOT / "tools" / "validate_data.py").read_text(
+        encoding="utf-8"
+    )
+    js_tiers = set(re.findall(r'"(\d\.\d)": "rate-', app_js))
+    expected = re.search(r"EXPECTED_TIERS = \{([^}]+)\}", validator).group(1)
+    validator_tiers = {
+        f"{float(rate):.1f}" for rate in re.findall(r"(\d\.\d+):", expected)
+    }
+    assert js_tiers == validator_tiers
+    assert '"rate-unknown"' in app_js  # unknown tier still paints
+
+
+def test_no_hardcoded_fiscal_year_in_app_prose():
+    """FY labels in dialogs/compare derive from data vintages."""
+    app_js = (REPO_ROOT / "assets" / "app.js").read_text(encoding="utf-8")
+    # Comments may name the current vintage; string literals may not.
+    literals = re.findall(r'"([^"\n]*)"|`([^`\n]*)`', app_js)
+    offenders = [
+        text for pair in literals for text in pair
+        if re.search(r"FY20\d\d", text)
+    ]
+    assert offenders == []
+
+
+def test_checker_workflows_survive_checker_crash():
+    """A crashed checker must still create its tracking issue."""
+    workflows = REPO_ROOT / ".github" / "workflows"
+    for name in (
+        "check-updates.yml", "check-fiscal-updates.yml",
+        "check-data-updates.yml", "check-links.yml",
+    ):
+        text = (workflows / name).read_text(encoding="utf-8")
+        assert "if [ ! -f findings.md ]" in text, name
+        assert "persist-credentials: false" in text, name
+        assert "timeout-minutes:" in text, name
+    for name in ("pages.yml", "release.yml"):
+        text = (workflows / name).read_text(encoding="utf-8")
+        assert "tools/build_data.py --check" in text, name
+        assert "persist-credentials: false" in text, name
+        assert "timeout-minutes:" in text, name
+
+
+def test_web_format_guards():
+    import sys
+
+    sys.path.insert(0, str(REPO_ROOT / "tools"))
+    from web_format import encode_table
+
+    # Flattening collision must raise, not silently drop a value.
+    try:
+        encode_table([{"a": {"b": 1}, "a.b": 2}])
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("flatten collision not detected")
+    # A value not exact at 2 decimals must raise, not round silently.
+    try:
+        encode_table([{"x": 1.234}])
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("silent rounding not detected")
+    # Float noise at 2 decimals still encodes.
+    assert encode_table([{"x": 58392564.56999999}])["rows"] == [[58392564.57]]
+
+
+def test_modal_focus_trap_and_backdrop_guards():
+    app_js = (REPO_ROOT / "assets" / "app.js").read_text(encoding="utf-8")
+    assert "setBackgroundInert(backdrop, true)" in app_js
+    assert "input:not([disabled])" in app_js
+    assert "backdropPress" in app_js
+    assert "scrollActiveIntoList" in app_js
+    assert "active.scrollIntoView" not in app_js
+
+
+def test_fiscal_prose_matches_latest_year():
+    import csv
+
+    with open(REPO_ROOT / "data" / "fiscal_history.csv", newline="") as handle:
+        years = [int(row["fiscal_year"]) for row in csv.DictReader(handle)]
+    latest, first = years[-1], years[0]
+    index = (REPO_ROOT / "index.html").read_text()
+    assert index.count(f"Where it went — FY{latest}") == 7
+    assert f"Where it went — FY{latest - 1}" not in index
+    assert f"History FY{first % 100}–{latest % 100}" in index
+    for name in ("README.md", "docs/data-sources.md"):
+        text = (REPO_ROOT / name).read_text()
+        assert f"FY{first}–FY{latest}" in text, name
+        assert f"FY{first}–FY{latest - 1}" not in text, name

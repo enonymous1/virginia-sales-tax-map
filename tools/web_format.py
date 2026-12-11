@@ -23,11 +23,10 @@ use a compact columnar shape instead of repeating every key name
   ``key_in_row`` says whether the key column was already a field of
   each row (kept) or was inserted from the object key (dropped on
   decode).
-- Floats are rounded to 2 decimals (cents / hundredths -- every
-  source value is exact at that precision; the only longer floats
-  were float-arithmetic noise like 58392564.56999999) and integral
-  floats become ints. Display code formats from these values, so
-  nothing visible changes.
+- Floats must already be exact at 2 decimals (cents / hundredths);
+  integral floats become ints. A value that would actually change
+  when rounded raises instead of silently corrupting -- callers
+  round derived values (e.g. per-resident) explicitly first.
 
 assets/app.js carries the matching row materializer; it indexes
 tables by slug and materializes only the selected locality's row.
@@ -54,19 +53,40 @@ def _round(value):
     if isinstance(value, Decimal):
         value = float(value)
     if isinstance(value, float):
-        value = round(value, 2)
-        if value == int(value):
-            return int(value)
+        rounded = round(value, 2)
+        # Tolerate float-arithmetic noise (58392564.56999999) but
+        # never silently change a real value.
+        if abs(value - rounded) > 1e-6:
+            raise ValueError(
+                f"value {value!r} is not exact at 2 decimals; "
+                "round it explicitly at the source"
+            )
+        if rounded == int(rounded):
+            return int(rounded)
+        return rounded
     return value
 
 
 def _flatten(row: dict, prefix: str = "") -> dict:
     flat = {}
     for key, value in row.items():
+        if "." in key:
+            raise ValueError(f"dotted key would collide on decode: {key!r}")
         name = f"{prefix}{key}"
         if isinstance(value, dict):
-            flat.update(_flatten(value, f"{name}."))
+            if not value:
+                raise ValueError(f"empty dict would vanish: {name!r}")
+            for flat_name, flat_value in _flatten(
+                value, f"{name}."
+            ).items():
+                if flat_name in flat:
+                    raise ValueError(
+                        f"flattened key collision: {flat_name!r}"
+                    )
+                flat[flat_name] = flat_value
         else:
+            if name in flat:
+                raise ValueError(f"flattened key collision: {name!r}")
             flat[name] = value
     return flat
 

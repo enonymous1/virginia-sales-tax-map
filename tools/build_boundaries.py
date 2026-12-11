@@ -250,11 +250,20 @@ def main(argv: list[str] | None = None) -> int:
         archive = zipfile.ZipFile(args.zip)
     else:
         print(f"Downloading {SOURCE_URL}")
-        with urllib.request.urlopen(SOURCE_URL) as response:  # noqa: S310 - fixed Census URL
-            payload = response.read()
+        with urllib.request.urlopen(  # noqa: S310 - fixed Census URL
+            SOURCE_URL, timeout=60
+        ) as response:
+            payload = response.read(100_000_001)
+        if len(payload) > 100_000_000:
+            print("Census download exceeds size cap", file=sys.stderr)
+            return 1
         archive = zipfile.ZipFile(io.BytesIO(payload))
 
     names = archive.namelist()
+    for info in archive.infolist():
+        if info.file_size > 100_000_000:
+            print(f"zip member too large: {info.filename}", file=sys.stderr)
+            return 1
     shp_name = next(n for n in names if n.endswith(".shp"))
     dbf_name = next(n for n in names if n.endswith(".dbf"))
     rows = read_dbf(archive.read(dbf_name))
@@ -266,6 +275,13 @@ def main(argv: list[str] | None = None) -> int:
     features = build_features(rows, shapes, args.tolerance)
     counties = sum(1 for f in features if f["properties"]["lsad"] == "06")
     cities = sum(1 for f in features if f["properties"]["lsad"] == "25")
+    if (len(features), counties, cities) != (133, 95, 38):
+        print(
+            f"expected 133 localities (95 counties, 38 cities), "
+            f"got {len(features)} ({counties}, {cities})",
+            file=sys.stderr,
+        )
+        return 1
     collection = {
         "type": "FeatureCollection",
         "name": "virginia-localities",

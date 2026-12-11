@@ -633,7 +633,7 @@ def test_taxable_sales_json_matches_csvs():
 
 
 def test_web_format_round_trip():
-    # Columnar encoding must be lossless (modulo 2dp float rounding):
+    # Columnar encoding must be lossless (values exact at 2dp):
     # keyed localities, dotted division columns, nested year tables,
     # string dictionaries, nulls, and plain metadata (payroll_wages
     # shape must survive untouched -- the dialog reads roles as a list).
@@ -645,8 +645,8 @@ def test_web_format_round_trip():
                 "locality": f"Place {i}",
                 "region": "general" if i % 2 else "hampton-roads",
                 "note": None if i % 3 else "shared note text here",
-                "division": {"adm": 100.005 + i, "schools": i},
-                "years": [{"year": 2024, "amount": 1.005},
+                "division": {"adm": 100.01 + i, "schools": i},
+                "years": [{"year": 2024, "amount": 1.01},
                           {"year": 2025, "amount": 2.5}],
             }
             for i in range(12)
@@ -662,7 +662,7 @@ def test_web_format_round_trip():
     assert set(decoded["localities"]) == set(payload["localities"])
     entry = decoded["localities"]["slug-4"]
     assert entry["region"] == "hampton-roads"
-    assert entry["division"] == {"adm": 104.0, "schools": 4}
+    assert entry["division"] == {"adm": 104.01, "schools": 4}
     assert entry["years"][1] == {"year": 2025, "amount": 2.5}
     assert "slug" not in entry  # inserted key dropped on decode
 

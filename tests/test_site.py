@@ -900,7 +900,7 @@ def test_review_accessibility_and_polish():
     # Jargon glossed at point of use.
     assert "students`" in APP_JS
     assert " ADM`" not in APP_JS
-    assert "Transportation plan FY27" in APP_JS
+    assert "Transportation plan ${plan}" in APP_JS  # years derive from data
     assert "Census FIPS code" in APP_JS
     assert "UPC is VDOT" in APP_JS
     # Freshness + disclaimer near the tagline, hint under chips.
@@ -933,8 +933,8 @@ def test_review_accessibility_and_polish():
     assert ".detail-actions { order: 3; }" in mobile
     assert ".detail-context { order: 4; }" in mobile
     # Cache-bust bumped with the markup/JS/CSS changes.
-    assert "style.css?v=20261211b" in INDEX
-    assert "app.js?v=20261211b" in INDEX
+    assert "style.css?v=20261211c" in INDEX
+    assert "app.js?v=20261211c" in INDEX
 
 
 def test_performance_lazy_layers():

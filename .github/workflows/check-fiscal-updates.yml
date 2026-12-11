@@ -35,8 +35,11 @@ jobs:
   check:
     name: Check Virginia Tax annual report
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
@@ -47,6 +50,12 @@ jobs:
           set +e
           python3 tools/check_fiscal_updates.py --output-md findings.md
           code=$?
+          if [ ! -f findings.md ]; then
+            # Checker crashed before writing findings: still open
+            # the tracking issue instead of dying on cat.
+            printf '%s\n' "Checker crashed (exit $code) before writing findings; see the run log." > findings.md
+            if [ "$code" -eq 0 ]; then code=4; fi
+          fi
           echo "exit_code=$code" >> "$GITHUB_OUTPUT"
           cat findings.md >> "$GITHUB_STEP_SUMMARY"
           # 0 = no new report. 2/3/4 are handled by the issue step

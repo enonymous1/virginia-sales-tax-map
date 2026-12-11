@@ -86,6 +86,7 @@ USER_AGENT = (
     "contact via GitHub issues)"
 )
 TIMEOUT_SECONDS = 30
+MAX_RESPONSE_BYTES = 25_000_000
 
 EXIT_OK = 0
 EXIT_CHANGE = 2
@@ -140,7 +141,10 @@ def fetch_bytes(url: str) -> bytes:
             with urllib.request.urlopen(  # noqa: S310 - HTTPS enforced above
                 request, timeout=TIMEOUT_SECONDS
             ) as response:
-                return response.read()
+                payload = response.read(MAX_RESPONSE_BYTES + 1)
+                if len(payload) > MAX_RESPONSE_BYTES:
+                    raise FetchError("response exceeds size cap")
+                return payload
         except (urllib.error.URLError, TimeoutError, OSError) as error:
             last_error = error
             if attempt == 0:

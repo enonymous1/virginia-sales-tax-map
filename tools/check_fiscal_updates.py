@@ -57,6 +57,7 @@ USER_AGENT = (
     "monthly Nov-Feb check for a new annual report, contact via GitHub issues)"
 )
 TIMEOUT_SECONDS = 30
+MAX_RESPONSE_BYTES = 25_000_000
 
 EXIT_OK = 0
 EXIT_NEW_REPORT = 2
@@ -108,7 +109,10 @@ def fetch_bytes(url: str) -> bytes:
             with urllib.request.urlopen(  # noqa: S310 - HTTPS enforced above
                 request, timeout=TIMEOUT_SECONDS
             ) as response:
-                return response.read()
+                payload = response.read(MAX_RESPONSE_BYTES + 1)
+                if len(payload) > MAX_RESPONSE_BYTES:
+                    raise FetchError("response exceeds size cap")
+                return payload
         except (urllib.error.URLError, TimeoutError, OSError) as error:
             last_error = error
             if attempt == 0:
@@ -151,6 +155,11 @@ def read_xlsx(data: bytes) -> dict[str, dict[tuple[int, int], object]]:
     except zipfile.BadZipFile as error:
         raise ParseError(f"not an xlsx (zip) file: {error}") from error
     names = set(archive.namelist())
+    for info in archive.infolist():
+        if info.file_size > 50_000_000:
+            raise ParseError(
+                f"xlsx member {info.filename} too large: {info.file_size}"
+            )
     shared: list[str] = []
     if "xl/sharedStrings.xml" in names:
         root = ElementTree.fromstring(archive.read("xl/sharedStrings.xml"))  # noqa: S314

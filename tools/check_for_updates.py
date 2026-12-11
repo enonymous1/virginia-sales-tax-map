@@ -49,6 +49,7 @@ USER_AGENT = (
     "weekly check of published rates, contact via GitHub issues)"
 )
 TIMEOUT_SECONDS = 20
+MAX_RESPONSE_BYTES = 25_000_000
 
 EXIT_OK = 0
 EXIT_CHANGE = 2
@@ -88,7 +89,10 @@ def fetch(url: str = SOURCE_URL) -> str:
                 request, timeout=TIMEOUT_SECONDS
             ) as response:
                 charset = response.headers.get_content_charset() or "utf-8"
-                return response.read().decode(charset, errors="replace")
+                payload = response.read(MAX_RESPONSE_BYTES + 1)
+                if len(payload) > MAX_RESPONSE_BYTES:
+                    raise FetchError("response exceeds size cap")
+                return payload.decode(charset, errors="replace")
         except (urllib.error.URLError, TimeoutError, OSError) as error:
             last_error = error
             if attempt == 0:

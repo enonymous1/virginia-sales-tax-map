@@ -104,6 +104,7 @@ def _probe(url: str, method: str) -> int:
         with urllib.request.urlopen(  # noqa: S310
             request, timeout=TIMEOUT_SECONDS
         ) as response:
+            response.read(1024)
             return response.status
     except urllib.error.HTTPError as error:
         return error.code
