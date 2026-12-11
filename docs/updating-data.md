@@ -1,8 +1,8 @@
 # Updating the annual context layers
 
 The school, local-government, transportation, and taxable-sales
-layers are one-year
-snapshots. Their recorded source vintages live in
+layers are one-year snapshots, joined by the BLS OEWS wage table
+and the Census boundary file. Their recorded source vintages live in
 [`data/source_metadata.json`](../data/source_metadata.json); a
 monthly workflow (`check-data-updates.yml`, the 10th at 14:17 UTC
 plus manual dispatch) runs `tools/check_data_updates.py` against
@@ -26,9 +26,11 @@ After any layer refresh: regenerate the JSON
 (`python3 tools/build_data.py`), run the full gate
 (`tools/validate_data.py`, `tools/build_data.py --check`, ruff,
 pytest, `node --check assets/app.js`), update
-`data/source_metadata.json` and [data-sources.md](data-sources.md)
-in the same commit, add a CHANGELOG entry, and re-shoot screenshots
-if figures on the page changed.
+`data/source_metadata.json`, [data-sources.md](data-sources.md),
+[definitions.md](definitions.md), the README dataset table, and
+the `index.html` sources section in the same commit, add a
+CHANGELOG entry, and re-shoot screenshots (updating
+`screenshots/manifest.json`) if figures on the page changed.
 
 ## Schools — VDOE Superintendent's Annual Report
 
@@ -176,9 +178,12 @@ if figures on the page changed.
 
 - **Watch:** existence probe of next year's
   `cb_<year>_us_county_500k.zip`; recorded `boundaries.year`.
-- **Refresh:** rebuild via `tools/build_boundaries.py`, diff
+- **Refresh:** rebuild via `tools/build_boundaries.py` (it
+  asserts 133 localities = 95 counties + 38 cities), diff
   Virginia shapes/GEOIDs first, keep the 133-locality 1:1 FIPS
-  join (Bedford City absent), and update the metadata + Census
-  attribution year in the same commit. Virginia shapes rarely
+  join (Bedford City absent), regenerate `data/map_paths.json`
+  via `python3 tools/build_data.py`, and update the metadata +
+  Census attribution year (README and `index.html` sources) in
+  the same commit. Virginia shapes rarely
   change; a no-op diff still bumps the recorded year only if the
   file was actually re-extracted.

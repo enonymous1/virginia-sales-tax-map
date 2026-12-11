@@ -40,18 +40,21 @@ edit plus a test run; no code changes should be needed.
    ```
 
 6. **Eyeball the map** (`python3 tools/serve.py`): changed localities
-   recolored, legend counts updated, detail panel breakdown sums.
+   recolored, legend counts updated, detail-strip breakdown sums.
 7. **Changelog + version:** add a `CHANGELOG.md` entry, bump the version
    in `pyproject.toml`, and cut a release tag (rc first) per
    [workflows.md](workflows.md).
 
 ## Boundaries
 
-Locality boundaries change rarely (annexations, reversions). To refresh
-them from a newer Census cartographic boundary file, update `SOURCE_URL`
-in `tools/build_boundaries.py`, run it, and confirm the feature count is
-still 133 and the boundary join test passes. If a locality is added or
-removed, `data/rates.csv` must change in the same commit.
+See [updating-data.md](updating-data.md#boundaries--census-cartographic-boundary-file)
+for the Census boundary refresh (including regenerating
+`data/map_paths.json` and the attribution year). If a locality is
+added or removed, `data/rates.csv` must change in the same commit.
+A new combined-rate tier also needs a `RATE_CLASSES` entry (and
+legend swatch) in `assets/app.js` plus the validator's
+`EXPECTED_TIERS` — a guard test ties the two together, and an
+unknown tier paints a fallback color rather than breaking.
 
 ## Automated checking
 

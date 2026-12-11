@@ -424,7 +424,7 @@ Fund) are explicitly not traced to specific programs.
 - **Processing:** `tools/build_boundaries.py` (Python standard library
   only) filters `STATEFP=51`, groups shapefile rings into
   Polygon/MultiPolygon geometries, simplifies with Douglas–Peucker
-  (tolerance 0.0015°, ~150 m), rounds coordinates to 5 decimals, and
+  (tolerance 0.0015°, ~150 m), rounds coordinates to 4 decimals (~11 m), and
   writes `data/virginia-localities.geojson` (133 features: 95 counties,
   LSAD 06; 38 independent cities, LSAD 25).
 - **License/attribution:** Census TIGER/Line products are not copyrighted
@@ -466,11 +466,13 @@ fail on drift):
 - Tabular datasets ship columnar (`tools/web_format.py`):
   `{columns, rows}` tables instead of repeating key names per row,
   string dictionaries where they measurably shrink the file,
-  floats rounded to 2 decimals (cents; source values are exact at
-  that precision), minified to one line. Dotted columns
+  floats exact at 2 decimals (cents; the encoder raises
+  rather than silently rounding a real value), minified to one line. Dotted columns
   (`division.adm`) nest on materialization; nested tables
   (per-locality years/projects/categories) materialize to row
-  lists. Each file carries a `format` note describing the shape.
+  lists. Each tabular file carries a `format` note describing
+  the shape; `map_paths.json` is described in its `description`,
+  and `source_metadata.json` is hand-maintained.
   The site indexes tables by slug and materializes only the
   selected locality's row.
 - The map draws `data/map_paths.json`: SVG path strings and

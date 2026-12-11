@@ -4,74 +4,20 @@ All notable changes to this project are documented here. The format is
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 this project adheres to [Semantic Versioning](https://semver.org/).
 
-## 1.1.0 - 2026-12-10
-
-### Fixed
-
-- Modal scroll trap: inner horizontal scrollers (Follow-$100
-  diagram, data tables) carried `overscroll-behavior: contain`,
-  and `overflow-x: auto` makes computed `overflow-y` auto too, so
-  vertical wheel/touch over them was swallowed instead of chaining
-  to the modal -- the dialog felt stuck/unresponsive. They now use
-  the split value `contain auto` (contain horizontally, chain
-  vertically); modal/combobox keep full `contain`, and the page
-  behind is scroll-locked while a modal is open (restored on
-  button/backdrop/Escape close, no layout shift).
-
-### Changed
-
-- Data-format pass (measured, gzip): the map now draws precomputed
-  SVG paths (`data/map_paths.json`, relative deltas at the same
-  1-decimal precision the runtime Albers projection produced;
-  80.2 KB -> 35.0 KB) instead of fetching/projecting the boundary
-  GeoJSON, and every generated website JSON is columnar
-  (`{columns, rows}` + string dictionaries, floats rounded to
-  cents, minified; schools division flattened into columns) with
-  the JS materializing only the selected locality's row. Canonical
-  CSVs and GeoJSON remain the human-readable open-data downloads;
-  generated files are sync-guard-tested against them. First load
-  ~159 KB -> ~112 KB gzip (payload budget tightened 170 -> 118 KB);
-  lazy layers ~157 KB -> ~123 KB if every dialog is opened.
-  Binary/database formats (MsgPack/CBOR/SQLite/Parquet) were
-  measured and rejected at 133 rows: decoder cost exceeds savings.
-
-- Performance pass (measured before/after, headless Chromium,
-  gzip): the four full layer datasets (~140 KB gzip together) no
-  longer load on every page view -- detail-card counters come from
-  a new compact generated `data/detail_summary.json` (~7 KB gzip),
-  and each dialog fetches its dataset on first open (prefetched on
-  button hover/focus, loading/error/retry states in the dialog),
-  renders its body then, and caches it per locality instead of
-  building all five dialog bodies on every selection. Combobox
-  rows build once (on idle) and toggle/reorder with diff-only
-  writes instead of an innerHTML rebuild per keystroke; below-fold
-  panels and dialog tables use `content-visibility: auto`;
-  boundary GeoJSON coordinates rounded to 4 decimals (~11 m,
-  sub-pixel even at max zoom; 97 KB -> 80 KB gzip); rates,
-  GeoJSON, and summary are preloaded; fiscal-history refresh moved
-  to idle. Load transfer 271 KB -> 138 KB gzip; mobile 4x CPU
-  load long tasks ~305 ms -> ~165 ms total, selection ~254 ms ->
-  ~84 ms, combobox open long task gone, dialog opens with no
-  long tasks, scroll frames a clean 16.7 ms.
-- README refresh: fresh real screenshots (desktop dark + light with
-  Spotsylvania County selected and its detail strip visible, mobile
-  dark/light side-by-side composite; manifest updated), a Mermaid
-  rate-tier chart and a sources → tools → datasets → site/checkers
-  flow diagram, and feature/data descriptions brought current
-  (custom combobox, horizontal detail strip, payroll estimate,
-  accessibility pass, source-metadata dataset).
+## 1.1.0 - 2026-12-11
 
 ### Added
 
 - Automation additions: monthly external-link checker
-  (`tools/check_links.py`, stdlib only; doe.virginia.gov's
-  datacenter-IP 403 is allowlisted as verify-by-hand) opening one
+  (`tools/check_links.py`, stdlib only; doe.virginia.gov /
+  data.virginia.gov / bls.gov datacenter-IP 403s are allowlisted as verify-by-hand) opening one
   tracking issue on breakage, and the data-refresh watcher now
   also existence-probes the next BLS OEWS May wage table and
   Census cartographic boundary file, with NCES CCD and VDOE
   nutrition eligibility as explicit schools sub-checks; all
   vintages recorded in `data/source_metadata.json` and
   validator-checked against the code constants.
+
 - CI guards: the visible "Rates checked" date must match
   `data/rates.csv` checked_at everywhere it appears and stay under
   120 days old (quarterly human re-verification even when the
@@ -105,6 +51,7 @@ this project adheres to [Semantic Versioning](https://semver.org/).
   the detail strip's received column carries a small total-received
   sparkline with endpoint/trend caption from the compact summary's
   new yearly-totals field (still no full dataset on page load).
+
 - Compare two localities: the detail strip's Compare button opens
   a panel with a second combobox (the search combobox, factored
   into a shared factory) and a side-by-side table -- combined rate
@@ -120,6 +67,7 @@ this project adheres to [Semantic Versioning](https://semver.org/).
   reads only rates plus the compact detail summary (extended with
   the multi-year received total and per-pupil school figures), so
   comparing never triggers the lazy full-dataset loads.
+
 - Payroll estimate panel in the Schools & spending dialog:
   positions × average pay by role. Instructional roles (teaching
   positions including counselors/librarians, principals, assistant
@@ -131,80 +79,6 @@ this project adheres to [Semantic Versioning](https://semver.org/).
   positions counted, and the remainder against total disbursements
   shown so the panel reconciles (Spotsylvania priced roles ≈38.4%
   of spending; teaching-position base pay ≈44% of instruction).
-
-### Fixed
-
-- Accessibility/usability review pass: selecting via search or
-  keyboard now moves focus to the detail heading instead of
-  scrolling away from the search box; the map is one tab stop
-  (roving tabindex, arrows/Home/End/PageUp/PageDown move between
-  localities, Enter selects) with skip links past the map; the
-  theme menu focuses the checked item on keyboard open and arrows
-  work from the button. Detail-card jargon glossed (students, not
-  ADM; transportation plan, not SYIP; Census FIPS code), rates-
-  checked/not-tax-advice line moved up by the tagline, select hint
-  under the highlight chips (group renamed, selections announced
-  with counts), sticky modal headers, consistent abbreviated
-  dollar formats (history button now "History FY21–25" and the
-  table includes FY2025), 40px+ touch targets for index rows and
-  combobox buttons, bad `?locality=` links show a notice, index
-  filter announces its count, external links announce "(opens in
-  new tab)" to screen readers, duplicate headings deduped,
-  VDOT UPC/PE/RW/CN glossed, and mobile detail action buttons sit
-  above the context counters.
-
-### Fixed
-
-- Page scrolling no longer locks up over the map. The map's wheel
-  handler used to `preventDefault` every wheel event (zooming
-  instead), and `touch-action: none` trapped one-finger touch
-  drags — with the map now full width that felt like the page
-  freezing. Plain wheel and one-finger touch scroll the page;
-  Ctrl/Cmd+wheel, trackpad/touch pinch, two-finger pan, drag
-  (mouse/pen), and the +/− buttons zoom/pan the map.
-
-### Changed
-
-- A–Z index of localities is now collapsible like the definitions
-  and sources sections (native details/summary, collapsed by
-  default, summary shows the 133-locality count; filter and list
-  inside). It joins Expand all / Collapse all, hash auto-open
-  (`#index`, including the skip link), and print expansion.
-
-- Map card is full width (map capped at 1050px) and the locality
-  detail card moved below it as a horizontal dashboard strip —
-  rate breakdown, received dollars, and schools/local-government/
-  transportation counters in columns with the modal buttons in one
-  row — so selecting a locality grows sideways instead of growing a
-  sidebar card and shifting everything below it. The placeholder
-  keeps the same footprint (ghost preview columns) and the strip
-  height is near-constant across localities. Scrollbars are now
-  thin and themed (Ember thumb, transparent track, stable gutter)
-  on the page, combobox, modals, and tables. Data modals widened
-  to `min(92vw, 980–1080px)` so tables and the three state-split
-  cards sit side by side; prose keeps a 72ch measure.
-
-- Combobox chevron is now a real toggle button inside the input
-  (rotates when open, `aria-expanded` synced) instead of a
-  decorative span that did nothing when clicked, and a clear (×)
-  button inside the input resets the selection (detail panel, map
-  highlight, `?locality=`, index, region chip) whenever a locality
-  is selected or text is present; closed-list Escape clears too.
-  Asset URLs are cache-busted so stale CSS can't strand the new
-  markup unstyled.
-
-- Locality search is now a custom combobox (AdminLTE/Bootstrap
-  dropdown + list-group pattern, adapted — no framework) instead of
-  the native datalist popup, which Chrome renders full-height,
-  unstyled, and offset from the input. The menu anchors under the
-  input at its width, caps at about eight rows with its own scroll,
-  and each row shows the locality name (match highlighted), region,
-  and a rate chip with the tier dot; the selected locality is
-  checkmarked. Filter-as-you-type, no-matches state, full keyboard
-  support (arrows/Home/End/Enter/Escape), combobox/listbox ARIA with
-  `aria-activedescendant`, outside-click close, light/dark themed.
-
-### Added
 
 - Annual data-refresh watcher: a monthly workflow
   (`check-data-updates.yml`, the 10th at 14:17 UTC plus manual
@@ -233,7 +107,7 @@ this project adheres to [Semantic Versioning](https://semver.org/).
   not reported a spending mix show that destination as pooled
   with the mix unavailable.
 
-- School layer: the detail card shows compact school counters
+- School layer: the detail strip shows compact school counters
   (schools, ADM, teachers) and a "Schools & spending" dialog with the
   serving division's FY2025 counters, sales tax per pupil and share
   of per-pupil spending (the 1% education return plus 1/8% SOQ),
@@ -250,16 +124,7 @@ this project adheres to [Semantic Versioning](https://semver.org/).
   as unavailable, not estimated. The history button label shortened
   to "FY21–24 history" so both buttons share one row.
 
-- Detail-card trim: removed the "Copy link to this locality" button
-  (the URL already tracks the selection, so the address bar is the
-  shareable link) and the Region row that duplicated the subtitle;
-  locality code is now a small muted line under the subtitle, tax on
-  $100 and the grocery/hygiene rate share one compact two-stat row,
-  received-stream labels no longer wrap, the history button reads
-  "FY21–24 history", and card spacing is tighter — the detail
-  card now sits close to the map card's height.
-
-- Transportation-projects layer: the detail card shows a compact
+- Transportation-projects layer: the detail strip shows a compact
   SYIP FY27–32 line (projects assigned, dollars programmed) and a
   "Transportation projects" dialog with counters (projects,
   programmed FY2027–FY2032 allocations, total current estimate
@@ -287,7 +152,7 @@ this project adheres to [Semantic Versioning](https://semver.org/).
   Commonwealth Transportation Fund, federal, regional, and
   local sources — no project is paid by a locality's sales tax.
 
-- Local-government layer: the detail card shows a compact FY2025
+- Local-government layer: the detail strip shows a compact FY2025
   local-government line (total spending and spending per resident)
   and a "Local government" dialog with the locality's
   general-government revenue by source, spending mix by function
@@ -309,6 +174,135 @@ this project adheres to [Semantic Versioning](https://semver.org/).
   division operating dollars reported through the locality); the
   dialog and docs say not to add the layers, and neither figure is
   the state 1% education return.
+
+### Changed
+
+- Data-format pass (measured, gzip): the map now draws precomputed
+  SVG paths (`data/map_paths.json`, relative deltas at the same
+  1-decimal precision the runtime Albers projection produced;
+  80.2 KB -> 35.0 KB) instead of fetching/projecting the boundary
+  GeoJSON, and the tabular generated website JSON is columnar
+  (`{columns, rows}` + string dictionaries, floats exact at cents (strictly checked), minified; schools division flattened into columns) with
+  the JS materializing only the selected locality's row. Canonical
+  CSVs and GeoJSON remain the human-readable open-data downloads;
+  generated files are sync-guard-tested against them. First load
+  ~159 KB -> ~112 KB gzip (payload budget tightened 170 -> 118 KB);
+  lazy layers ~157 KB -> ~123 KB if every dialog is opened.
+  Binary/database formats (MsgPack/CBOR/SQLite/Parquet) were
+  measured and rejected at 133 rows: decoder cost exceeds savings; detail-strip counters
+  come from compact `data/detail_summary.json`, the five layer
+  datasets lazy-load on dialog open (prefetch on hover/focus),
+  dialog bodies render on open and cache per locality, and
+  combobox rows build once with diff-only writes. First load
+  overall ~271 KB -> ~112 KB gzip.
+
+- README refresh: fresh real screenshots (desktop dark + light with
+  Spotsylvania County selected and its detail strip visible, mobile
+  dark/light side-by-side composite; manifest updated; compare-dark screenshot and taxable-sales counter included), a Mermaid
+  rate-tier chart and a sources → tools → datasets → site/checkers
+  flow diagram, and feature/data descriptions brought current
+  (custom combobox, horizontal detail strip, payroll estimate,
+  accessibility pass, source-metadata dataset).
+
+- A–Z index of localities is now collapsible like the definitions
+  and sources sections (native details/summary, collapsed by
+  default, summary shows the 133-locality count; filter and list
+  inside). It joins Expand all / Collapse all, hash auto-open
+  (`#index`, including the skip link), and print expansion.
+
+- Map card is full width (map capped at 1050px) and the locality
+  detail card moved below it as a horizontal dashboard strip —
+  rate breakdown, received dollars, and schools/local-government/
+  transportation counters in columns with the modal buttons in one
+  row — so selecting a locality grows sideways instead of growing a
+  sidebar card and shifting everything below it. The placeholder
+  keeps the same footprint (ghost preview columns) and the strip
+  height is near-constant across localities. Scrollbars are now
+  thin and themed (Ember thumb, transparent track, stable gutter)
+  on the page, combobox, modals, and tables. Data modals widened
+  to `min(92vw, 980–1080px)` so tables and the three state-split
+  cards sit side by side; prose keeps a 72ch measure.
+
+- Combobox chevron is now a real toggle button inside the input
+  (rotates when open, `aria-expanded` synced) instead of a
+  decorative span that did nothing when clicked, and a clear (×)
+  button inside the input resets the selection (detail panel, map
+  highlight, `?locality=`, index, region chip) whenever a locality
+  is selected or text is present; closed-list Escape reverts typed text.
+  Asset URLs are cache-busted so stale CSS can't strand the new
+  markup unstyled.
+
+- Locality search is now a custom combobox (AdminLTE/Bootstrap
+  dropdown + list-group pattern, adapted — no framework) instead of
+  the native datalist popup, which Chrome renders full-height,
+  unstyled, and offset from the input. The menu anchors under the
+  input at its width, caps at about eight rows with its own scroll,
+  and each row shows the locality name (match highlighted), region,
+  and a rate chip with the tier dot; the selected locality is
+  checkmarked. Filter-as-you-type, no-matches state, full keyboard
+  support (arrows/Home/End/Enter/Escape), combobox/listbox ARIA with
+  `aria-activedescendant`, outside-click close, light/dark themed.
+
+### Fixed
+
+- Pre-push audit pass (interaction traps, anti-patterns, docs):
+  modal focus trap now inerts the background with a proper
+  selector (inputs included, disabled/closed-details excluded),
+  drag-selecting modal text to the backdrop no longer closes it,
+  focus follows Swap / Full definitions / A–Z selection instead
+  of stranding off-screen, horizontal scrollers are tab stops
+  only when they overflow, map pan is clamped with disabled zoom
+  states at the limits, one-finger horizontal touch drag pans
+  (vertical still scrolls the page), explicit-Dark theme parity
+  guarded, a crashed checker still opens its tracking issue, an
+  unknown future rate tier paints a fallback instead of breaking,
+  combobox drag-cancel/PageDown/scroll containment, theme-menu
+  roving tabindex + focus-out close, exact dollars focusable and
+  tap-to-toggle, map paths expose aria-pressed and pan to
+  keyboard focus, all template interpolations escaped, init and
+  dialog render errors show a retry instead of stuck "Loading…",
+  workflows get timeouts + persist-credentials: false and the
+  Pages/Release gates run the generated-data sync check, pipeline
+  fetch caps/timeouts and strict rounding/flatten-collision
+  guards, and FY labels in dialogs/compare derive from data
+  vintages (guard-tested) instead of hardcoded years.
+
+- Modal scroll trap: inner horizontal scrollers (Follow-$100
+  diagram, data tables) carried `overscroll-behavior: contain`,
+  and `overflow-x: auto` makes computed `overflow-y` auto too, so
+  vertical wheel/touch over them was swallowed instead of chaining
+  to the modal -- the dialog felt stuck/unresponsive. They now use
+  the split value `contain auto` (contain horizontally, chain
+  vertically); modal/combobox keep full `contain`, and the page
+  behind is scroll-locked while a modal is open (restored on
+  button/backdrop/Escape close, no layout shift).
+
+- Accessibility/usability review pass: selecting via search or
+  keyboard now moves focus to the detail heading instead of
+  scrolling away from the search box; the map is one tab stop
+  (roving tabindex, arrows/Home/End/PageUp/PageDown move between
+  localities, Enter selects) with skip links past the map; the
+  theme menu focuses the checked item on keyboard open and arrows
+  work from the button. Detail-strip jargon glossed (students, not
+  ADM; transportation plan, not SYIP; Census FIPS code), rates-
+  checked/not-tax-advice line moved up by the tagline, select hint
+  under the highlight chips (group renamed, selections announced
+  with counts), sticky modal headers, consistent abbreviated
+  dollar formats (history button now "History FY21–25" and the
+  table includes FY2025), 40px+ touch targets for index rows and
+  combobox buttons, bad `?locality=` links show a notice, index
+  filter announces its count, external links announce "(opens in
+  new tab)" to screen readers, duplicate headings deduped,
+  VDOT UPC/PE/RW/CN glossed, and mobile detail action buttons sit
+  above the context counters.
+
+- Page scrolling no longer locks up over the map. The map's wheel
+  handler used to `preventDefault` every wheel event (zooming
+  instead), and `touch-action: none` trapped one-finger touch
+  drags — with the map now full width that felt like the page
+  freezing. Plain wheel and one-finger touch scroll the page;
+  Ctrl/Cmd+wheel, trackpad/touch pinch, two-finger pan, drag
+  (mouse/pen), and the +/− buttons zoom/pan the map.
 
 ## 1.0.0 - 2026-12-09
 

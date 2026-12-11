@@ -119,8 +119,9 @@ xychart-beta
   selection to the detail heading, live-region announcements, sticky
   dialog headers with focus trap and return, 40px+ touch targets,
   reduced-motion support, and rates always in text, never color
-  alone. Axe-core reports 0 violations across desktop/mobile ×
-  dark/light, dialogs included.
+  alone. Axe-core reported 0 violations across desktop/mobile ×
+  dark/light, dialogs included, on 2026-12-11 (manual check,
+  not CI).
 - Light/Dark/Auto theme picker (single icon button —
   sun/moon/half-circle — with icon + label dropdown, keyboard menu
   pattern) — Auto by default, follows the OS live; the stored value
@@ -152,16 +153,18 @@ xychart-beta
 | [`data/taxable_sales.json`](data/taxable_sales.json) | Generated from the taxable-sales CSVs for the taxable-sales dialog, loaded lazily on open (do not hand-edit) |
 | [`data/virginia-localities.geojson`](data/virginia-localities.geojson) | Canonical simplified locality boundaries (download; joined to rates on FIPS/GEOID) |
 | [`data/map_paths.json`](data/map_paths.json) | Generated precomputed SVG paths + bounding boxes the map actually draws, derived from the GeoJSON (do not hand-edit) |
-| [`data/detail_summary.json`](data/detail_summary.json) | Generated compact detail-card counters for all 133 localities (latest received dollars, school/local-government/transportation/taxable-sales lines); the full layer JSONs below load lazily when a dialog opens (do not hand-edit) |
-| [`data/source_metadata.json`](data/source_metadata.json) | Recorded vintages of the annual context layers (schools, local government, transportation, taxable sales); the monthly data watcher diffs live sources against it |
+| [`data/detail_summary.json`](data/detail_summary.json) | Generated compact detail-strip counters for all 133 localities (latest received dollars, school/local-government/transportation/taxable-sales lines); the full layer JSONs below load lazily when a dialog opens (do not hand-edit) |
+| [`data/source_metadata.json`](data/source_metadata.json) | Recorded vintages of the annual context layers (schools, local government, transportation, taxable sales, BLS OEWS wages, Census boundaries); the monthly data watcher diffs live sources against it |
 
 The CSVs and GeoJSON are the canonical open-data downloads. The
 generated JSON the website fetches is columnar (`{columns, rows}`
 tables with string dictionaries, minified; `tools/web_format.py`)
 and the map draws precomputed SVG paths instead of projecting the
 GeoJSON in the browser — same figures and geometry, ~112 KB gzip
-first load instead of ~159 KB. Generated files carry a `format`
-note and are guard-tested against the canonical sources.
+first load instead of ~159 KB. The tabular generated JSON
+carries a `format` note; `map_paths.json` is described in its
+`description`, and `source_metadata.json` is hand-maintained.
+Generated files are guard-tested against the canonical sources.
 
 Dollar figures are from Virginia Tax annual reports FY2021–FY2025
 (Tables 4.1/4.3); the state-split cards show the five-year history.
@@ -178,7 +181,7 @@ provenance, licensing, and schema: [docs/data-sources.md](docs/data-sources.md).
 ## How it fits together
 
 Canonical CSVs are the source of truth; JSON is generated, never
-hand-edited. Three scheduled checkers watch the upstream sources and
+hand-edited. Four scheduled checkers watch the upstream sources and
 open a single tracking issue when something moves — they never edit
 figures themselves, so every published number is human-verified.
 
@@ -206,6 +209,7 @@ flowchart LR
         RATES["Rates: weekly"]
         FISCAL["Fiscal: monthly Nov–Feb"]
         ANNUAL["Annual layers: monthly"]
+        LINKS["Links: monthly"]
     end
     VT --> CSV
     VDOE --> CSV
@@ -279,15 +283,22 @@ sales, BLS OEWS payroll wages, Census boundaries) against
 `data/source_metadata.json` and opens a tracking issue with the
 refresh checklist; it never edits figures itself — see
 [docs/updating-data.md](docs/updating-data.md). A fourth monthly
-workflow checks every external link in the page, README, and docs
-for rot (bot-blocked official hosts are verify-by-hand, not
-breakage).
+workflow checks monthly (17th) every external link in the page,
+README, and docs for rot; bot-blocked hosts (doe.virginia.gov,
+data.virginia.gov, bls.gov) are verify-by-hand, not breakage —
+see [docs/workflows.md](docs/workflows.md).
 Workflows (CI, split validate/build/deploy Pages, tag releases) are
 documented in [docs/workflows.md](docs/workflows.md).
 
 ## License
 
-Code is [MIT](LICENSE). Census boundary data is not copyrighted and is
-used with acknowledgment to the U.S. Census Bureau; rates are factual
-data published by Virginia Tax. See
+Code and documentation are [MIT](LICENSE). Source data remains
+subject to each publisher's terms (Census boundary data is not
+copyrighted and is used with acknowledgment to the U.S. Census
+Bureau; rates and fiscal figures are factual data published by
+Virginia Tax; school, local-government, transportation, taxable-
+sales, and wage figures are published by VDOE/NCES, the Auditor of
+Public Accounts, VDOT, Virginia Tax, and BLS respectively). No
+additional license is granted for the compiled datasets beyond
+the publishers' terms — see
 [docs/data-sources.md](docs/data-sources.md) for details.

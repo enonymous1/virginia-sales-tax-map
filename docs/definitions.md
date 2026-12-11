@@ -123,8 +123,9 @@ $9.49B FY2025 total.
 ### What a locality received
 
 Selecting a locality on the map shows what it received in the latest
-fiscal year, with FY2021–FY2024 history and a five-year total in an
-expandable. Two streams, from Table 4.3 of the annual reports:
+fiscal year in the detail strip, with FY2021–FY2025 history
+(sparkline + table) and a five-year total in the History FY21–25
+dialog. Two streams, from Table 4.3 of the annual reports:
 
 - **Education return** — the state 1% share distributed to every
   county and city by **school-age population** for public schools. It
@@ -142,7 +143,7 @@ rounded to the nearest dollar). The full per-locality series is
 [`data/locality_distributions.json`](../data/locality_distributions.json)
 generated from it for the website.
 
-The detail card also shows school counters (schools, students,
+The detail strip also shows school counters (schools, students,
 teachers) and a **Schools & spending** dialog for the division that
 serves the locality: sales tax per pupil and its share of per-pupil
 spending, the division's spending mix by function (instruction,
@@ -174,7 +175,7 @@ capital, debt — is shown rather than allocated (Spotsylvania:
 teaching-position base pay ≈$120.7M, about 44% of instruction
 spending; all priced roles ≈38.4% of total disbursements).
 
-The detail card also shows a local-government line and a **Local
+The detail strip also shows a local-government line and a **Local
 government** dialog from the Auditor of Public Accounts'
 Comparative Report FY2025 (amended October 5, 2026): the
 locality's general-government revenue by source (local,
@@ -198,7 +199,7 @@ Example: Spotsylvania County FY2025 revenue was $705,168,576
 resident), of which education operations were $385,980,137
 (49.7%).
 
-The detail card also shows a transportation line and a
+The detail strip also shows a transportation line and a
 **Transportation projects** dialog from VDOT's Six-Year
 Improvement Program (SYIP) FY2027–FY2032 approved projects
 (retrieved December 10, 2026): projects assigned to the
@@ -223,7 +224,7 @@ its largest is the Route 1/Southpoint quadrant-road
 intersection ($68.7M estimate). Sources and datasets:
 [docs/data-sources.md](data-sources.md).
 
-The detail card also shows a taxable-sales line and a
+The detail strip also shows a taxable-sales line and a
 **Taxable sales** dialog from Virginia Tax's Taxable Sales Data
 by Locality annual workbooks (CY2022–CY2025, via
 data.virginia.gov): reported taxable sales, rank among the 133

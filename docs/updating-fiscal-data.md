@@ -49,7 +49,7 @@ lands. For rates, see [updating-rates.md](updating-rates.md).
 3. Regenerate the JSON: `python3 tools/build_data.py`.
 4. Update the static fallback figures in `index.html` (card amounts,
    history lines, totals sentence, source links). The JS renders
-   from `data/fiscal_history.json` (the locality-received panel
+   from `data/fiscal_history.json` (the detail strip / History dialog
    renders from `data/locality_distributions.json`, also regenerated
    in step 3), but the fallback must match —
    `test_fiscal_fallback_matches_csv_and_json` asserts
@@ -63,7 +63,12 @@ lands. For rates, see [updating-rates.md](updating-rates.md).
    cumulative plans.
 6. Mirror in `docs/definitions.md` and `docs/data-sources.md`; update
    the README dataset table if coverage changed; add a CHANGELOG
-   entry.
+   entry. Roll the hardcoded window labels forward too: the
+   "History FY21–25" button in `index.html`, the compare-panel
+   note, and the README/definitions FY ranges. The published
+   window stays five years — append the new year and drop the
+   oldest from the *display* labels, but keep all years in the
+   CSVs (the five-year totals are computed from the latest five).
 7. Full gate, then release (rc tag first):
 
    ```

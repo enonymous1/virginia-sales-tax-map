@@ -2,7 +2,11 @@
 
 Seven GitHub Actions workflows live in `.github/workflows/`. Every action
 below was verified against its real repository and current major version
-before shipping (checked 2026-12-09).
+before shipping (checked 2026-12-09; link checker added
+2026-12-11). Actions are pinned to major versions and moved by
+Dependabot's grouped monthly PRs rather than pinned to SHAs;
+jobs carry `timeout-minutes` and checkouts use
+`persist-credentials: false`.
 
 ## CI (`ci.yml`)
 
@@ -89,8 +93,11 @@ against the annual context-layer sources — the
 (local government; it links the latest Comparative Report), and the
 VDOT SYIP ArcGIS FeatureServer behind data.virginia.gov dataset
 `ste-vdot-syip-apprvd-sum` (transportation), and the Virginia Open
-Data Portal CKAN catalog (Virginia Tax taxable sales by locality)
-— and compares each with
+Data Portal CKAN catalog (Virginia Tax taxable sales by locality),
+plus next-year existence probes for the BLS OEWS wage table and
+the Census cartographic boundary file (NCES CCD and VDOE
+nutrition eligibility ride the schools checklist) — and compares
+each with
 the vintage recorded in `data/source_metadata.json`. No change:
 green run with a step summary. A newer school year, a different
 Comparative Report id (new fiscal year or further amended report),
@@ -105,3 +112,19 @@ HTTP 403, which lands there as a manual-check reminder.
 Least-privilege permissions (`contents: read`, `issues: write`); it
 never edits data or opens a figure-changing PR. See
 [updating-data.md](updating-data.md).
+
+## Check external links (`check-links.yml`)
+
+Monthly on the 17th at 14:17 UTC plus manual dispatch. Runs
+`tools/check_links.py` over every https URL in `index.html`,
+`README.md`, and `docs/*.md` (deduped, HEAD with ranged-GET
+fallback). Allowlisted bot-blocked hosts (`www.doe.virginia.gov`,
+`data.virginia.gov`, `www.bls.gov` — see `BLOCK_ALLOWLIST` in the
+checker, with per-host reasons) report as verify-by-hand, not
+breakage. Broken links open or update one tracking issue
+("External link check: action needed"); exit 2 = broken links,
+3 = extraction failure. Least-privilege permissions
+(`contents: read`, `issues: write`); it never edits files. A
+checker crash before writing findings still opens the issue
+(the workflow synthesizes a findings file), as in the other
+three checkers.
