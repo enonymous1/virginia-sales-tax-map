@@ -525,6 +525,177 @@ function receivedCell(value) {
   return `<td title="${exact}" aria-label="${exact}">${formatDollarsShort(value)}</td>`;
 }
 
+
+function trendText(firstYear, first, lastYear, last) {
+  const pct = first ? ((last - first) / first) * 100 : 0;
+  const sign = pct > 0 ? "+" : "";
+  return `${sign}${pct.toFixed(1)}% from FY${firstYear} to FY${lastYear}`;
+}
+
+function sparkPoints(values, width, height, padX, padTop, padBottom, max) {
+  const innerW = width - padX * 2;
+  const innerH = height - padTop - padBottom;
+  return values.map((value, i) => [
+    padX + (values.length === 1 ? innerW / 2 : (i / (values.length - 1)) * innerW),
+    padTop + innerH - (max ? (value / max) * innerH : 0),
+  ]);
+}
+
+function pointsAttr(points) {
+  return points.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(" ");
+}
+
+/* Small total-received sparkline in the detail strip, from the
+   compact summary's yearly totals (no full dataset needed). */
+function renderReceivedSpark(loc, fiscalYear, yearlyTotals) {
+  const figure = document.getElementById("received-spark");
+  if (!Array.isArray(yearlyTotals) || yearlyTotals.length < 2) {
+    figure.hidden = true;
+    figure.innerHTML = "";
+    return;
+  }
+  const firstYear = fiscalYear - yearlyTotals.length + 1;
+  const first = yearlyTotals[0];
+  const last = yearlyTotals[yearlyTotals.length - 1];
+  const width = 220;
+  const height = 44;
+  const max = Math.max(...yearlyTotals) * 1.08;
+  const points = sparkPoints(yearlyTotals, width, height, 4, 4, 4, max);
+  const area =
+    `M${points[0][0].toFixed(1)},${height - 2} ` +
+    points.map(([x, y]) => `L${x.toFixed(1)},${y.toFixed(1)}`).join(" ") +
+    ` L${points[points.length - 1][0].toFixed(1)},${height - 2} Z`;
+  const trend = trendText(firstYear, first, fiscalYear, last);
+  figure.innerHTML =
+    `<svg viewBox="0 0 ${width} ${height}" role="img" ` +
+    `aria-label="Total received trend for ${loc.locality}: ` +
+    `${formatDollarsShort(first)} in FY${firstYear} to ` +
+    `${formatDollarsShort(last)} in FY${fiscalYear}, ${trend}.">` +
+    `<path class="spark-area" d="${area}"></path>` +
+    `<polyline class="spark-total" fill="none" stroke-width="2.5" ` +
+    `stroke-linejoin="round" stroke-linecap="round" ` +
+    `points="${pointsAttr(points)}"></polyline>` +
+    points
+      .map(
+        ([x, y]) =>
+          `<circle class="spark-dot-total" cx="${x.toFixed(1)}" ` +
+          `cy="${y.toFixed(1)}" r="2.6"></circle>`
+      )
+      .join("") +
+    `</svg>` +
+    `<figcaption>Total received FY${firstYear} ${formatDollarsShort(first)}` +
+    ` → FY${fiscalYear} ${formatDollarsShort(last)} (${trend.split(" from ")[0]})` +
+    `</figcaption>`;
+  figure.hidden = false;
+}
+
+/* Full history chart in the modal: total (area) plus the education
+   and local streams, zero baseline so the trend is not exaggerated.
+   The table below it is the text equivalent. */
+function renderHistoryChart(loc, years) {
+  const figure = document.getElementById("history-chart");
+  if (!years || years.length < 2) {
+    figure.hidden = true;
+    figure.innerHTML = "";
+    return;
+  }
+  const series = [
+    ["total", "Total", years.map((y) => y.education_return + y.local_option)],
+    ["education", "Education", years.map((y) => y.education_return)],
+    ["local", "Local", years.map((y) => y.local_option)],
+  ];
+  const width = 640;
+  const height = 240;
+  const padLeft = 24;
+  const padRight = 118;
+  const padTop = 18;
+  const padBottom = 30;
+  const max = Math.max(...series[0][2]) * 1.12;
+  const plotW = width - padLeft - padRight;
+  const plotH = height - padTop - padBottom;
+  const xy = (values) =>
+    values.map((value, i) => [
+      padLeft + (i / (values.length - 1)) * plotW,
+      padTop + plotH - (value / max) * plotH,
+    ]);
+  const totals = series[0][2];
+  const minTotal = Math.min(...totals);
+  const maxTotal = Math.max(...totals);
+  const minYear = years[totals.indexOf(minTotal)].fiscal_year;
+  const maxYear = years[totals.indexOf(maxTotal)].fiscal_year;
+  const firstYear = years[0].fiscal_year;
+  const lastYear = years[years.length - 1].fiscal_year;
+  const trend = trendText(firstYear, totals[0], lastYear, totals[totals.length - 1]);
+  const baselineY = padTop + plotH;
+  let svg =
+    `<svg viewBox="0 0 ${width} ${height}" role="img" ` +
+    `aria-label="Chart of dollars received by ${loc.locality}, ` +
+    `FY${firstYear} to FY${lastYear}. Total ${formatDollarsShort(totals[0])} ` +
+    `to ${formatDollarsShort(totals[totals.length - 1])}, ${trend}; ` +
+    `lowest total ${formatDollarsShort(minTotal)} in FY${minYear}, ` +
+    `highest ${formatDollarsShort(maxTotal)} in FY${maxYear}. ` +
+    `Education return and local option lines are in the table below.">`;
+  svg +=
+    `<line class="spark-grid" x1="${padLeft}" y1="${baselineY}" ` +
+    `x2="${padLeft + plotW}" y2="${baselineY}"></line>`;
+  const totalPoints = xy(totals);
+  svg +=
+    `<path class="spark-area" d="M${totalPoints[0][0].toFixed(1)},${baselineY} ` +
+    totalPoints.map(([x, y]) => `L${x.toFixed(1)},${y.toFixed(1)}`).join(" ") +
+    ` L${totalPoints[totalPoints.length - 1][0].toFixed(1)},${baselineY} Z"></path>`;
+  // Endpoint labels can collide when streams end close together
+  // (education/local often do); spread them to >=16px apart.
+  const labelY = {};
+  series
+    .map(([key, , values]) => [key, xy(values)[values.length - 1][1]])
+    .sort((a, b) => a[1] - b[1])
+    .forEach(([key, y], i, sorted) => {
+      labelY[key] =
+        i === 0 ? y : Math.max(y, labelY[sorted[i - 1][0]] + 16);
+    });
+  for (const [key, label, values] of series) {
+    const points = xy(values);
+    svg +=
+      `<polyline class="spark-${key}" fill="none" ` +
+      `stroke-width="${key === "total" ? 3 : 2}" stroke-linejoin="round" ` +
+      `stroke-linecap="round" points="${pointsAttr(points)}"></polyline>`;
+    svg += points
+      .map(
+        ([x, y]) =>
+          `<circle class="spark-dot-${key}" cx="${x.toFixed(1)}" ` +
+          `cy="${y.toFixed(1)}" r="${key === "total" ? 3.4 : 2.8}"></circle>`
+      )
+      .join("");
+    const [endX, endY] = points[points.length - 1];
+    svg +=
+      `<text class="spark-label spark-label-strong" x="${(endX + 8).toFixed(1)}" ` +
+      `y="${(labelY[key] + 4).toFixed(1)}">${label} ` +
+      `${formatDollarsShort(values[values.length - 1])}</text>`;
+    const [startX, startY] = points[0];
+    if (key === "total") {
+      svg +=
+        `<text class="spark-label" x="${startX.toFixed(1)}" ` +
+        `y="${(startY - 8).toFixed(1)}">${formatDollarsShort(values[0])}</text>`;
+    }
+  }
+  years.forEach((year, i) => {
+    const x = padLeft + (i / (years.length - 1)) * plotW;
+    svg +=
+      `<text class="spark-label" text-anchor="middle" x="${x.toFixed(1)}" ` +
+      `y="${height - 8}">FY${String(year.fiscal_year).slice(2)}</text>`;
+  });
+  svg += "</svg>";
+  figure.innerHTML =
+    `<ul class="history-legend">` +
+    `<li>Total</li><li class="legend-education">Education return</li>` +
+    `<li class="legend-local">Local option</li></ul>` +
+    svg +
+    `<figcaption>Total ranged from ${formatDollarsShort(minTotal)} ` +
+    `(FY${minYear}) to ${formatDollarsShort(maxTotal)} (FY${maxYear}) — ` +
+    `${trend}. Zero baseline; exact amounts in the table below.</figcaption>`;
+  figure.hidden = false;
+}
+
 function renderReceived(loc) {
   // Counters from the compact summary; the FY history table renders
   // in renderHistoryModal when the dialog opens (full dataset).
@@ -534,7 +705,8 @@ function renderReceived(loc) {
     section.hidden = true;
     return;
   }
-  const [fiscalYear, educationReturn, localOption] = summary.received;
+  const [fiscalYear, educationReturn, localOption, , , yearlyTotals] =
+    summary.received;
   document.getElementById("received-title").textContent =
     `What ${loc.locality} received`;
   // Headline aggregates abbreviated like every other layer
@@ -550,6 +722,7 @@ function renderReceived(loc) {
     `in FY${fiscalYear}`;
   setReceived("received-education", educationReturn);
   setReceived("received-local", localOption);
+  renderReceivedSpark(loc, fiscalYear, yearlyTotals);
   section.hidden = false;
 }
 
@@ -559,9 +732,11 @@ function renderHistoryModal(loc) {
   const entry = distributionsBySlug && distributionsBySlug[loc.slug];
   if (!entry || !Array.isArray(entry.years) || entry.years.length === 0) {
     document.getElementById("received-history").innerHTML = "";
+    renderHistoryChart(loc, []);
     return;
   }
   const years = [...entry.years].sort((a, b) => a.fiscal_year - b.fiscal_year);
+  renderHistoryChart(loc, years);
   document.getElementById("received-history").innerHTML = years
     .map(
       (year) =>

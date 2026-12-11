@@ -906,8 +906,8 @@ def test_review_accessibility_and_polish():
     assert ".detail-actions { order: 3; }" in mobile
     assert ".detail-context { order: 4; }" in mobile
     # Cache-bust bumped with the markup/JS/CSS changes.
-    assert "style.css?v=20261210k" in INDEX
-    assert "app.js?v=20261210k" in INDEX
+    assert "style.css?v=20261210l" in INDEX
+    assert "app.js?v=20261210l" in INDEX
 
 
 def test_performance_lazy_layers():
@@ -985,3 +985,35 @@ def test_compare_two_localities():
                   "Programmed projects", "Programmed allocations",
                   "Difference"):
         assert label in compare, label
+
+
+def test_history_sparkline():
+    import json
+
+    # Modal chart (total area + education/local lines, zero baseline,
+    # labeled endpoints, min/max + trend in caption/aria) with the
+    # table as text equivalent; small total sparkline in the detail
+    # strip from the compact summary's yearly totals.
+    assert 'id="history-chart"' in INDEX
+    assert 'id="received-spark"' in INDEX
+    assert "function renderHistoryChart(" in APP_JS
+    assert "function renderReceivedSpark(" in APP_JS
+    assert "Zero baseline; exact amounts in the table below." in APP_JS
+    assert "lowest total" in APP_JS and "highest" in APP_JS
+    assert "history-legend" in APP_JS
+    assert "--spark-education" in STYLE and "--spark-local" in STYLE
+    assert ".spark-area" in STYLE
+    summary = json.loads(
+        (REPO_ROOT / "data" / "detail_summary.json").read_text(encoding="utf-8")
+    )
+    assert "yearly_totals" in summary["description"]
+    for entry in summary["localities"].values():
+        received = entry["received"]
+        assert len(received) == 6
+        yearly = received[5]
+        assert len(yearly) == received[4] == 5
+        assert abs(sum(yearly) - received[3]) < 0.01
+        assert abs(yearly[-1] - (received[1] + received[2])) < 0.01
+    spotsy = summary["localities"]["spotsylvania-county"]["received"][5]
+    assert round(spotsy[0] / 1e6, 1) == 51.0
+    assert round(spotsy[-1] / 1e6, 1) == 61.4

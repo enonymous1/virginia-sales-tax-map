@@ -14,7 +14,8 @@ must never be edited by hand. Per-locality value layout (arrays,
 documented in the payload itself):
 
     received:       [fiscal_year, education_return, local_option,
-                     multi_year_total, year_count]
+                     multi_year_total, year_count,
+                     [yearly totals, oldest first]]
     schools:        [schools, adm, teachers_fte,
                      sales_tax_per_pupil, total_operations_per_pupil]
     local_gov:      [fiscal_year, status, spend_total, population]
@@ -45,6 +46,7 @@ def render_detail_summary_json(
     # Multi-year received total for the compare table, so it never
     # needs the full distributions dataset either.
     received_totals: dict[str, list] = {}
+    received_yearly: dict[str, list] = {}
     for row in locality_rows:
         current = latest_received.get(row["slug"])
         if current is None or row["fiscal_year"] > current["fiscal_year"]:
@@ -52,6 +54,10 @@ def render_detail_summary_json(
         total = received_totals.setdefault(row["slug"], [0.0, 0])
         total[0] += float(row["education_return"]) + float(row["local_option"])
         total[1] += 1
+        received_yearly.setdefault(row["slug"], []).append(
+            (row["fiscal_year"],
+             float(row["education_return"]) + float(row["local_option"]))
+        )
     divisions = {row["division_code"]: row for row in division_rows}
     gov_by_slug = {row["slug"]: row for row in local_gov_rows}
     transport_by_slug = {row["slug"]: row for row in transportation_rows}
@@ -70,6 +76,10 @@ def render_detail_summary_json(
                 float(received["local_option"]),
                 received_totals[slug][0],
                 received_totals[slug][1],
+                # Yearly totals (oldest first) for the detail-strip
+                # sparkline; years are contiguous ending at
+                # fiscal_year (validated), so no year list needed.
+                [value for _, value in sorted(received_yearly[slug])],
             ],
             "schools": [
                 _num(division["schools"]),
@@ -95,7 +105,7 @@ def render_detail_summary_json(
             "the canonical CSVs by tools/build_data.py; do not edit. "
             "Full layer datasets load lazily when a dialog opens. "
             "received=[fiscal_year, education_return, local_option, "
-            "multi_year_total, year_count]; "
+            "multi_year_total, year_count, yearly_totals]; "
             "schools=[schools, adm, teachers_fte, "
             "sales_tax_per_pupil, total_operations_per_pupil]; "
             "local_gov=[fiscal_year, status, spend_total, population]; "

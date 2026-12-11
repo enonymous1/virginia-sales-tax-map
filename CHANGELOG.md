@@ -36,6 +36,14 @@ this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- History sparkline: the History FY21–25 dialog now opens with an
+  accessible chart (total received as an Ember area line plus
+  education-return and local-option lines, zero baseline, labeled
+  endpoints, legend, min/max and FY21→FY25 % change in the caption
+  and aria description; the table remains the text equivalent), and
+  the detail strip's received column carries a small total-received
+  sparkline with endpoint/trend caption from the compact summary's
+  new yearly-totals field (still no full dataset on page load).
 - Compare two localities: the detail strip's Compare button opens
   a panel with a second combobox (the search combobox, factored
   into a shared factory) and a side-by-side table -- combined rate

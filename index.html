@@ -36,7 +36,7 @@
     } catch (e) { /* storage unavailable: Auto still applies */ }
   })();
 </script>
-<link rel="stylesheet" href="assets/style.css?v=20261210k">
+<link rel="stylesheet" href="assets/style.css?v=20261210l">
 <!-- Map-critical data starts downloading with the page instead of
      after app.js parses; full layer datasets stay lazy (dialogs). -->
 <link rel="preload" href="data/rates.json" as="fetch" crossorigin="anonymous">
@@ -178,6 +178,7 @@
                   <td id="received-local"></td></tr>
             </tbody>
           </table>
+          <figure class="received-spark" id="received-spark" hidden></figure>
         </section>
         <div class="detail-col detail-context">
           <div class="detail-context-block">
@@ -819,7 +820,7 @@
               aria-label="Close history">×</button>
     </div>
     <div class="received-details" id="history-modal-body">
-
+            <figure class="history-chart" id="history-chart" hidden></figure>
             <table class="received-history">
               <thead><tr><th scope="col">Fiscal year</th>
                 <th scope="col">Education</th><th scope="col">Local</th>
@@ -894,6 +895,6 @@
   </div>
 </div>
 
-<script src="assets/app.js?v=20261210k" defer></script>
+<script src="assets/app.js?v=20261210l" defer></script>
 </body>
 </html>
