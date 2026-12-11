@@ -30,6 +30,12 @@
   --rate-63: #e34a33;
   --rate-70: #b30000;
   --rate-unknown: #8a8171;
+  --ref-adopted: #1e7a34;
+  --ref-pending: #b7791f;
+  --ref-unknown: #6b5ca5;
+  --ref-failed: #b3261e;
+  --ref-scheduled: #1a5fb4;
+  --ref-none: #e3ded2;
   --shadow: 0 1px 3px rgb(28 26 23 / 0.12);
   --scrollbar-thumb: #b98a5e;
 }
@@ -57,7 +63,13 @@
     --rate-63: #c94f30;
     --rate-70: #a31616;
     --rate-unknown: #8a8171;
-    --shadow: 0 1px 3px rgb(0 0 0 / 0.5);
+    --ref-adopted: #57c785;
+  --ref-pending: #e0a83e;
+  --ref-unknown: #b3a6e8;
+  --ref-failed: #e5736b;
+  --ref-scheduled: #7ab3f0;
+  --ref-none: #35301f;
+  --shadow: 0 1px 3px rgb(0 0 0 / 0.5);
     --scrollbar-thumb: #8a6a4a;
   }
 }
@@ -84,6 +96,12 @@
   --rate-63: #c94f30;
   --rate-70: #a31616;
   --rate-unknown: #8a8171;
+  --ref-adopted: #57c785;
+  --ref-pending: #e0a83e;
+  --ref-unknown: #b3a6e8;
+  --ref-failed: #e5736b;
+  --ref-scheduled: #7ab3f0;
+  --ref-none: #35301f;
   --shadow: 0 1px 3px rgb(0 0 0 / 0.5);
   --scrollbar-thumb: #8a6a4a;
 }
@@ -1289,3 +1307,31 @@ main > *, .controls > *, .map-layout > *, .map-toolbar > * { min-width: 0; }
 }
 .authority-split-sales { background: var(--accent); }
 .authority-split-other { background: var(--surface-muted); }
+
+/* Nov 2026 referenda layer: color + pattern, never color alone.
+   SVG patterns (assets/app.js) mirror these legend swatches. */
+.layer-toggle { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+.swatch-ref-adopted { background: var(--ref-adopted); }
+.swatch-ref-pending { background: repeating-linear-gradient(45deg, var(--ref-pending) 0 3px, var(--surface) 3px 6px); }
+.swatch-ref-unknown { background: radial-gradient(circle, var(--ref-unknown) 1.6px, var(--surface) 1.7px) 0 0 / 6px 6px; }
+.swatch-ref-failed { background: repeating-linear-gradient(-45deg, var(--ref-failed) 0 2px, var(--surface) 2px 6px); }
+.swatch-ref-scheduled { background: repeating-linear-gradient(90deg, var(--ref-scheduled) 0 3px, var(--surface) 3px 6px); }
+.swatch-ref-none { background: var(--ref-none); }
+.ref-pattern-bg { fill: var(--surface); }
+.ref-pattern-adopted { fill: var(--ref-adopted); }
+.ref-pattern-pending { stroke: var(--ref-pending); }
+.ref-pattern-unknown { fill: var(--ref-unknown); }
+.ref-pattern-failed { stroke: var(--ref-failed); }
+.ref-pattern-scheduled { stroke: var(--ref-scheduled); }
+.ref-pattern-none { fill: var(--ref-none); }
+.referenda-timeline { padding-left: 1.4rem; }
+.referenda-timeline li { margin: 0.35rem 0; }
+.referenda-table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+.referenda-table th, .referenda-table td {
+  border-bottom: 1px solid var(--border);
+  padding: 0.45rem 0.6rem;
+  text-align: left;
+  vertical-align: top;
+}
+.referenda-table td { font-variant-numeric: tabular-nums; }
+.ref-badge { font-weight: 700; white-space: nowrap; }

@@ -22,12 +22,11 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parent.parent
 
 MAX_CHECKED_AGE_DAYS = 120
-# Load set measured ~120 KB gzip after the General Fund and
-# school-capital dialog sections + compare fields (the columnar/
-# precomputed-paths pass had it at ~112 KB); cap leaves ~5%
-# headroom so a layer rejoining eager load (or geometry
-# regressing to GeoJSON) still fails loudly.
-LOAD_BUDGET_GZIP_BYTES = 126 * 1024
+# Load set measured ~126.5 KB gzip after the Nov 2026 referenda
+# tracker toggle/section/table code (dataset itself stays lazy;
+# prior cap 126 KB). Cap leaves ~5% headroom so a layer rejoining
+# eager load (or geometry regressing to GeoJSON) still fails.
+LOAD_BUDGET_GZIP_BYTES = 133 * 1024
 
 # Everything fetched for first paint / map render. The full layer
 # datasets (schools, local government, transportation, taxable
@@ -53,6 +52,7 @@ LAZY_DATASETS = [
     "data/general_fund.json",
     "data/school_capital.json",
     "data/regional_authorities.json",
+    "data/referenda_2026.json",
 ]
 
 

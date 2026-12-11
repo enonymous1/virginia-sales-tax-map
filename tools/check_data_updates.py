@@ -53,6 +53,12 @@ metadata queries):
   or removal flags) and the runbook carries the manual next-FY
   check (HRTAC/NVTA JCTA reports, CVTA audit via APA/cvtava.org,
   Williamsburg Tourism Council report) each fall.
+* Nov 2026 referenda: ordinance status moves weekly and no
+  feed tracks it, so the watcher existence-probes the recorded
+  ELECT official-results and Virginia Tax rate URLs (a move or
+  removal flags) and the runbook carries the manual ordinance +
+  Virginia Tax 2027 effective-date check. It never flips a
+  locality to collecting on its own.
 * Transportation: the SYIP ArcGIS FeatureServer summary layer
   reports editingInfo.lastEditDate, and a statistics query returns
   the project count and CURRENT_YEAR. Any of those moving means the
@@ -455,6 +461,24 @@ def compare_regional_authorities(recorded: dict, observed: dict) -> list[str]:
     return []
 
 
+def compare_referenda_2026(recorded: dict, observed: dict) -> list[str]:
+    moved = [
+        url for url, status in observed["probe_statuses"].items()
+        if status != 200
+    ]
+    if moved:
+        return [
+            "recorded referenda probe URL(s) no longer return "
+            f"200: {', '.join(moved)} -- check ELECT official "
+            "results and Virginia Tax 2027 rate dates by hand; "
+            "ordinance status as of "
+            f"{recorded['as_of']} ({recorded['passed']} passed, "
+            f"{recorded['collecting']} collecting) needs a manual "
+            "refresh"
+        ]
+    return []
+
+
 def compare_bls_oews(recorded: dict, observed: dict) -> list[str]:
     if observed["latest_year"] != recorded["year"]:
         return [
@@ -615,6 +639,26 @@ RUNBOOKS = {
         "unpublished; HRTAC spending is debt-financed; NoVA "
         "Gateway entries are manually maintained, not audited.",
     ],
+    "referenda_2026": [
+        "Manual weekly check until every passed locality is "
+        "collecting or closed: locality council/board agendas "
+        "and minutes for the 15 passed localities (adopted / "
+        "advanced / hearing / unknown), then Virginia Tax's "
+        "retail sales tax page and locality rate file for "
+        "published 2027 effective dates. Washington County "
+        "votes Apr 6, 2027.",
+        "Re-extract into data/referenda_2026.csv; update "
+        "constants in tools/referenda_data.py and referenda_2026 "
+        "in data/source_metadata.json (as_of, ordinance_counts, "
+        "collecting, probe_urls) together; regenerate JSON. "
+        "When a rate actually takes effect, rates.csv changes "
+        "through the rate runbook, not here.",
+        "Honesty checks: authorized is not adopted is not "
+        "collecting; unknown means no action found, not proof "
+        "none happened; claimed start dates stay labeled "
+        "unresolved (120-day/first-of-month vs calendar-quarter "
+        "conflict) until Virginia Tax publishes the date.",
+    ],
     "transportation": [
         "Re-download both SYIP layers (point summary + line) from "
         "the ArcGIS FeatureServer; dedupe by UPC preferring the "
@@ -637,6 +681,7 @@ SOURCE_LABELS = {
     "local_government": "Local government — APA Comparative Report",
     "transportation": "Transportation — VDOT SYIP",
     "regional_authorities": "Regional authorities — HRTAC/NVTA/CVTA/Historic Triangle",
+    "referenda_2026": "Nov 2026 referenda — ELECT + Virginia Tax",
     "taxable_sales": "Taxable sales — Virginia Tax by locality",
     "general_fund": "State General Fund — DOA ACFR + Comptroller RD451",
     "bls_oews": "Payroll wages — BLS OEWS Virginia statewide means",
@@ -663,6 +708,7 @@ def check_source(key: str, recorded: dict, fetch) -> dict:
         "taxable_sales": compare_taxable_sales,
         "general_fund": compare_general_fund,
         "regional_authorities": compare_regional_authorities,
+        "referenda_2026": compare_referenda_2026,
         "bls_oews": compare_bls_oews,
         "boundaries": compare_boundaries,
     }[key]
@@ -678,7 +724,7 @@ def run_checks(metadata: dict, fetchers: dict) -> tuple[int, list[dict]]:
         for key in (
             "schools", "local_government", "transportation",
             "taxable_sales", "general_fund", "regional_authorities",
-            "bls_oews", "boundaries",
+            "referenda_2026", "bls_oews", "boundaries",
         )
     ]
     statuses = {result["status"] for result in results}
@@ -696,7 +742,8 @@ def render_markdown(exit_code: int, results: list[dict]) -> str:
     if exit_code == EXIT_OK:
         lines.append(
             "No change: VDOE, APA, SYIP, taxable-sales, General "
-            "Fund, regional-authority report URLs, BLS OEWS, and "
+            "Fund, regional-authority report URLs, referenda probe "
+            "URLs, BLS OEWS, and "
             "Census boundary sources all match the "
             "vintages recorded in `data/source_metadata.json`."
         )
@@ -754,6 +801,10 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--regional-authorities-status", type=int,
         help="offline HTTP status for recorded authority report probes",
+    )
+    parser.add_argument(
+        "--referenda-status", type=int,
+        help="offline HTTP status for recorded referenda probes",
     )
     parser.add_argument(
         "--census-status", type=int,
@@ -827,6 +878,14 @@ def main(argv: list[str] | None = None) -> int:
             statuses = {url: fetch_status(url) for url in urls}
         return {"probe_statuses": statuses}
 
+    def fetch_referenda() -> dict:
+        urls = metadata["referenda_2026"]["probe_urls"]
+        if args.referenda_status is not None:
+            statuses = {url: args.referenda_status for url in urls}
+        else:
+            statuses = {url: fetch_status(url) for url in urls}
+        return {"probe_statuses": statuses}
+
     def fetch_boundaries() -> dict:
         probe = (
             (lambda url: args.census_status)
@@ -848,6 +907,7 @@ def main(argv: list[str] | None = None) -> int:
             "taxable_sales": fetch_taxable_sales,
             "general_fund": fetch_general_fund,
             "regional_authorities": fetch_regional_authorities,
+            "referenda_2026": fetch_referenda,
             "bls_oews": fetch_bls,
             "boundaries": fetch_boundaries,
         },

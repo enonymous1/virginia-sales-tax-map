@@ -438,17 +438,28 @@ part of any surrounding county and levy their own 1% local tax. Fairfax
 City and Fairfax County are separate localities. Bedford City reverted
 to a town in Bedford County in 2013 and is not its own locality.
 
-## Rates may change during 2027
+## Rates may change during 2027 — referendum tracker
 
-2026 Virginia law expanded authority for every county and city to ask
-voters to approve an additional local sales tax of up to 1% for school
-construction/renovation (Planning District 8 localities may also use it
-for public transportation). Many localities held referenda in November
-2026. An approved tax takes effect by ordinance on the first day of a
-month at least 120 days after adoption, so some rates may rise during
-2027. This project records rates in effect as checked and does not
-guess referendum outcomes or future effective dates. Mecklenburg
-County, although previously authorized for the additional tax, is not
-in Virginia Tax's current 6.3% list and remains at 5.3%. See
-[updating-rates.md](updating-rates.md) for how changes are caught and
-applied.
+November 2026 additional-tax referenda tracker (as of December 11,
+2026): 47 localities voted November 3 (32 counties, 15 cities),
+15 passed and 32 failed in certified results (ELECT, December 7);
+46 questions were school capital only, Fairfax City (Planning
+District 8) school capital / public transportation / both;
+Washington County votes April 6, 2027. Ordinances: 5 adopted
+(Waynesboro Nov 23; Fairfax City, Winchester, Prince Edward
+Dec 8; Albemarle Dec 9), 5 pending (Charlottesville/Martinsville
+advanced; hearings Radford Dec 14, Chesterfield Dec 16,
+Rappahannock Jan 4), 5 unknown. Authorized is not adopted is not
+collecting: no new rate is effective or collecting and Virginia
+Tax has published no 2027 dates. The 120-day/first-of-month rule
+(58.1-605.1) conflicts with the calendar-quarter rule (58.1-605):
+May 1, 2027 claims meet the first, not the second; Winchester's
+Apr 8 claim meets neither as written; Jul 1, 2027 (Fairfax City)
+meets both; Waynesboro could plausibly start Apr 1. Current-rate
+choropleth unchanged; referenda map layer is pattern+color.
+
+Mecklenburg County, although previously authorized for the additional
+tax, is not in Virginia Tax's current 6.3% list and remains at 5.3%.
+See [updating-rates.md](updating-rates.md) for how rate changes are
+caught and applied, and [updating-data.md](updating-data.md) for the
+tracker refresh runbook.

@@ -131,6 +131,10 @@ def _fetchers(
             url: 200
             for url in METADATA["regional_authorities"]["probe_urls"]
         }},
+        "referenda_2026": lambda: {"probe_statuses": {
+            url: 200
+            for url in METADATA["referenda_2026"]["probe_urls"]
+        }},
         "bls_oews": lambda: probe_next_year(2025, "https://x/{year}", lambda u: 404),
         "boundaries": lambda: probe_next_year(
             2025, "https://x/{year}", lambda u: 404
@@ -372,3 +376,18 @@ def test_moved_authority_report_url_is_change():
     by_source = {r["source"]: r for r in results}
     assert by_source["regional_authorities"]["status"] == "change"
     assert "by hand" in by_source["regional_authorities"]["changes"][0]
+
+
+def test_moved_referenda_probe_url_is_change():
+    assert METADATA["referenda_2026"]["passed"] == 15
+    assert METADATA["referenda_2026"]["collecting"] == 0
+    assert len(METADATA["referenda_2026"]["probe_urls"]) == 2
+    fetchers = _fetchers()
+    urls = METADATA["referenda_2026"]["probe_urls"]
+    fetchers["referenda_2026"] = lambda: {"probe_statuses": {
+        url: (404 if url == urls[0] else 200) for url in urls}}
+    exit_code, results = run_checks(METADATA, fetchers)
+    assert exit_code == EXIT_CHANGE
+    by_source = {r["source"]: r for r in results}
+    assert by_source["referenda_2026"]["status"] == "change"
+    assert "manual" in by_source["referenda_2026"]["changes"][0]

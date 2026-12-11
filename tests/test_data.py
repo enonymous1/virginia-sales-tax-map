@@ -35,6 +35,12 @@ from local_gov_data import (  # noqa: E402
     render_local_gov_json,
 )
 from map_paths import render_map_paths_json  # noqa: E402
+from referenda_data import (  # noqa: E402
+    MAP_STATUS_COUNTS,
+    ORDINANCE_COUNTS,
+    load_referenda_rows,
+    render_referenda_json,
+)
 from regional_authorities_data import (  # noqa: E402
     DISTINCT_MAP_LOCALITIES,
     MEMBER_MAP_LOCALITIES,
@@ -718,7 +724,7 @@ def test_generated_web_json_minified_columnar():
         "school_context.json", "taxable_sales.json",
         "transportation_projects.json", "map_paths.json",
         "general_fund.json", "school_capital.json",
-        "regional_authorities.json",
+        "regional_authorities.json", "referenda_2026.json",
     ):
         text = (REPO_ROOT / "data" / name).read_text(encoding="utf-8")
         assert text.count("\n") == 1 and text.endswith("\n"), name
@@ -1031,3 +1037,84 @@ def test_regional_projects_and_json_sync():
     assert payload["slug_authorities"]["york-county"] == [
         "hrtac", "historic-triangle"]
     assert "spotsylvania-county" not in payload["slug_authorities"]
+
+
+REFERENDA = load_referenda_rows()
+
+
+def test_referenda_universe_and_certified_results():
+    voted = [r for r in REFERENDA if r["election_date"] == "2026-11-03"]
+    assert len(REFERENDA) == 48 and len(voted) == 47
+    assert Counter(r["locality_type"] for r in voted) == {
+        "county": 32, "city": 15}
+    assert Counter(r["result"] for r in REFERENDA) == {
+        "passed": 15, "failed": 32, "scheduled": 1}
+    by_slug = {r["slug"]: r for r in REFERENDA}
+    # Certified yes % spot checks across the range.
+    expected = {
+        "charlottesville-city": 72.11, "lexington-city": 69.55,
+        "richmond-city": 68.32, "radford-city": 65.56,
+        "waynesboro-city": 63.32, "buena-vista-city": 61.64,
+        "staunton-city": 57.25, "winchester-city": 56.36,
+        "fairfax-city": 55.92, "prince-edward-county": 54.91,
+        "albemarle-county": 53.93, "rappahannock-county": 53.38,
+        "middlesex-county": 51.09, "chesterfield-county": 50.73,
+        "martinsville-city": 50.12, "stafford-county": 49.79,
+        "smyth-county": 28.28,
+    }
+    for slug, pct in expected.items():
+        assert by_slug[slug]["yes_percent"] == pct, slug
+    martinsville = by_slug["martinsville-city"]
+    assert martinsville["yes_votes"] - martinsville["no_votes"] == 10
+    # Purpose: Fairfax City PD8 only.
+    assert "transportation" in by_slug["fairfax-city"]["purpose"]
+    assert all(
+        r["purpose"] == "school capital only"
+        for r in voted if r["slug"] != "fairfax-city")
+    washington = by_slug["washington-county"]
+    assert washington["election_date"] == "2027-04-06"
+    assert washington["result"] == "scheduled"
+    assert washington["yes_votes"] is None
+
+
+def test_referenda_ordinance_status_and_none_collecting():
+    assert Counter(r["ordinance_status"] for r in REFERENDA) == (
+        ORDINANCE_COUNTS)
+    assert ORDINANCE_COUNTS == {
+        "adopted": 5, "advanced": 2, "hearing_scheduled": 3,
+        "unknown": 5, "not_applicable": 32, "scheduled_election": 1}
+    map_counts = Counter(r["map_status"] for r in REFERENDA)
+    map_counts["none"] = 133 - len(REFERENDA)
+    assert dict(map_counts) == MAP_STATUS_COUNTS
+    assert MAP_STATUS_COUNTS["none"] == 85
+    # Authorized is not adopted is not collecting.
+    assert all(r["collecting"] == "no" for r in REFERENDA)
+    by_slug = {r["slug"]: r for r in REFERENDA}
+    adopted = {s for s, r in by_slug.items()
+               if r["ordinance_status"] == "adopted"}
+    assert adopted == {
+        "waynesboro-city", "fairfax-city", "winchester-city",
+        "prince-edward-county", "albemarle-county"}
+    assert by_slug["waynesboro-city"]["ordinance_date"] == "2026-11-23"
+    assert "Jul 1, 2027" in by_slug["fairfax-city"]["effective_claim"]
+    assert "unresolved" in by_slug["winchester-city"]["effective_claim"]
+    assert "unresolved" in by_slug["albemarle-county"]["effective_claim"]
+    hearings = {s: r["next_step_date"] for s, r in by_slug.items()
+                if r["ordinance_status"] == "hearing_scheduled"}
+    assert hearings == {
+        "radford-city": "2026-12-14",
+        "chesterfield-county": "2026-12-16",
+        "rappahannock-county": "2027-01-04"}
+
+
+def test_referenda_json_sync_and_description():
+    current = (REPO_ROOT / "data" / "referenda_2026.json").read_text(
+        encoding="utf-8")
+    assert current == render_referenda_json(REFERENDA)
+    payload = decode_payload(json.loads(current))
+    assert payload["as_of"] == "2026-12-11"
+    assert payload["certified_at"] == "2026-12-07"
+    assert len(payload["localities"]) == 48
+    assert "not adopted is not collecting" in payload["description"]
+    assert payload["counts"]["passed"] == 15
+    assert payload["counts"]["map_none"] == 85

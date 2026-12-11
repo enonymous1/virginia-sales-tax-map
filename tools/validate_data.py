@@ -46,6 +46,10 @@ Checks (also covered by tests/test_data.py):
     headlines match fiscal_history.csv, NVTA distributions sum to
     RD856 Table 4, CVTA/Historic Triangle per-locality splits stay
     blank (not published), and regional_authorities.json is in sync
+  * referenda_2026.csv: 47 Nov 3, 2026 voters (32 counties,
+    15 cities), 15 passed / 32 failed certified, ordinance
+    statuses 5 adopted / 5 pending / 5 unknown, none collecting,
+    Washington County scheduled Apr 6, 2027, JSON in sync
   * general_fund.csv audited function rows sum to the ACFR total,
     preliminary cash service-area rows sum to the RD451 total, the
     sales-tax slice matches fiscal_history.csv, and
@@ -112,6 +116,35 @@ from local_gov_data import (  # noqa: E402
     render_local_gov_json,
 )
 from map_paths import MAP_PATHS_JSON_PATH, render_map_paths_json  # noqa: E402
+from referenda_data import (  # noqa: E402
+    AS_OF as REFERENDA_AS_OF,
+)
+from referenda_data import (  # noqa: E402
+    CERTIFIED_AT as REFERENDA_CERTIFIED_AT,
+)
+from referenda_data import (  # noqa: E402
+    ELECTION_DATE as REFERENDA_ELECTION_DATE,
+)
+from referenda_data import (  # noqa: E402
+    FAILED as REFERENDA_FAILED,
+)
+from referenda_data import (  # noqa: E402
+    MAP_STATUS_COUNTS as REFERENDA_MAP_COUNTS,
+)
+from referenda_data import (  # noqa: E402
+    ORDINANCE_COUNTS as REFERENDA_ORDINANCE_COUNTS,
+)
+from referenda_data import (  # noqa: E402
+    PASSED as REFERENDA_PASSED,
+)
+from referenda_data import (  # noqa: E402
+    REFERENDA_JSON_PATH,
+    VOTED,
+    VOTED_CITIES,
+    VOTED_COUNTIES,
+    load_referenda_rows,
+    render_referenda_json,
+)
 from regional_authorities_data import (  # noqa: E402
     AUTHORITIES_JSON_PATH,
     AUTHORITY_IDS,
@@ -270,6 +303,7 @@ def validate() -> list[str]:
     errors.extend(_validate_school_capital(rows))
     errors.extend(_validate_general_fund())
     errors.extend(_validate_regional_authorities(rows))
+    errors.extend(_validate_referenda(rows))
     summary = render_detail_summary_json(
         load_locality_rows(),
         load_division_rows(),
@@ -408,6 +442,21 @@ def _validate_source_metadata() -> list[str]:
             "source_metadata regional_authorities != "
             "regional_authorities_data constants"
         )
+    referenda = metadata.get("referenda_2026", {})
+    if (
+        referenda.get("as_of") != REFERENDA_AS_OF
+        or referenda.get("election_date") != REFERENDA_ELECTION_DATE
+        or referenda.get("certified_at") != REFERENDA_CERTIFIED_AT
+        or referenda.get("voted") != VOTED
+        or referenda.get("passed") != REFERENDA_PASSED
+        or referenda.get("failed") != REFERENDA_FAILED
+        or referenda.get("ordinance_counts")
+        != REFERENDA_ORDINANCE_COUNTS
+        or referenda.get("collecting") != 0
+    ):
+        errors.append(
+            "source_metadata referenda_2026 != referenda_data constants"
+        )
     schools_meta = metadata.get("schools", {})
     if not schools_meta.get("nces_ccd_year") or not schools_meta.get(
         "nutrition_eligibility_date"
@@ -415,6 +464,70 @@ def _validate_source_metadata() -> list[str]:
         errors.append(
             "source_metadata schools missing NCES/nutrition sub-vintages"
         )
+    return errors
+
+
+def _validate_referenda(rate_rows: list[dict]) -> list[str]:
+    errors: list[str] = []
+    rows = load_referenda_rows()
+    if (
+        not REFERENDA_JSON_PATH.exists()
+        or REFERENDA_JSON_PATH.read_text(encoding="utf-8")
+        != render_referenda_json(rows)
+    ):
+        errors.append(
+            "data/referenda_2026.json is stale; "
+            "run python3 tools/build_data.py"
+        )
+    slugs = {row["slug"] for row in rate_rows}
+    if len({row["slug"] for row in rows}) != len(rows):
+        errors.append("referenda_2026.csv duplicate slugs")
+    if not {row["slug"] for row in rows} <= slugs:
+        errors.append("referenda slug not in rates.csv")
+    voted = [r for r in rows if r["election_date"] == REFERENDA_ELECTION_DATE]
+    if len(voted) != VOTED:
+        errors.append(f"referenda voted {len(voted)} != {VOTED}")
+    types = Counter(r["locality_type"] for r in voted)
+    if types != Counter({"county": VOTED_COUNTIES, "city": VOTED_CITIES}):
+        errors.append(f"referenda voted types {dict(types)}")
+    results = Counter(r["result"] for r in rows)
+    if results != Counter(
+        {"passed": REFERENDA_PASSED, "failed": REFERENDA_FAILED,
+         "scheduled": 1}
+    ):
+        errors.append(f"referenda results {dict(results)}")
+    ordinance = Counter(r["ordinance_status"] for r in rows)
+    if dict(ordinance) != REFERENDA_ORDINANCE_COUNTS:
+        errors.append(f"referenda ordinance counts {dict(ordinance)}")
+    map_counts = Counter(r["map_status"] for r in rows)
+    map_counts["none"] = 133 - len(rows)
+    if dict(map_counts) != REFERENDA_MAP_COUNTS:
+        errors.append(f"referenda map counts {dict(map_counts)}")
+    for row in rows:
+        if row["collecting"] != "no":
+            errors.append(f"{row['locality']}: collecting must stay no")
+        if row["checked_at"] != REFERENDA_AS_OF:
+            errors.append(f"{row['locality']}: checked_at != as-of")
+        if row["result"] in ("passed", "failed"):
+            yes, no = row["yes_votes"], row["no_votes"]
+            if (yes > no) != (row["result"] == "passed"):
+                errors.append(f"{row['locality']}: result vs votes")
+            pct = round(100 * yes / (yes + no), 2)
+            if pct != row["yes_percent"]:
+                errors.append(f"{row['locality']}: yes_percent {pct}")
+        if row["ordinance_status"] == "adopted" and not row["ordinance_date"]:
+            errors.append(f"{row['locality']}: adopted without date")
+        if row["result"] == "failed" and row["ordinance_status"] != "not_applicable":
+            errors.append(f"{row['locality']}: failed with ordinance status")
+    fairfax = next(r for r in rows if r["slug"] == "fairfax-city")
+    if "transportation" not in fairfax["purpose"]:
+        errors.append("Fairfax City purpose must include transportation")
+    others = [r for r in voted if r["slug"] != "fairfax-city"]
+    if any(r["purpose"] != "school capital only" for r in others):
+        errors.append("non-Fairfax purposes must be school capital only")
+    washington = next(r for r in rows if r["slug"] == "washington-county")
+    if washington["election_date"] != "2027-04-06":
+        errors.append("Washington County election date changed")
     return errors
 
 
@@ -1091,6 +1204,7 @@ def main() -> int:
         "ranks and state totals check, top categories capped; "
         "school capital APA/VDOE figures match their source CSVs and "
         "additional-tax profiles sum to the recorded cumulative; "
+        "referenda 47 voted / 15 passed / 32 failed, none collecting; "
         "regional authorities resolve 31 map localities with sourced "
         "distributions only; General Fund functions/service areas sum "
         "to the ACFR/RD451 "

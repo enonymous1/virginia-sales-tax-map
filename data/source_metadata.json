@@ -12,7 +12,7 @@
     "source_url": "https://www2.census.gov/geo/tiger/GENZ2025/shp/cb_2025_us_county_500k.zip",
     "year": 2025
   },
-  "description": "Recorded source vintages for the annual context layers (schools, school capital + additional-tax profiles, local government, transportation, taxable sales, state General Fund, regional authorities) plus BLS OEWS payroll wages and Census boundaries. tools/check_data_updates.py compares each live source against this file monthly and opens one tracking issue when a newer year, amended report, or dataset edit appears. Update this file in the same commit that refreshes a layer's CSVs; tools/validate_data.py checks it against the datasets. The watcher never edits data.",
+  "description": "Recorded source vintages for the annual context layers (schools, school capital + additional-tax profiles, local government, transportation, taxable sales, state General Fund, regional authorities, Nov 2026 referenda tracker) plus BLS OEWS payroll wages and Census boundaries. tools/check_data_updates.py compares each live source against this file monthly and opens one tracking issue when a newer year, amended report, or dataset edit appears. Update this file in the same commit that refreshes a layer's CSVs; tools/validate_data.py checks it against the datasets. The watcher never edits data.",
   "general_fund": {
     "acfr_page_url": "https://www.doa.virginia.gov/reports/ACFReport/2025-ACFReport.shtml",
     "acfr_url": "https://www.doa.virginia.gov/reports/ACFReport/2025/G_Major_Governmental_Funds.pdf",
@@ -35,6 +35,29 @@
     "report_id": 24854,
     "source": "Virginia Auditor of Public Accounts Comparative Report of Local Government Revenues and Expenditures",
     "source_url": "https://www.apa.virginia.gov/local-government/reports/comparative-reports/24854"
+  },
+  "referenda_2026": {
+    "as_of": "2026-12-11",
+    "certified_at": "2026-12-07",
+    "collecting": 0,
+    "dataset": "data/referenda_2026.csv",
+    "election_date": "2026-11-03",
+    "failed": 32,
+    "ordinance_counts": {
+      "adopted": 5,
+      "advanced": 2,
+      "hearing_scheduled": 3,
+      "not_applicable": 32,
+      "scheduled_election": 1,
+      "unknown": 5
+    },
+    "passed": 15,
+    "probe_urls": [
+      "https://enr.elections.virginia.gov/results/public/virginia/elections/2026-November-General",
+      "https://www.tax.virginia.gov/retail-sales-and-use-tax"
+    ],
+    "source": "Virginia Department of Elections official Nov 3, 2026 results export (created Dec 7, 2026) for votes; locality ordinances/agendas/minutes and local reporting for ordinance status as of Dec 11, 2026; Virginia Tax retail sales tax page checked for 2027 dates (none published). Ordinance status moves weekly: watcher probes recorded ELECT/Virginia Tax URLs and the runbook is a manual ordinance + Virginia Tax effective-date check. Authorized is not adopted is not collecting.",
+    "voted": 47
   },
   "regional_authorities": {
     "dataset": "data/regional_authorities.csv + data/regional_authority_members.csv + data/regional_authority_projects.csv",

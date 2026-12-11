@@ -860,7 +860,8 @@ def test_accessibility_guards():
     assert ".skip-link:focus-visible" in STYLE
     # Legend label needs a role to be exposed; chips expose state.
     assert 'id="legend" role="group"' in INDEX
-    assert INDEX.count('aria-pressed="false"') == 6
+    # 6 region chips + referenda layer toggle (rates starts pressed).
+    assert INDEX.count('aria-pressed="false"') == 7
     assert 'aria-pressed="true"' in INDEX
     assert 'setAttribute("aria-pressed"' in APP_JS
     # Concise live announcement instead of the whole detail panel.
@@ -956,8 +957,8 @@ def test_review_accessibility_and_polish():
     assert ".detail-actions { order: 3; }" in mobile
     assert ".detail-context { order: 4; }" in mobile
     # Cache-bust bumped with the markup/JS/CSS changes.
-    assert "style.css?v=20261211j" in INDEX
-    assert "app.js?v=20261211j" in INDEX
+    assert "style.css?v=20261211k" in INDEX
+    assert "app.js?v=20261211k" in INDEX
 
 
 def test_performance_lazy_layers():
@@ -1154,3 +1155,29 @@ def test_regional_authority_section():
     for marker in ("regional_authorities.csv", "RD554", "RD856",
                    "RD963", "22902", "do not add"):
         assert marker in INDEX, marker
+
+
+def test_referenda_tracker_layer():
+    # Toggle + section + table + timeline, as-of and the
+    # authorized/adopted/collecting separation in static text.
+    assert 'data-map-layer="rates"' in INDEX
+    assert 'data-map-layer="referenda"' in INDEX
+    assert 'id="referenda"' in INDEX
+    assert 'id="referenda-rows"' in INDEX
+    assert "December 11, 2026" in INDEX
+    assert "Authorized ≠ adopted ≠ collecting" in INDEX
+    assert "47 localities" in INDEX
+    assert "15 passed, 32 failed" in INDEX
+    assert "April 6, 2027" in INDEX
+    assert "data/referenda_2026.csv" in INDEX
+    # Pattern+color, never color alone: SVG patterns in JS and
+    # matching legend swatches in CSS, both themes via variables.
+    for status in ("adopted", "pending", "unknown", "failed",
+                   "scheduled", "none"):
+        assert f"ref-{status}" in APP_JS, status
+        assert f".swatch-ref-{status}" in STYLE, status
+        assert f"--ref-{status}:" in STYLE, status
+    assert "ensureRefPatterns" in APP_JS
+    assert "IntersectionObserver" in APP_JS
+    # Current-rate choropleth unchanged: rates stay the default.
+    assert 'let mapLayer = "rates"' in APP_JS

@@ -36,7 +36,7 @@
     } catch (e) { /* storage unavailable: Auto still applies */ }
   })();
 </script>
-<link rel="stylesheet" href="assets/style.css?v=20261211j">
+<link rel="stylesheet" href="assets/style.css?v=20261211k">
 <!-- Map-critical data starts downloading with the page instead of
      after app.js parses; full layer datasets stay lazy (dialogs). -->
 <link rel="preload" href="data/rates.json" as="fetch" crossorigin="anonymous">
@@ -117,6 +117,10 @@
   <section class="map-layout" aria-label="Map and locality details">
     <div class="map-card">
       <div class="map-toolbar">
+        <div class="layer-toggle" role="group" aria-label="Map layer">
+          <button type="button" data-map-layer="rates" class="chip is-active" aria-pressed="true">Current rates</button>
+          <button type="button" data-map-layer="referenda" class="chip" aria-pressed="false">Nov 2026 referenda</button>
+        </div>
         <div class="legend" id="legend" role="group" aria-label="Legend: combined sales tax rate"></div>
         <div class="zoom-controls" role="group" aria-label="Map zoom">
           <button type="button" id="zoom-in" aria-label="Zoom in">+</button>
@@ -127,6 +131,7 @@
       <div class="map-wrap" id="map-wrap">
         <svg id="map" role="group"
              aria-label="Choropleth map of Virginia localities colorized by combined sales tax rate. Tab to the map, use arrow keys to move between localities, and press Enter to select. Or use the search box above."></svg>
+        <p id="map-layer-status" class="sr-only" aria-live="polite"></p>
         <div id="tooltip" class="tooltip" hidden></div>
         <p id="map-status" class="map-status">Loading map data…</p>
       </div>
@@ -192,6 +197,10 @@
           <div class="detail-context-block">
             <h3>Transportation</h3>
             <p class="school-counters" id="transportation-counters" hidden></p>
+          </div>
+          <div class="detail-context-block">
+            <h3>Nov 2026 referendum</h3>
+            <p class="school-counters" id="referendum-counters">Tracker loads with the referenda layer or section below.</p>
           </div>
           <div class="detail-context-block">
             <h3>Taxable sales</h3>
@@ -278,6 +287,52 @@
         comparison locality a dashed blue outline.</p>
       </div>
     </section>
+  </section>
+
+  <section class="panel" id="referenda" aria-labelledby="referenda-title">
+    <h2 id="referenda-title">November 2026 additional-tax referenda tracker</h2>
+    <p class="freshness">As of <strong>December 11, 2026</strong> · Certified
+    results December 7, 2026 · <strong>Authorized ≠ adopted ≠ collecting</strong> —
+    no new rate is effective or collecting anywhere yet, and Virginia Tax has
+    published no 2027 effective dates for these localities. The map above keeps
+    showing current rates; switch its layer to “Nov 2026 referenda” for the
+    pattern view.</p>
+    <p>On <strong>November 3, 2026</strong>, <strong>47 localities</strong>
+    (32 counties, 15 cities) voted on an additional local sales tax of up to
+    1% under Va. Code §&nbsp;58.1-605.1. <strong>15 passed, 32 failed.</strong>
+    46 questions were for <strong>school capital only</strong>; Fairfax City
+    (Planning District 8) may use revenue for school capital, public
+    transportation, or both. Washington County votes separately on
+    <strong>April 6, 2027</strong>. Ordinances so far: <strong>5 adopted</strong>
+    (Waynesboro, Fairfax City, Winchester, Prince Edward, Albemarle),
+    <strong>5 pending</strong> (Charlottesville and Martinsville advanced;
+    hearings in Radford, Chesterfield, Rappahannock), <strong>5 unknown</strong>
+    (no ordinance action found — not proof none happened).</p>
+    <h3>Timeline</h3>
+    <ol class="referenda-timeline">
+      <li><strong>Jul 1, 2026</strong> — state authority takes effect for every county/city (Planning District 8 may add transportation).</li>
+      <li><strong>Nov 3, 2026</strong> — 47 referenda; 15 pass, 32 fail (Martinsville by 10 votes, 50.12% yes).</li>
+      <li><strong>Nov 23, 2026</strong> — Waynesboro adopts its ordinance, first in the state.</li>
+      <li><strong>Dec 7, 2026</strong> — ELECT publishes official (certified) results.</li>
+      <li><strong>Dec 8–9, 2026</strong> — Fairfax City (effective Jul 1, 2027), Winchester, Prince Edward, and Albemarle adopt.</li>
+      <li><strong>Dec 14 / 16, 2026 · Jan 4, 2027</strong> — hearings: Radford, Chesterfield, Rappahannock. Charlottesville second reading Dec 21; Martinsville final vote unscheduled.</li>
+      <li><strong>Apr 6, 2027</strong> — Washington County special-election referendum.</li>
+      <li><strong>2027, dates unresolved</strong> — collection can start only after an ordinance plus Virginia Tax notice. §&nbsp;58.1-605.1 says first day of a month at least 120 days after adoption; §&nbsp;58.1-605 says local rate changes take effect only on the first day of a calendar quarter. May 1 claims meet the first rule, not the second; Winchester’s Apr 8 claim meets neither as written; Jul 1 meets both; Waynesboro could plausibly start Apr 1.</li>
+    </ol>
+    <p id="referenda-status" role="status">Loading tracker table…</p>
+    <div class="table-scroll" tabindex="0" role="region" aria-label="Referenda tracker table (scrollable)">
+      <table class="referenda-table">
+        <caption class="sr-only">November 2026 additional-tax referendum results and ordinance status by locality, as of December 11, 2026</caption>
+        <thead><tr><th scope="col">Locality</th><th scope="col">Result</th>
+        <th scope="col">Yes</th><th scope="col">Ordinance</th>
+        <th scope="col">Effective claim</th><th scope="col">Collecting</th></tr></thead>
+        <tbody id="referenda-rows"></tbody>
+      </table>
+    </div>
+    <p>Yes % is yes votes over yes+no from the certified ELECT export.
+    “Unknown” means no ordinance action was found by December 11, 2026.
+    Dataset: <a href="data/referenda_2026.csv">referenda_2026.csv</a> ·
+    <a href="data/referenda_2026.json">referenda_2026.json</a>.</p>
   </section>
 
   <section class="panel" id="how-rates-work" aria-labelledby="how-rates-title">
@@ -714,18 +769,24 @@
       </div>
       </details>
       <details class="accordion-item" id="definitions-2027">
-      <summary><h3>Rates may change during 2027</h3></summary>
+      <summary><h3>Rates may change during 2027 — referendum tracker</h3></summary>
       <div class="accordion-body">
       <p>2026 Virginia law expanded authority for every county and city to ask
       voters to approve an additional local sales tax of up to 1% for school
-      construction/renovation (localities in Planning District 8 may also use
-      it for public transportation). Many localities held referenda in
-      November 2026. An approved tax takes effect by ordinance on the first
-      day of a month at least 120 days after adoption, so some rates on this
-      map may rise during 2027. This map shows the rates in effect as checked
-      below and does not guess referendum outcomes or future effective dates.
-      Mecklenburg County, although previously authorized for the additional
-      tax, is not in Virginia Tax’s current 6.3% list and remains at 5.3%.</p>
+      construction/renovation (Planning District 8 may also use it for public
+      transportation). On November 3, 2026, 47 localities voted and 15 passed;
+      results were certified December 7. <strong>Authorized is not adopted is
+      not collecting:</strong> a passed referendum only lets the governing body
+      adopt an ordinance, and as of December 11, 2026 no new rate is effective
+      or collecting and Virginia Tax has published no 2027 dates. Effective-date
+      law conflicts — first day of a month at least 120 days after adoption
+      (§&nbsp;58.1-605.1) versus first day of a calendar quarter for local rate
+      changes (§&nbsp;58.1-605) — so claimed spring 2027 start dates are
+      unresolved; July 1, 2027 satisfies both. See the
+      <a href="#referenda">referenda tracker</a> for results, ordinance status,
+      and timeline. This map shows current rates and does not guess future
+      effective dates. Mecklenburg County, although previously authorized, is
+      not in Virginia Tax’s current 6.3% list and remains at 5.3%.</p>
       </div>
       </details>
     </div>
@@ -831,6 +892,14 @@
         only. Dataset:
         <a href="data/general_fund.csv">general_fund.csv</a> ·
         <a href="data/general_fund.json">general_fund.json</a>.</li>
+      <li>Nov 2026 referenda tracker (as of December 11, 2026): Virginia
+        Department of Elections, <a href="https://enr.elections.virginia.gov/results/public/virginia/elections/2026-November-General" target="_blank" rel="noopener noreferrer">official November 3, 2026 results</a>
+        (certified December 7; 47 voted, 15 passed, 32 failed); ordinance
+        status from locality agendas/minutes and local reporting; Virginia
+        Tax rate page checked for 2027 dates (none published). Authorized
+        is not adopted is not collecting. Datasets:
+        <a href="data/referenda_2026.csv">referenda_2026.csv</a> ·
+        <a href="data/referenda_2026.json">referenda_2026.json</a>.</li>
       <li>Boundaries: U.S. Census Bureau, Cartographic Boundary Files 2025
         (<code>cb_2025_us_county_500k</code>), Virginia county-equivalents,
         simplified for web display. Census TIGER/Line products are not
@@ -982,6 +1051,6 @@
   </div>
 </div>
 
-<script src="assets/app.js?v=20261211j" defer></script>
+<script src="assets/app.js?v=20261211k" defer></script>
 </body>
 </html>

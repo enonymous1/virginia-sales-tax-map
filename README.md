@@ -143,6 +143,15 @@ xychart-beta
     own stated denominator and an illustrative pro-rata spread of
     the ≈$3.25B sales-tax slice (about 9.5% of audited spending)
     — pooled, never traced to a program.
+- November 2026 additional-tax referenda tracker: pattern+color
+  map layer (passed-adopted / pending / unknown / failed /
+  scheduled / none), tracker table, timeline, and per-locality
+  detail — 47 voted Nov 3, 2026, 15 passed / 32 failed certified
+  Dec 7, 5 ordinances adopted / 5 pending / 5 unknown as of
+  Dec 11, none collecting, Virginia Tax 2027 dates unpublished,
+  120-day vs calendar-quarter conflict labeled unresolved.
+  Authorized ≠ adopted ≠ collecting; current-rate choropleth
+  unchanged.
 - Plain-language definitions in expandable accordion sections — what
   the tax applies to, who sets and enforces each component, and where
   the money goes (including the split inside the state 4.3% and
@@ -190,6 +199,8 @@ xychart-beta
 | [`data/regional_authorities.csv`](data/regional_authorities.csv) | FY2025 regional authorities (HRTAC/NVTA/CVTA/Historic Triangle): split, Virginia Tax sales-tax headline, authority total/other revenue, distributions/program spending/carry-forward, sources (RD554/RD856/APA 22902/RD963) |
 | [`data/regional_authority_members.csv`](data/regional_authority_members.csv) | 35 membership rows resolving 31 distinct map localities (CVTA incl. Town of Ashland); per-locality FY2025 distributions only where sourced (NVTA), blank for CVTA/Historic Triangle |
 | [`data/regional_authority_projects.csv`](data/regional_authority_projects.csv) | Largest authority projects: authority portion vs total cost (where stated), status, UPC |
+| [`data/referenda_2026.csv`](data/referenda_2026.csv) | Nov 2026 additional-tax referenda tracker as of 2026-12-11: 47 voted (15 passed / 32 failed, certified ELECT votes + yes %), ordinance status (5 adopted / 5 pending / 5 unknown), effective-date claims labeled unresolved, collecting = no everywhere, plus Washington County scheduled 2027-04-06 |
+| [`data/referenda_2026.json`](data/referenda_2026.json) | Generated from the referenda CSV for the map layer/tracker table, loaded lazily (do not hand-edit) |
 | [`data/regional_authorities.json`](data/regional_authorities.json) | Generated from the regional-authority CSVs for the transportation dialog, loaded lazily on open (do not hand-edit) |
 | [`data/taxable_sales.csv`](data/taxable_sales.csv) | Reported taxable sales per locality, CY2022–CY2025, with dealers and rank of 133 (Virginia Tax annual workbooks via data.virginia.gov; dealer-reported, does not reconcile with local-option distributions — see dialog caveat) |
 | [`data/taxable_sales_top_categories.csv`](data/taxable_sales_top_categories.csv) | Eight largest dealer NAICS business classifications per locality, CY2025 (1,064 rows) |
@@ -199,7 +210,7 @@ xychart-beta
 | [`data/detail_summary.json`](data/detail_summary.json) | Generated compact detail-strip counters for all 133 localities (latest received dollars, school/local-government/transportation/taxable-sales lines); the full layer JSONs above load lazily when a dialog opens (do not hand-edit) |
 | [`data/general_fund.csv`](data/general_fund.csv) | State General Fund FY2025 actuals: audited expenditures by function (DOA ACFR, $34,099,267,000), preliminary cash-basis service areas (Comptroller RD451, $34,025,179,000), and context (sales-tax slice, income tax, transfers, rebate commitment) with per-row source/basis |
 | [`data/general_fund.json`](data/general_fund.json) | Generated from the General Fund CSV for the General Fund dialog, loaded lazily on open (do not hand-edit) |
-| [`data/source_metadata.json`](data/source_metadata.json) | Recorded vintages of the annual context layers (schools, school capital, local government, transportation, regional authorities, taxable sales, state General Fund, BLS OEWS wages, Census boundaries); the monthly data watcher diffs live sources against it |
+| [`data/source_metadata.json`](data/source_metadata.json) | Recorded vintages of the annual context layers (schools, school capital, local government, transportation, regional authorities, Nov 2026 referenda, taxable sales, state General Fund, BLS OEWS wages, Census boundaries); the monthly data watcher diffs live sources against it |
 
 The CSVs and GeoJSON are the canonical open-data downloads. The
 generated JSON the website fetches is columnar (`{columns, rows}`

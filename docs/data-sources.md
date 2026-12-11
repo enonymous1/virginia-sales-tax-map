@@ -23,14 +23,52 @@ the revenue goes, see [definitions.md](definitions.md).
   additional tax but is **not** in Virginia Tax's current 6.3% list, so
   it stays at 5.3%; Bedford City reverted to a town in 2013 and is not a
   locality.
-- **2027 caveat:** 2026 Virginia law lets every county/city seek voter
-  approval for an additional up-to-1% school construction/renovation tax
-  (Planning District 8 may also fund transportation). Many referenda were
-  held in November 2026; approved taxes take effect by ordinance on the
-  first day of a month at least 120 days after adoption. This dataset
-  records rates in effect as checked and does not encode referendum
-  outcomes or future effective dates. See
-  [updating-rates.md](updating-rates.md).
+- **2027 caveat:** rates.csv records rates in effect as checked.
+  Referendum outcomes live in the separate tracker dataset below;
+  no passed referendum changes a rate here until Virginia Tax
+  publishes an effective date and the rate runbook applies it.
+  See [updating-rates.md](updating-rates.md).
+
+## Nov 2026 referenda tracker — ELECT + locality ordinances
+
+November 2026 additional-tax referenda tracker (as of December 11,
+2026): 47 localities voted November 3 (32 counties, 15 cities),
+15 passed and 32 failed in certified results (ELECT, December 7);
+46 questions were school capital only, Fairfax City (Planning
+District 8) school capital / public transportation / both;
+Washington County votes April 6, 2027. Ordinances: 5 adopted
+(Waynesboro Nov 23; Fairfax City, Winchester, Prince Edward
+Dec 8; Albemarle Dec 9), 5 pending (Charlottesville/Martinsville
+advanced; hearings Radford Dec 14, Chesterfield Dec 16,
+Rappahannock Jan 4), 5 unknown. Authorized is not adopted is not
+collecting: no new rate is effective or collecting and Virginia
+Tax has published no 2027 dates. The 120-day/first-of-month rule
+(58.1-605.1) conflicts with the calendar-quarter rule (58.1-605):
+May 1, 2027 claims meet the first, not the second; Winchester's
+Apr 8 claim meets neither as written; Jul 1, 2027 (Fairfax City)
+meets both; Waynesboro could plausibly start Apr 1. Current-rate
+choropleth unchanged; referenda map layer is pattern+color.
+
+- **Votes:** Virginia Department of Elections official November 3,
+  2026 results export (created December 7, 2026;
+  `enr.elections.virginia.gov/cdn/results/virginia/export-2026-November-General.json`),
+  cross-checked against the ELECT results pages. Yes % = yes /
+  (yes+no). Martinsville passed by 10 votes (2,089–2,079, 50.12%).
+- **Ordinance status:** locality agendas, minutes, and ordinances
+  where available (Waynesboro, Fairfax City, Prince Edward,
+  Albemarle, Rappahannock), otherwise local reporting of council /
+  board action (Winchester, Charlottesville, Martinsville,
+  Radford, Chesterfield, Richmond plan). Each CSV row carries its
+  source URL and `checked_at` 2026-12-11. "Unknown" means no
+  action found by that date, not proof none happened.
+- **Virginia Tax:** retail sales tax page checked December 11,
+  2026 — still the four current tiers, no 2027 dates for these
+  localities. Claimed start dates are the localities', labeled
+  unresolved where the 120-day and calendar-quarter rules differ.
+- **Dataset:** [`data/referenda_2026.csv`](../data/referenda_2026.csv)
+  canonical (48 rows: 47 voted + Washington County scheduled);
+  `data/referenda_2026.json` generated, loaded lazily by the map
+  layer / tracker section.
 
 ## Revenue amounts — Virginia Tax Annual Reports FY2021–FY2025
 

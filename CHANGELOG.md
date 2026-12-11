@@ -8,6 +8,29 @@ this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- November 2026 additional-tax referendum tracker (layer 1 of 3):
+  pattern+color map layer (passed-adopted / pending / unknown /
+  failed / scheduled / none) beside the unchanged current-rate
+  choropleth, tracker table, timeline, and per-locality detail.
+  47 localities voted Nov 3, 2026 (32 counties, 15 cities);
+  15 passed, 32 failed in certified results (ELECT official
+  export, Dec 7; Martinsville by 10 votes, 50.12% yes). 46
+  school-capital-only, Fairfax City school/transportation/both
+  (Planning District 8); Washington County scheduled Apr 6,
+  2027. Ordinances as of Dec 11, 2026: 5 adopted (Waynesboro
+  Nov 23; Fairfax City eff. Jul 1, 2027, Winchester, Prince
+  Edward Dec 8; Albemarle Dec 9), 5 pending (Charlottesville /
+  Martinsville advanced; hearings Radford Dec 14, Chesterfield
+  Dec 16, Rappahannock Jan 4), 5 unknown. Authorized ≠ adopted
+  ≠ collecting: no rate effective/collecting, Virginia Tax has
+  published no 2027 dates, and the 120-day/first-of-month vs
+  calendar-quarter conflict leaves May 1 / Apr 8 claims
+  unresolved (Jul 1 clean; Waynesboro Apr 1 plausible).
+  Canonical `data/referenda_2026.csv`, generated lazy JSON,
+  docs/definitions/data-sources/updating, watcher metadata +
+  ELECT/Virginia Tax probes with manual weekly runbook, guard
+  tests, cache-bust 20261211k.
+
 - Regional authorities layer (layer 3 of 3): the Transportation
   dialog now carries an FY2025 authority section for the 31
   member localities, plus the Historic Triangle tourism card —

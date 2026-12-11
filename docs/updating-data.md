@@ -1,7 +1,9 @@
 # Updating the annual context layers
 
 The school, local-government, transportation, regional-authority,
-taxable-sales, and state General Fund layers are one-year snapshots, joined by the
+taxable-sales, and state General Fund layers are one-year snapshots,
+joined by the Nov 2026 referenda tracker (a weekly-moving status
+layer, not a snapshot), the
 BLS OEWS wage table
 and the Census boundary file. Their recorded source vintages live in
 [`data/source_metadata.json`](../data/source_metadata.json); a
@@ -180,6 +182,32 @@ CHANGELOG entry, and re-shoot screenshots (updating
   residual-derived; HRTAC spending is debt-financed; CVTA
   audited figures are rounded and unspent regional funds carry
   forward; NoVA Gateway entries are manually maintained.
+
+## Nov 2026 referenda tracker — ELECT + locality ordinances
+
+- **Watch:** no feed tracks ordinance status. The checker
+  existence-probes the recorded ELECT official-results and
+  Virginia Tax rate URLs in `data/source_metadata.json`
+  (`referenda_2026.probe_urls`); a move/removal flags. The real
+  cadence is manual and weekly until every passed locality is
+  collecting or closed.
+- **Refresh:** check council/board agendas and minutes for the
+  15 passed localities (adopted / advanced / hearing / unknown),
+  then Virginia Tax's retail sales tax page and locality rate
+  file for published 2027 effective dates. Washington County
+  votes April 6, 2027 — pull its certified result from ELECT
+  after certification. Update `data/referenda_2026.csv`,
+  constants in `tools/referenda_data.py`, and `referenda_2026`
+  in `data/source_metadata.json` (`as_of`, `ordinance_counts`,
+  `collecting`, `probe_urls`) together; regenerate JSON.
+- **Honesty checks:** authorized is not adopted is not
+  collecting — `collecting` flips only on a Virginia Tax
+  published effective date that has arrived, and the rate itself
+  changes through [updating-rates.md](updating-rates.md), not
+  here. Unknown means no action found. Claimed start dates stay
+  labeled unresolved while the 120-day/first-of-month rule
+  (58.1-605.1) and calendar-quarter rule (58.1-605) conflict
+  (May 1 / Apr 8 claims vs Jul 1 / Apr 1 quarter starts).
 
 ## Taxable sales — Virginia Tax by locality
 

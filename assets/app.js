@@ -237,6 +237,9 @@ let generalFundData = null; // statewide, not per-locality
 let schoolCapitalTable = null;
 let schoolCapitalStatewide = null; // APA/VDOE/additional-tax totals
 let regionalAuthoritiesData = null; // HRTAC/NVTA/CVTA/Historic Triangle
+let referendaTable = null; // Nov 2026 tracker rows by slug
+let referendaData = null;
+let mapLayer = "rates"; // "rates" (current) | "referenda" (tracker)
 let activeRegion = "all";
 // Assigned by initCombobox once data loads; selectLocality calls it so
 // choosing from the map/index/deep link also closes the dropdown.
@@ -340,6 +343,13 @@ const LAYERS = {
       };
     },
   },
+  referenda: {
+    url: "data/referenda_2026.json",
+    apply(payload) {
+      referendaTable = indexTable(payload.localities);
+      referendaData = payload;
+    },
+  },
   generalFund: {
     url: "data/general_fund.json",
     // Statewide tables, not slug-keyed localities.
@@ -387,6 +397,7 @@ function loadSchoolCapital() { return loadLayer("schoolCapital"); }
 function loadRegionalAuthorities() {
   return loadLayer("regionalAuthorities");
 }
+function loadReferenda() { return loadLayer("referenda"); }
 function prefetchLayers(names) {
   for (const name of names) loadLayer(name).catch(() => {});
 }
@@ -626,7 +637,9 @@ function renderMap(pathsPayload) {
 
 function showTooltip(event, loc) {
   const wrap = document.getElementById("map-wrap").getBoundingClientRect();
-  tooltip.textContent = `${loc.locality} — ${formatRate(loc.combined_rate)}`;
+  tooltip.textContent = mapLayer === "referenda"
+    ? `${loc.locality} — ${referendumLabel(loc)}`
+    : `${loc.locality} — ${formatRate(loc.combined_rate)}`;
   tooltip.style.left = `${event.clientX - wrap.left}px`;
   tooltip.style.top = `${event.clientY - wrap.top}px`;
   tooltip.hidden = false;
@@ -2446,6 +2459,219 @@ function swapCompare() {
 /* Single selection path for map click/tap, keyboard, search, and
    deep links: every path syncs the detail panel, map highlight,
    search box, region chips, and the ?locality= URL identically. */
+/* ---------- Nov 2026 referenda tracker layer ----------
+   Current-rate choropleth is unchanged; the referenda layer is a
+   pattern+color overlay loaded lazily (toggle or section in view).
+   Authorized is not adopted is not collecting -- see #referenda. */
+const REF_LABELS = {
+  adopted: "Passed — ordinance adopted",
+  pending: "Passed — ordinance pending",
+  unknown: "Passed — ordinance unknown",
+  failed: "Failed",
+  scheduled: "Vote scheduled Apr 6, 2027",
+  none: "No Nov 2026 referendum",
+};
+function referendumEntry(loc) {
+  return referendaTable ? tableEntry(referendaTable, loc) : null;
+}
+function referendumLabel(loc) {
+  const entry = referendumEntry(loc);
+  if (!entry) return REF_LABELS.none;
+  const yes = entry.yes_percent === null ? "" :
+    ` (${entry.yes_percent.toFixed(2)}% yes)`;
+  return `${REF_LABELS[entry.map_status]}${yes}`;
+}
+function ensureRefPatterns() {
+  if (svg.querySelector("#ref-patterns")) return;
+  const defs = document.createElementNS(SVG_NS, "defs");
+  defs.id = "ref-patterns";
+  const mk = (id, w, h, inner, rotate) => {
+    const pat = document.createElementNS(SVG_NS, "pattern");
+    pat.id = id;
+    pat.setAttribute("width", w);
+    pat.setAttribute("height", h);
+    pat.setAttribute("patternUnits", "userSpaceOnUse");
+    if (rotate) pat.setAttribute("patternTransform", `rotate(${rotate})`);
+    pat.innerHTML = inner;
+    defs.appendChild(pat);
+  };
+  const bg = `<rect class="ref-pattern-bg" width="8" height="8"></rect>`;
+  mk("ref-adopted", 8, 8, `<rect class="ref-pattern-adopted" width="8" height="8"></rect>`);
+  mk("ref-pending", 8, 8, bg + `<path class="ref-pattern-pending" d="M0 8 L8 0" stroke-width="3"></path>`);
+  mk("ref-unknown", 8, 8, bg + `<circle class="ref-pattern-unknown" cx="4" cy="4" r="2"></circle>`);
+  mk("ref-failed", 8, 8, bg + `<path class="ref-pattern-failed" d="M0 0 L8 8 M8 0 L0 8" stroke-width="1.6"></path>`);
+  mk("ref-scheduled", 8, 8, bg + `<path class="ref-pattern-scheduled" d="M4 0 L4 8" stroke-width="3"></path>`);
+  mk("ref-none", 8, 8, `<rect class="ref-pattern-none" width="8" height="8"></rect>`);
+  svg.insertBefore(defs, svg.firstChild);
+}
+function applyMapLayer() {
+  const legend = document.getElementById("legend");
+  if (mapLayer === "referenda") {
+    ensureRefPatterns();
+    const counts = {};
+    for (const loc of localities) {
+      const entry = referendumEntry(loc);
+      const status = entry ? entry.map_status : "none";
+      counts[status] = (counts[status] || 0) + 1;
+      const path = pathsBySlug.get(loc.slug);
+      if (!path) continue;
+      path.setAttribute("fill", `url(#ref-${status})`);
+      path.setAttribute("aria-label",
+        `${loc.locality}: ${referendumLabel(loc)}; current rate ` +
+        `${formatRate(loc.combined_rate)}`);
+      const title = path.querySelector("title");
+      if (title) title.textContent = `${loc.locality} — ${referendumLabel(loc)}`;
+    }
+    legend.setAttribute("aria-label",
+      "Legend: November 2026 referendum status (pattern and color)");
+    legend.innerHTML = Object.keys(REF_LABELS).map((status) =>
+      `<span class="legend-item"><span class="swatch swatch-ref-${status}" ` +
+      `aria-hidden="true"></span>${REF_LABELS[status]} ` +
+      `(${counts[status] || 0})</span>`).join("");
+    svg.setAttribute("aria-label",
+      "Map of Virginia localities by November 2026 additional-tax " +
+      "referendum status, pattern and color. Current rates are " +
+      "unchanged; no new tax is collecting. Tab to the map, use " +
+      "arrow keys, press Enter to select, or use search above.");
+  } else {
+    for (const loc of localities) {
+      const path = pathsBySlug.get(loc.slug);
+      if (!path) continue;
+      path.setAttribute("fill", `var(--${rateClass(loc.combined_rate)})`);
+      path.setAttribute("aria-label",
+        `${loc.locality}: ${formatRate(loc.combined_rate)} combined sales tax`);
+      const title = path.querySelector("title");
+      if (title) {
+        title.textContent = `${loc.locality} — ${formatRate(loc.combined_rate)}`;
+      }
+    }
+    legend.setAttribute("aria-label", "Legend: combined sales tax rate");
+    renderLegend();
+    svg.setAttribute("aria-label",
+      "Choropleth map of Virginia localities colorized by combined " +
+      "sales tax rate. Tab to the map, use arrow keys to move " +
+      "between localities, and press Enter to select. Or use the " +
+      "search box above.");
+  }
+  document.querySelectorAll("[data-map-layer]").forEach((button) => {
+    const active = button.dataset.mapLayer === mapLayer;
+    button.classList.toggle("is-active", active);
+    button.setAttribute("aria-pressed", String(active));
+  });
+}
+async function setMapLayer(layer) {
+  if (layer === "referenda") {
+    try {
+      await loadReferenda();
+      renderReferendaTable();
+    } catch {
+      document.getElementById("map-layer-status").textContent =
+        "Referenda data failed to load; showing current rates.";
+      return;
+    }
+  }
+  mapLayer = layer;
+  applyMapLayer();
+  document.getElementById("map-layer-status").textContent =
+    layer === "referenda"
+      ? "Referenda layer: 15 passed (5 adopted, 5 pending, 5 unknown), " +
+        "32 failed, 1 scheduled, 85 no referendum. No new tax collecting."
+      : "Current-rates layer.";
+  if (selectedSlug) renderReferendum(bySlug.get(selectedSlug));
+}
+function ordinanceText(entry) {
+  const labels = {
+    adopted: `Adopted ${entry.ordinance_date}`,
+    advanced: "Advanced (not adopted)",
+    hearing_scheduled: `Hearing ${entry.next_step_date}`,
+    unknown: "Unknown — no action found",
+    not_applicable: "—",
+    scheduled_election: `Vote ${entry.election_date}`,
+  };
+  return labels[entry.ordinance_status] || entry.ordinance_status;
+}
+function renderReferendaTable() {
+  const tbody = document.getElementById("referenda-rows");
+  if (!tbody || !referendaTable || tbody.children.length) return;
+  const rows = materializeAll(referendaTable).sort((a, b) =>
+    (b.yes_percent ?? -1) - (a.yes_percent ?? -1) ||
+    a.locality.localeCompare(b.locality));
+  tbody.innerHTML = rows.map((entry) => {
+    const yes = entry.yes_percent === null ? "—" :
+      `${entry.yes_percent.toFixed(2)}% ` +
+      `(${entry.yes_votes.toLocaleString("en-US")}–` +
+      `${entry.no_votes.toLocaleString("en-US")})`;
+    return `<tr><td><span class="swatch swatch-ref-${entry.map_status}" ` +
+      `aria-hidden="true"></span>${escapeHtml(entry.locality)}</td>` +
+      `<td class="ref-badge">${escapeHtml(REF_LABELS[entry.map_status])}</td>` +
+      `<td>${yes}</td><td>${escapeHtml(ordinanceText(entry))}</td>` +
+      `<td>${escapeHtml(entry.effective_claim || "Not set")}</td>` +
+      `<td>No</td></tr>`;
+  }).join("");
+  const status = document.getElementById("referenda-status");
+  if (status) {
+    status.textContent =
+      `48 rows as of ${referendaData.as_of}: 47 voted Nov 3, 2026 ` +
+      `(15 passed, 32 failed) plus Washington County scheduled. ` +
+      `Sorted by yes %.`;
+  }
+  syncScrollRegions();
+}
+function renderReferendum(loc) {
+  const el = document.getElementById("referendum-counters");
+  if (!el || !loc) return;
+  if (!referendaTable) {
+    el.textContent =
+      "Tracker loads with the referenda layer or section below.";
+    return;
+  }
+  const entry = referendumEntry(loc);
+  el.textContent = entry
+    ? `${referendumLabel(loc)} · ${ordinanceText(entry)} · ` +
+      `collecting: no. ${entry.notes}`
+    : "No Nov 2026 referendum here; current rate unchanged.";
+}
+function initReferenda() {
+  document.querySelectorAll("[data-map-layer]").forEach((button) => {
+    button.addEventListener("click", () =>
+      setMapLayer(button.dataset.mapLayer));
+    for (const type of ["pointerenter", "focus"]) {
+      button.addEventListener(type, () => {
+        if (button.dataset.mapLayer === "referenda") {
+          prefetchLayers(["referenda"]);
+        }
+      });
+    }
+  });
+  const section = document.getElementById("referenda");
+  const load = () => loadReferenda()
+    .then(() => {
+      renderReferendaTable();
+      if (selectedSlug) renderReferendum(bySlug.get(selectedSlug));
+    })
+    .catch(() => {
+      const status = document.getElementById("referenda-status");
+      if (status) {
+        status.innerHTML =
+          `Tracker table failed to load. ` +
+          `<button type="button" id="referenda-retry">Retry</button>`;
+        document.getElementById("referenda-retry")
+          .addEventListener("click", load);
+      }
+    });
+  if ("IntersectionObserver" in window && section) {
+    const observer = new IntersectionObserver((entries) => {
+      if (entries.some((entry) => entry.isIntersecting)) {
+        observer.disconnect();
+        load();
+      }
+    }, { rootMargin: "400px" });
+    observer.observe(section);
+  } else {
+    load();
+  }
+}
+
 function selectLocality(slug,
     { scrollIfOffscreen = true, focusDetail = false } = {}) {
   const loc = bySlug.get(slug);
@@ -2514,6 +2740,7 @@ function selectLocality(slug,
   renderLocalGov(loc);
   renderTransportation(loc);
   renderTaxableSales(loc);
+  renderReferendum(loc);
   // Dialog bodies (incl. Follow $100) render on open, cached per
   // locality -- building all five here made every selection pay
   // for dialogs the reader may never open.
@@ -3211,6 +3438,7 @@ async function init() {
   try {
     renderLegend();
     renderMap(pathsPayload);
+    initReferenda();
     initCombobox();
     initCompare();
     syncScrollRegions();
