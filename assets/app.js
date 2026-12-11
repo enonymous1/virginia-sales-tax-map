@@ -2693,8 +2693,13 @@ function createCombobox({ boxId, inputId, listboxId, toggleId, clearId,
     scrollActiveIntoList();
   }
 
+  // After a choice, the trailing click/focus bounce must not
+  // reopen the list just dismissed (click retargeting when the
+  // option hides between mousedown/mouseup varies by browser).
+  let suppressOpenUntil = 0;
   function choose(loc) {
     if (!loc) return;
+    suppressOpenUntil = Date.now() + 350;
     close();
     onChoose(loc);
   }
@@ -2708,10 +2713,10 @@ function createCombobox({ boxId, inputId, listboxId, toggleId, clearId,
     suppressFocusOpen = false;
   }
   input.addEventListener("focus", () => {
-    if (!suppressFocusOpen) open();
+    if (!suppressFocusOpen && Date.now() >= suppressOpenUntil) open();
   });
   input.addEventListener("click", () => {
-    if (!isOpen) open();
+    if (!isOpen && Date.now() >= suppressOpenUntil) open();
   });
   input.addEventListener("input", () => {
     syncClear();
@@ -2792,9 +2797,14 @@ function createCombobox({ boxId, inputId, listboxId, toggleId, clearId,
       close();
     }
   });
-  // Press on an option, release on the same option to choose;
-  // dragging off cancels (native select behavior). preventDefault
-  // keeps focus in the input so blur can't close first.
+  // Press on an option, release on an option to choose the row
+  // under the cursor at release (native select behavior);
+  // dragging off the menu cancels. Requiring press and release
+  // on the exact same row silently cancelled real clicks that
+  // drifted a few pixels or shifted under layout/scroll between
+  // mousedown and mouseup, leaving the menu frozen open.
+  // preventDefault keeps focus in the input so blur can't close
+  // first.
   let pendingOption = null;
   let pointerInBox = false;
   box.addEventListener("pointerdown", () => { pointerInBox = true; });
@@ -2811,10 +2821,13 @@ function createCombobox({ boxId, inputId, listboxId, toggleId, clearId,
     const option = event.target.closest(".combobox-option[data-slug]");
     const pending = pendingOption;
     pendingOption = null;
-    if (pending && option === pending) {
+    if (pending && option) {
       choose(bySlug.get(option.dataset.slug));
     }
   });
+  // Release outside the listbox cancels and must not leave a
+  // stale pending press for a later mouseup to act on.
+  window.addEventListener("mouseup", () => { pendingOption = null; });
   listbox.addEventListener("mousemove", (event) => {
     const option = event.target.closest(".combobox-option[data-slug]");
     if (!option) return;

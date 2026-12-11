@@ -254,6 +254,15 @@ this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- Combobox could stay frozen open after a click: choosing
+  required press and release on the exact same row, so a click
+  that drifted a few pixels (or shifted under layout/scroll
+  between mousedown and mouseup) silently cancelled. Release
+  now chooses the row under the cursor (native select
+  behavior), dragging off the menu still cancels, a stale
+  pending press is cleared on window mouseup, and the trailing
+  click/focus bounce after a choice cannot reopen the list.
+
 - Pre-push audit pass (interaction traps, anti-patterns, docs):
   modal focus trap now inerts the background with a proper
   selector (inputs included, disabled/closed-details excluded),

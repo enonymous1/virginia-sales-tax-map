@@ -321,6 +321,16 @@ def test_locality_search_is_custom_combobox_not_datalist():
     assert '"ArrowLeft" && isOpen && multicolumn' in APP_JS
     assert "activeIndex + columnCount()" in APP_JS
     assert "10 * columnCount()" in APP_JS
+    # Choosing must not require press+release on the exact same
+    # row: a drifting/shifting click silently cancelled and left
+    # the menu frozen open. Release chooses the row under the
+    # cursor; stale pending presses clear on window mouseup; the
+    # trailing click/focus bounce cannot reopen after a choice.
+    assert "option === pending" not in APP_JS
+    assert "if (pending && option) {" in APP_JS
+    assert 'window.addEventListener("mouseup", () => { pendingOption = null; });' in APP_JS
+    assert "suppressOpenUntil = Date.now() + 350;" in APP_JS
+    assert "Date.now() >= suppressOpenUntil" in APP_JS
     # Cache-busted asset URLs so a stale stylesheet can't strand the
     # new markup unstyled (chevron outside the input).
     assert 'assets/style.css?v=' in INDEX
@@ -950,8 +960,8 @@ def test_review_accessibility_and_polish():
     assert ".detail-actions { order: 3; }" in mobile
     assert ".detail-context { order: 4; }" in mobile
     # Cache-bust bumped with the markup/JS/CSS changes.
-    assert "style.css?v=20261211d" in INDEX
-    assert "app.js?v=20261211d" in INDEX
+    assert "style.css?v=20261211e" in INDEX
+    assert "app.js?v=20261211e" in INDEX
 
 
 def test_performance_lazy_layers():
