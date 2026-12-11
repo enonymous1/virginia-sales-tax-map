@@ -29,6 +29,7 @@
   --rate-60: #fdbb84;
   --rate-63: #e34a33;
   --rate-70: #b30000;
+  --rate-unknown: #8a8171;
   --shadow: 0 1px 3px rgb(28 26 23 / 0.12);
   --scrollbar-thumb: #b98a5e;
 }
@@ -50,12 +51,12 @@
     --map-stroke: #16140f;
     --map-stroke-hover: #f0ead9;
     --selected-stroke: #ffffff;
-  --compare-stroke: #7ab3f0;
     --compare-stroke: #7ab3f0;
     --rate-53: #e8c476;
     --rate-60: #d97b36;
     --rate-63: #c94f30;
     --rate-70: #a31616;
+    --rate-unknown: #8a8171;
     --shadow: 0 1px 3px rgb(0 0 0 / 0.5);
     --scrollbar-thumb: #8a6a4a;
   }
@@ -77,10 +78,12 @@
   --map-stroke: #16140f;
   --map-stroke-hover: #f0ead9;
   --selected-stroke: #ffffff;
+  --compare-stroke: #7ab3f0;
   --rate-53: #e8c476;
   --rate-60: #d97b36;
   --rate-63: #c94f30;
   --rate-70: #a31616;
+  --rate-unknown: #8a8171;
   --shadow: 0 1px 3px rgb(0 0 0 / 0.5);
   --scrollbar-thumb: #8a6a4a;
 }
@@ -522,6 +525,7 @@ main {
 .swatch-60 { background: var(--rate-60); }
 .swatch-63 { background: var(--rate-63); }
 .swatch-70 { background: var(--rate-70); }
+.swatch-unknown { background: var(--rate-unknown); }
 .zoom-controls { display: flex; gap: 0.4rem; }
 .zoom-controls button { min-width: 2.75rem; }
 
@@ -1105,9 +1109,10 @@ main > *, .controls > *, .map-layout > *, .map-toolbar > * { min-width: 0; }
    until they approach the viewport. contain-intrinsic-size keeps
    scrollbar geometry stable; `auto` remembers the real size after
    first render. Print forces everything visible again. */
+.panel.cv-visible { content-visibility: visible; }
 .panel {
   content-visibility: auto;
-  contain-intrinsic-size: auto 40rem;
+  contain-intrinsic-size: auto 12rem;
 }
 .modal .table-scroll, .modal .flow-scroll {
   content-visibility: auto;
@@ -1235,3 +1240,8 @@ main > *, .controls > *, .map-layout > *, .map-toolbar > * { min-width: 0; }
   .compare-table .stack { min-width: 3.5rem; }
   .compare-controls, .compare-search-box { width: 100%; }
 }
+
+/* Audit fixes: sticky modal header must not cover keyboard focus. */
+.modal { scroll-padding-top: 5.5rem; }
+.exact-dollars:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: .25rem; }
+.zoom-controls button:disabled { opacity: .45; cursor: not-allowed; }

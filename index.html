@@ -36,7 +36,7 @@
     } catch (e) { /* storage unavailable: Auto still applies */ }
   })();
 </script>
-<link rel="stylesheet" href="assets/style.css?v=20261211b">
+<link rel="stylesheet" href="assets/style.css?v=20261211c">
 <!-- Map-critical data starts downloading with the page instead of
      after app.js parses; full layer datasets stay lazy (dialogs). -->
 <link rel="preload" href="data/rates.json" as="fetch" crossorigin="anonymous">
@@ -131,7 +131,7 @@
         <div id="tooltip" class="tooltip" hidden></div>
         <p id="map-status" class="map-status">Loading map data…</p>
       </div>
-      <p class="map-note">Drag to pan; Ctrl+scroll, pinch, or use +/− to zoom —
+      <p class="map-note">Drag to pan (on touch, drag sideways; vertical swipes scroll the page); Ctrl+scroll, pinch, or use +/− to zoom —
       plain scrolling moves the page. Tiny independent
       cities are easiest to pick via search or the A–Z index. Colors are a
       sequential scale — darker means a higher combined rate — and every
@@ -282,7 +282,7 @@
     tax plus a <strong>1.0% local</strong> tax. Regional and additional local levies
     stack on top of that base in some places, which is why the state has four
     combined general rates instead of one.</p>
-    <div class="table-scroll">
+    <div class="table-scroll" tabindex="0" role="region" aria-label="Combined rate table (scrollable)">
     <table class="rates-table">
       <thead>
         <tr><th scope="col">Combined</th><th scope="col">Where</th><th scope="col">Localities</th><th scope="col">Breakdown</th></tr>
@@ -320,7 +320,7 @@
   </section>
 
   <section class="panel" id="definitions" aria-labelledby="definitions-title">
-    <h2 id="definitions-title">Definitions: what the tax covers, who runs it, where the money goes</h2>
+    <h2 id="definitions-title" tabindex="-1">Definitions: what the tax covers, who runs it, where the money goes</h2>
     <p class="accordion-controls">
       <button type="button" id="accordion-expand-all">Expand all</button>
       <button type="button" id="accordion-collapse-all">Collapse all</button>
@@ -386,7 +386,7 @@
       Report Fiscal Year 2025</a> (Table 4.1; see also the
       <a href="https://www.tax.virginia.gov/annual-reports" target="_blank" rel="noopener noreferrer">annual reports
       index</a>); amounts vary from year to year.</p>
-      <div class="table-scroll">
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Rate components table (scrollable)">
       <table class="component-table">
         <thead>
           <tr><th scope="col">Component</th><th scope="col">Set by</th><th scope="col">Where the money goes</th></tr>
@@ -801,7 +801,7 @@
         <a href="data/virginia-localities.geojson">virginia-localities.geojson</a>
         (the map itself draws precomputed paths generated from it).
         The CSV/GeoJSON files are the canonical downloads; the JSON
-        files are generated columnar copies for the website.</li>
+        tabular JSON files are generated columnar copies for the website (map paths are precomputed SVG paths).</li>
       <li>Exact-address lookup: Virginia Tax,
         <a href="https://www.tax.virginia.gov/sales-tax-rate-and-locality-code-lookup" target="_blank" rel="noopener noreferrer">Sales
         Tax Rate and Locality Code Lookup</a>.</li>
@@ -862,7 +862,7 @@
             <strong>local option</strong> is this locality’s own 1% tax on
             sales sourced here, paid into its general fund. Amounts in this table are
             abbreviated (for example $27.1M), with
-            exact amounts in each cell’s tooltip.</p>
+            exact amounts by focusing or tapping each abbreviated figure.</p>
             <p>Source: Virginia Tax Annual Report, Table 4.3
             (<a href="https://www.tax.virginia.gov/annual-reports"
                 target="_blank" rel="noopener noreferrer">annual reports</a>).
@@ -931,6 +931,6 @@
   </div>
 </div>
 
-<script src="assets/app.js?v=20261211b" defer></script>
+<script src="assets/app.js?v=20261211c" defer></script>
 </body>
 </html>

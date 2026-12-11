@@ -17,11 +17,13 @@ documented in the payload itself):
                      multi_year_total, year_count,
                      [yearly totals, oldest first]]
     schools:        [schools, adm, teachers_fte,
-                     sales_tax_per_pupil, total_operations_per_pupil]
+                     sales_tax_per_pupil, total_operations_per_pupil,
+                     fiscal_year]
     local_gov:      [fiscal_year, status, spend_total, population]
-    transportation: [project_count, syip_allocations]
+    transportation: [project_count, syip_allocations,
+                     syip_first_year, syip_last_year]
     taxable_sales:  [calendar_year, taxable_sales, rank,
-                     per_resident_or_null]
+                     per_resident_or_null, population_fiscal_year]
 """
 
 from __future__ import annotations
@@ -98,6 +100,7 @@ def render_detail_summary_json(
                 _num(division["teachers_fte"]),
                 _num(division["sales_tax_per_pupil"]),
                 _num(division["total_operations_per_pupil"]),
+                division["fiscal_year"],
             ],
             "local_gov": [
                 gov["fiscal_year"],
@@ -108,15 +111,18 @@ def render_detail_summary_json(
             "transportation": [
                 transport["project_count"],
                 _num(transport["syip_allocations"]),
+                transport["syip_first_year"],
+                transport["syip_last_year"],
             ],
             "taxable_sales": [
                 taxable["calendar_year"],
                 float(taxable["taxable_sales"]),
                 taxable["rank"],
-                # Per resident uses the APA FY2025 population;
+                # Per resident uses the APA population;
                 # not-reported localities stay null, never estimated.
-                (float(taxable["taxable_sales"]) / population
+                (round(float(taxable["taxable_sales"]) / population, 2)
                  if population else None),
+                gov["fiscal_year"],
             ],
         }
     payload = {
@@ -127,11 +133,13 @@ def render_detail_summary_json(
             "received=[fiscal_year, education_return, local_option, "
             "multi_year_total, year_count, yearly_totals]; "
             "schools=[schools, adm, teachers_fte, "
-            "sales_tax_per_pupil, total_operations_per_pupil]; "
+            "sales_tax_per_pupil, total_operations_per_pupil, "
+            "fiscal_year]; "
             "local_gov=[fiscal_year, status, spend_total, population]; "
-            "transportation=[project_count, syip_allocations]; "
+            "transportation=[project_count, syip_allocations, "
+            "syip_first_year, syip_last_year]; "
             "taxable_sales=[calendar_year, taxable_sales, rank, "
-            "per_resident_or_null]."
+            "per_resident_or_null, population_fiscal_year]."
         ),
         "localities": dict(sorted(localities.items())),
     }

@@ -25,6 +25,47 @@ const REGION_LABELS = {
   "additional-local": "Additional local tax localities",
 };
 const RATE_CLASSES = { "5.3": "rate-53", "6.0": "rate-60", "6.3": "rate-63", "7.0": "rate-70" };
+function rateClass(rate) {
+  return RATE_CLASSES[rate.toFixed(1)] || "rate-unknown";
+}
+function exactDollarsHtml(value) {
+  const exact = formatDollarsExact(value);
+  return `<span class="exact-dollars" tabindex="0" title="${exact}" ` +
+    `aria-label="Exact amount ${exact}" data-exact="${exact}" ` +
+    `data-short="${formatDollarsShort(value)}">${formatDollarsShort(value)}</span>`;
+}
+// Exact amounts were hover-only (title=). They are focusable now and
+// a tap/click toggles abbreviated <-> exact for touch readers.
+document.addEventListener("click", (event) => {
+  const el = event.target.closest?.(".exact-dollars");
+  if (!el) return;
+  el.textContent = el.textContent === el.dataset.exact
+    ? el.dataset.short : el.dataset.exact;
+});
+/* Horizontal scrollers are keyboard tab stops only when they
+   actually overflow; otherwise they are dead stops (and the rates
+   table scroller was not focusable at all when it did overflow). */
+function syncScrollRegions(root = document) {
+  root.querySelectorAll(".table-scroll, .flow-scroll").forEach((el) => {
+    if (!el.clientWidth) return; // hidden: keep authored tabindex
+    const overflow = el.scrollWidth > el.clientWidth + 1 ||
+      el.scrollHeight > el.clientHeight + 1;
+    if (overflow) {
+      el.tabIndex = 0;
+      if (!el.getAttribute("role")) el.setAttribute("role", "region");
+      if (!el.getAttribute("aria-label")) {
+        el.setAttribute("aria-label", "Scrollable table");
+      }
+    } else {
+      el.removeAttribute("tabindex");
+    }
+  });
+}
+let scrollRegionTimer = null;
+window.addEventListener("resize", () => {
+  clearTimeout(scrollRegionTimer);
+  scrollRegionTimer = setTimeout(() => syncScrollRegions(), 150);
+});
 // Respect prefers-reduced-motion for programmatic scrolling.
 const scrollBehavior = () =>
   window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
@@ -79,9 +120,11 @@ const COMPONENTS = [
     document.querySelectorAll("[data-theme-icon]").forEach((icon) => {
       icon.hidden = icon.dataset.themeIcon !== mode;
     });
-    options.forEach((option) =>
-      option.setAttribute("aria-checked", String(option.dataset.themeMode === mode))
-    );
+    options.forEach((option) => {
+      const checked = option.dataset.themeMode === mode;
+      option.setAttribute("aria-checked", String(checked));
+      option.tabIndex = checked ? 0 : -1; // roving tabindex
+    });
   }
   apply(storedMode());
 
@@ -123,10 +166,16 @@ const COMPONENTS = [
     }
   });
   document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape" && !menu.hidden) {
+    // Only hijack Escape when focus is in the picker; a reader who
+    // tabbed away keeps their place (focusout closes the menu).
+    if (event.key === "Escape" && !menu.hidden &&
+        button.closest(".theme-picker").contains(document.activeElement)) {
       closeMenu();
       button.focus();
     }
+  });
+  button.closest(".theme-picker").addEventListener("focusout", (event) => {
+    if (!event.currentTarget.contains(event.relatedTarget)) closeMenu();
   });
   // Arrow-key navigation within the menu (jpl-dev pattern): Down/Up move
   // between options, Home/End jump to first/last.
@@ -137,8 +186,10 @@ const COMPONENTS = [
     else if (event.key === "ArrowUp") next = options[(index - 1 + options.length) % options.length];
     else if (event.key === "Home") next = options[0];
     else if (event.key === "End") next = options[options.length - 1];
+    if (event.key === "Tab") { closeMenu(); return; }
     if (next) {
       event.preventDefault();
+      options.forEach((o) => { o.tabIndex = o === next ? 0 : -1; });
       next.focus();
     }
   });
@@ -328,8 +379,45 @@ function unionBounds(bboxes) {
   ];
 }
 
+function clampView() {
+  if (!fullView || !view) return;
+  view.w = Math.min(fullView.w, Math.max(fullView.w / 40, view.w));
+  view.h = view.w * (VIEW_H / VIEW_W);
+  if (view.w >= fullView.w - 0.01) {
+    view.x = fullView.x;
+    view.y = fullView.y;
+    return;
+  }
+  // Keep at least 60% of the viewport over the state: panning can
+  // never strand the reader on a blank card.
+  view.x = Math.min(fullView.x + fullView.w - view.w * 0.6,
+    Math.max(fullView.x - view.w * 0.4, view.x));
+  view.y = Math.min(fullView.y + fullView.h - view.h * 0.6,
+    Math.max(fullView.y - view.h * 0.4, view.y));
+}
 function applyView() {
+  clampView();
   svg.setAttribute("viewBox", `${view.x} ${view.y} ${view.w} ${view.h}`);
+  const zoomIn = document.getElementById("zoom-in");
+  const zoomOut = document.getElementById("zoom-out");
+  const zoomReset = document.getElementById("zoom-reset");
+  if (zoomIn && fullView) {
+    zoomIn.disabled = view.w <= fullView.w / 40 + 0.01;
+    const atFull = view.w >= fullView.w - 0.01 &&
+      Math.abs(view.x - fullView.x) < 0.01;
+    zoomOut.disabled = atFull;
+    zoomReset.disabled = atFull;
+  }
+}
+function panToLocality(slug) {
+  const bbox = bboxBySlug.get(slug);
+  if (!bbox || !view) return;
+  const cx = (bbox[0] + bbox[2]) / 2;
+  const cy = (bbox[1] + bbox[3]) / 2;
+  if (cx >= view.x && cx <= view.x + view.w &&
+      cy >= view.y && cy <= view.y + view.h) return;
+  view = { ...view, x: cx - view.w / 2, y: cy - view.h / 2 };
+  applyView();
 }
 
 function zoomToBounds(bounds, padFraction = 0.08) {
@@ -371,10 +459,12 @@ function renderLegend() {
     const key = loc.combined_rate.toFixed(1);
     counts[key] = (counts[key] || 0) + 1;
   }
-  document.getElementById("legend").innerHTML = Object.keys(RATE_CLASSES)
+  const rates = [...new Set([...Object.keys(RATE_CLASSES),
+    ...Object.keys(counts)])].sort((a, b) => Number(a) - Number(b));
+  document.getElementById("legend").innerHTML = rates
     .map(
       (rate) =>
-        `<span class="legend-item"><span class="swatch swatch-${rate.replace(".", "")}" aria-hidden="true"></span>` +
+        `<span class="legend-item"><span class="swatch swatch-${RATE_CLASSES[rate] ? rate.replace(".", "") : "unknown"}" aria-hidden="true"></span>` +
         `${rate}% (${counts[rate] || 0})</span>`
     )
     .join("");
@@ -402,7 +492,7 @@ function renderMap(pathsPayload) {
     bboxBySlug.set(loc.slug, row[bboxCol]);
     const path = document.createElementNS(SVG_NS, "path");
     path.setAttribute("d", row[dCol]);
-    path.setAttribute("fill", `var(--${RATE_CLASSES[loc.combined_rate.toFixed(1)]})`);
+    path.setAttribute("fill", `var(--${rateClass(loc.combined_rate)})`);
     path.setAttribute("fill-rule", "evenodd");
     path.classList.add("locality");
     path.dataset.slug = loc.slug;
@@ -412,6 +502,7 @@ function renderMap(pathsPayload) {
     // bury everything below the map for keyboard users.
     path.setAttribute("tabindex", "-1");
     path.setAttribute("role", "button");
+    path.setAttribute("aria-pressed", "false");
     path.setAttribute(
       "aria-label",
       `${loc.locality}: ${formatRate(loc.combined_rate)} combined sales tax`
@@ -445,6 +536,7 @@ function renderMap(pathsPayload) {
       if (next) {
         event.preventDefault();
         setMapRoving(next.slug);
+        panToLocality(next.slug);
         pathsBySlug.get(next.slug)?.focus();
       }
     });
@@ -520,15 +612,16 @@ function formatDollarsExact(value) {
 }
 
 function formatDollarsShort(value) {
-  if (Math.abs(value) >= 1e9) return `$${(value / 1e9).toFixed(2)}B`;
-  if (Math.abs(value) >= 1e6) return `$${(value / 1e6).toFixed(1)}M`;
-  if (Math.abs(value) >= 1e3) return `$${Math.round(value / 1e3)}k`;
+  const sign = value < 0 ? "-" : "";
+  const abs = Math.abs(value);
+  if (abs >= 999_950_000) return `${sign}$${(abs / 1e9).toFixed(2)}B`;
+  if (abs >= 999_500) return `${sign}$${(abs / 1e6).toFixed(1)}M`;
+  if (abs >= 1e3) return `${sign}$${Math.round(abs / 1e3)}k`;
   return formatDollars(value);
 }
 
 function receivedCell(value) {
-  const exact = formatDollarsExact(value);
-  return `<td title="${exact}" aria-label="${exact}">${formatDollarsShort(value)}</td>`;
+  return `<td>${exactDollarsHtml(value)}</td>`;
 }
 
 
@@ -574,7 +667,7 @@ function renderReceivedSpark(loc, fiscalYear, yearlyTotals) {
   const trend = trendText(firstYear, first, fiscalYear, last);
   figure.innerHTML =
     `<svg viewBox="0 0 ${width} ${height}" role="img" ` +
-    `aria-label="Total received trend for ${loc.locality}: ` +
+    `aria-label="Total received trend for ${escapeHtml(loc.locality)}: ` +
     `${formatDollarsShort(first)} in FY${firstYear} to ` +
     `${formatDollarsShort(last)} in FY${fiscalYear}, ${trend}.">` +
     `<path class="spark-area" d="${area}"></path>` +
@@ -635,7 +728,7 @@ function renderHistoryChart(loc, years) {
   const baselineY = padTop + plotH;
   let svg =
     `<svg viewBox="0 0 ${width} ${height}" role="img" ` +
-    `aria-label="Chart of dollars received by ${loc.locality}, ` +
+    `aria-label="Chart of dollars received by ${escapeHtml(loc.locality)}, ` +
     `FY${firstYear} to FY${lastYear}. Total ${formatDollarsShort(totals[0])} ` +
     `to ${formatDollarsShort(totals[totals.length - 1])}, ${trend}; ` +
     `lowest total ${formatDollarsShort(minTotal)} in FY${minYear}, ` +
@@ -721,7 +814,11 @@ function renderReceived(loc) {
     const el = document.getElementById(id);
     el.textContent = formatDollarsShort(value);
     el.title = formatDollarsExact(value);
-    el.setAttribute("aria-label", formatDollarsExact(value));
+    el.setAttribute("aria-label", `Exact amount ${formatDollarsExact(value)}`);
+    el.tabIndex = 0;
+    el.classList.add("exact-dollars");
+    el.dataset.exact = formatDollarsExact(value);
+    el.dataset.short = formatDollarsShort(value);
   };
   setReceived("received-total", educationReturn + localOption);
   document.getElementById("received-total-label").textContent =
@@ -760,8 +857,7 @@ function renderHistoryModal(loc) {
     const cell = document.getElementById(id);
     const exact = formatDollarsExact(value);
     cell.textContent = formatDollarsShort(value);
-    cell.title = exact;
-    cell.setAttribute("aria-label", exact);
+    cell.innerHTML = exactDollarsHtml(value);
   };
   setShort("received-five-year-education", sum("education_return"));
   setShort("received-five-year-local", sum("local_option"));
@@ -853,10 +949,10 @@ function renderSchoolModal(loc, entry) {
   const totalStaff = d.total_instructional_positions && d.support_positions
     ? d.total_instructional_positions + d.support_positions
     : null;
-  let html = `<p class="school-division-name">${d.division_name}` +
+  let html = `<p class="school-division-name">${escapeHtml(d.division_name)}` +
     (entry.relationship === "own" ? "" : " (shared division)") +
     ` · FY${d.fiscal_year}</p>`;
-  if (entry.note) html += `<p class="school-note">${entry.note}</p>`;
+  if (entry.note) html += `<p class="school-note">${escapeHtml(entry.note)}</p>`;
   html += `<dl class="school-counters-grid">` +
     counter("Schools", formatCount(d.schools)) +
     counter("Students (average daily membership)", d.adm ? formatCount(d.adm) : null) +
@@ -904,7 +1000,7 @@ function renderSchoolModal(loc, entry) {
       rows.map((row) => {
         const pct = 100 * row.amount / d.total_disbursements;
         return `<tr><td><span class="swatch" style="background:${row.color}"></span>${row.label}</td>` +
-          `<td title="${formatDollarsExact(row.amount)}">${formatDollarsShort(row.amount)}</td>` +
+          `<td>${exactDollarsHtml(row.amount)}</td>` +
           `<td>${pct.toFixed(1)}%</td>` +
           (education
             ? `<td>${formatDollarsShort(education.education_return * pct / 100)}</td>`
@@ -923,7 +1019,7 @@ function renderSchoolModal(loc, entry) {
       `${loc.locality}'s FY${education ? education.fiscal_year : d.fiscal_year} ` +
       `education return in the same proportions the division actually spent.</p>`;
   } else if (d.notes) {
-    html += `<p class="school-note">${d.notes}</p>`;
+    html += `<p class="school-note">${escapeHtml(d.notes)}</p>`;
   }
 
   /* Payroll estimate: positions x average pay, two labeled tiers.
@@ -969,10 +1065,10 @@ function renderSchoolModal(loc, entry) {
       `<th scope="col">Avg pay (source)</th><th scope="col">Est. payroll</th>` +
       `<th scope="col">Share of spending</th></tr></thead><tbody>` +
       rows.map((row) =>
-        `<tr><td>${row.label}</td><td>${formatFte(row.positions)}</td>` +
-        `<td title="${row.note}">${formatDollars(row.pay)} ` +
+        `<tr><td>${escapeHtml(row.label)}</td><td>${formatFte(row.positions)}</td>` +
+        `<td title="${escapeHtml(row.note)}">${formatDollars(row.pay)} ` +
         `<span class="payroll-tier">(${row.tier === "division" ? "division" : "statewide"})</span></td>` +
-        `<td title="${formatDollarsExact(row.payroll)}">${formatDollarsShort(row.payroll)}</td>` +
+        `<td>${exactDollarsHtml(row.payroll)}</td>` +
         `<td>${pct(row.payroll)}%</td></tr>`).join("") +
       (unpriced >= 1
         ? `<tr><td>Other positions (clerical, food service, health, ` +
@@ -1085,13 +1181,13 @@ function renderLocalGovModal(loc, entry) {
   const sourceNote =
     `<p class="school-note">Source: Virginia Auditor of Public ` +
     `Accounts, <a href="https://www.apa.virginia.gov/local-government/reports/comparative-reports/24854" target="_blank" rel="noopener noreferrer">Comparative ` +
-    `Report of Local Government Revenues and Expenditures, FY2025 ` +
+    `Report of Local Government Revenues and Expenditures, FY${entry.fiscal_year} ` +
     `amended report</a> (October 5, 2026; Exhibits A, B, B-2, C, D, ` +
     `E). Dataset: <a href="data/local_government.csv">local_government.csv</a>.</p>`;
   if (entry.status !== "reported") {
     body.innerHTML =
       `<p class="school-division-name">FY${entry.fiscal_year} — unavailable</p>` +
-      `<p>${loc.locality} had not submitted its FY${entry.fiscal_year} ` +
+      `<p>${escapeHtml(loc.locality)} had not submitted its FY${entry.fiscal_year} ` +
       `transmittal data and audited financial report to the Auditor of ` +
       `Public Accounts as of the amended Comparative Report ` +
       `(October 5, 2026), so this layer has no revenue or spending ` +
@@ -1131,7 +1227,7 @@ function renderLocalGovModal(loc, entry) {
     `<th scope="col">Share</th></tr></thead><tbody>` +
     revenueRows.map(([label, amount]) =>
       `<tr><td>${label}</td>` +
-      `<td title="${formatDollarsExact(amount)}">${formatDollarsShort(amount)}</td>` +
+      `<td>${exactDollarsHtml(amount)}</td>` +
       `<td>${(100 * amount / d.revenue_total).toFixed(1)}%</td></tr>`
     ).join("") +
     `</tbody><tfoot><tr><th scope="row">Total revenue</th>` +
@@ -1173,7 +1269,7 @@ function renderLocalGovModal(loc, entry) {
     rows.map((row) => {
       const pct = 100 * row.amount / d.spend_total;
       return `<tr><td><span class="swatch" style="background:${row.color}"></span>${row.label}</td>` +
-        `<td title="${formatDollarsExact(row.amount)}">${formatDollarsShort(row.amount)}</td>` +
+        `<td>${exactDollarsHtml(row.amount)}</td>` +
         `<td>${pct.toFixed(1)}%</td>` +
         (localOption
           ? `<td>${formatDollarsShort(localOption.local_option * pct / 100)}</td>`
@@ -1193,7 +1289,7 @@ function renderLocalGovModal(loc, entry) {
     `the local option is pooled in the locality's general fund with ` +
     `property-tax and other local revenue, so no specific sales-tax ` +
     `dollar can be traced to a specific service. The last column ` +
-    `simply spreads ${loc.locality}'s ` +
+    `simply spreads ${escapeHtml(loc.locality)}'s ` +
     `FY${localOption ? localOption.fiscal_year : d.fiscal_year} local ` +
     `option in the same proportions the locality actually spent.</p>` +
     `<p class="school-note"><strong>Education overlaps the school ` +
@@ -1210,7 +1306,7 @@ function renderLocalGovModal(loc, entry) {
         `debt service includes ${formatDollarsShort(d.debt_education)} ` +
         `for education.` : "") +
     `</p>`;
-  if (d.notes) html += `<p class="school-note">${d.notes}</p>`;
+  if (d.notes) html += `<p class="school-note">${escapeHtml(d.notes)}</p>`;
   html += sourceNote;
   body.innerHTML = html;
 }
@@ -1246,10 +1342,12 @@ function renderTransportation(loc) {
     button.hidden = true;
     return;
   }
-  const [projectCount, syipAllocations] = summary.transportation;
+  const [projectCount, syipAllocations, firstYear, lastYear] =
+    summary.transportation;
+  const plan = `FY${String(firstYear).slice(2)}–${String(lastYear).slice(2)}`;
   counters.textContent = projectCount === 0
-    ? `Transportation plan FY27–32: no projects assigned in the dataset`
-    : `Transportation plan FY27–32: ${formatCount(projectCount)} ` +
+    ? `Transportation plan ${plan}: no projects assigned in the dataset`
+    : `Transportation plan ${plan}: ${formatCount(projectCount)} ` +
       `projects · ${formatDollarsShort(syipAllocations)} programmed`;
   counters.hidden = false;
   button.hidden = false;
@@ -1259,10 +1357,13 @@ function renderTransportationModal(loc, entry) {
   document.getElementById("transportation-modal-title").textContent =
     `${loc.locality} — transportation projects`;
   const body = document.getElementById("transportation-modal-body");
+  const planYears = `FY${entry.syip_first_year}–FY${entry.syip_last_year}`;
+  const planShort = `FY${String(entry.syip_first_year).slice(2)}–` +
+    `${String(entry.syip_last_year).slice(2)}`;
   const sourceNote =
     `<p class="school-note">Source: Virginia Department of ` +
     `Transportation, <a href="https://syip.virginiadot.org/Pages/allProjects.aspx" target="_blank" rel="noopener noreferrer">Six-Year ` +
-    `Improvement Program FY2027–FY2032 approved projects</a>, ` +
+    `Improvement Program ${planYears} approved projects</a>, ` +
     `retrieved December 10, 2026 from the ` +
     `<a href="https://data.virginia.gov/dataset/ste-vdot-syip-apprvd-sum" target="_blank" rel="noopener noreferrer">data.virginia.gov ` +
     `SYIP approved-projects dataset</a> (point summary + line layers ` +
@@ -1271,13 +1372,13 @@ function renderTransportationModal(loc, entry) {
     `<a href="data/transportation_top_projects.csv">transportation_top_projects.csv</a>.</p>`;
   const planNote =
     `<p class="school-note"><strong>A plan, not actuals:</strong> the ` +
-    `SYIP is programmed allocations for FY2027–FY2032, revised every ` +
+    `SYIP is programmed allocations for ${planYears}, revised every ` +
     `year — estimates, schedules, and allocations change, and ` +
     `expenditures to date are the only money already spent. Projects ` +
     `are funded from pooled sources — the Commonwealth Transportation ` +
     `Fund (which includes the 0.9% state sales-tax share), federal ` +
     `funds, regional-authority revenue where applicable, and local ` +
-    `matches — so no project here is “paid by” ${loc.locality}'s ` +
+    `matches — so no project here is “paid by” ${escapeHtml(loc.locality)}'s ` +
     `sales tax, and these totals are not a return on it.</p>` +
     `<p class="school-note">Projects are assigned by the jurisdiction ` +
     `VDOT publishes (town projects count toward their containing ` +
@@ -1287,10 +1388,10 @@ function renderTransportationModal(loc, entry) {
     `undercounted here; canceled projects are excluded.</p>`;
   if (entry.project_count === 0) {
     body.innerHTML =
-      `<p class="school-division-name">SYIP FY2027–FY2032 — no ` +
+      `<p class="school-division-name">SYIP ${planYears} — no ` +
       `assigned projects</p>` +
       `<p>No projects in the retrieved SYIP approved-projects dataset ` +
-      `are assigned to ${loc.locality}. That is not proof no ` +
+      `are assigned to ${escapeHtml(loc.locality)}. That is not proof no ` +
       `transportation work is planned here: district-wide and ` +
       `multi-jurisdictional projects are not assigned to any single ` +
       `locality, and maintenance and locally funded work outside the ` +
@@ -1300,10 +1401,10 @@ function renderTransportationModal(loc, entry) {
   const counter = (label, value) =>
     `<div><dt>${label}</dt><dd>${value}</dd></div>`;
   let html = `<p class="school-division-name">Six-Year Improvement ` +
-    `Program · FY2027–FY2032</p>` +
+    `Program · ${planYears}</p>` +
     `<dl class="school-counters-grid">` +
     counter("Projects assigned", formatCount(entry.project_count)) +
-    counter("Programmed FY27–32",
+    counter(`Programmed ${planShort}`,
       formatDollarsShort(entry.syip_allocations)) +
     counter("Total current estimate",
       formatDollarsShort(entry.total_estimate)) +
@@ -1341,9 +1442,9 @@ function renderTransportationModal(loc, entry) {
         ].filter(Boolean).join(" · ");
         return `<tr><td>${escapeHtml(project.description)}` +
           `<span class="transportation-project-meta">${escapeHtml(meta)}</span></td>` +
-          `<td title="${formatDollarsExact(project.estimate)}">${formatDollarsShort(project.estimate)}</td>` +
-          `<td title="Cumulative ${formatDollarsExact(project.allocations)}; FY27–32 ${formatDollarsExact(project.syip_allocations)}">${formatDollarsShort(project.allocations)}` +
-          `<span class="transportation-project-meta">${formatDollarsShort(project.syip_allocations)} FY27–32</span></td>` +
+          `<td>${exactDollarsHtml(project.estimate)}</td>` +
+          `<td title="Cumulative ${formatDollarsExact(project.allocations)}; ${planShort} ${formatDollarsExact(project.syip_allocations)}">${formatDollarsShort(project.allocations)}` +
+          `<span class="transportation-project-meta">${formatDollarsShort(project.syip_allocations)} ${planShort}</span></td>` +
           `<td>${escapeHtml(project.status)}</td></tr>`;
       }).join("") +
       `</tbody></table></div>` +
@@ -1351,7 +1452,7 @@ function renderTransportationModal(loc, entry) {
       `truncated in the source at 60 characters. UPC is VDOT's ` +
       `project ID; phase/status shorthand includes PE (preliminary ` +
       `engineering), RW (right of way), and CN (construction). ` +
-      `“Allocations” is cumulative; the FY27–32 line under it is the ` +
+      `“Allocations” is cumulative; the ${planShort} line under it is the ` +
       `programmed slice of this six-year plan (SYIP).</p>`;
   }
   html += planNote + sourceNote;
@@ -1421,7 +1522,7 @@ function renderTaxableSalesModal(loc, entry) {
     `</dl>`;
   if (!perResident) {
     html += `<p class="school-note">Per-resident is unavailable: ` +
-      `${loc.locality} had not reported FY2025 population to the ` +
+      `${escapeHtml(loc.locality)} had not reported FY${summary.local_gov ? summary.local_gov[0] : ""} population to the ` +
       `state auditor, and it is not estimated here.</p>`;
   }
   // Trend sparkline, zero baseline; the table below is the text
@@ -1439,7 +1540,7 @@ function renderTaxableSalesModal(loc, entry) {
   const baselineY = height - 30;
   html += `<figure class="history-chart">` +
     `<svg viewBox="0 0 ${width} ${height}" role="img" ` +
-    `aria-label="Chart of reported taxable sales in ${loc.locality}, ` +
+    `aria-label="Chart of reported taxable sales in ${escapeHtml(loc.locality)}, ` +
     `CY${first.calendar_year} to CY${latest.calendar_year}. ` +
     `${formatDollarsShort(first.taxable_sales)} to ` +
     `${formatDollarsShort(latest.taxable_sales)}, ${trend}. ` +
@@ -1477,8 +1578,7 @@ function renderTaxableSalesModal(loc, entry) {
     `<th scope="col">Rank of 133</th></tr></thead><tbody>` +
     years.map((y) =>
       `<tr><th scope="row">CY${y.calendar_year}</th>` +
-      `<td title="${formatDollarsExact(y.taxable_sales)}">` +
-      `${formatDollarsShort(y.taxable_sales)}</td>` +
+      `<td>${exactDollarsHtml(y.taxable_sales)}</td>` +
       `<td>${formatCount(y.dealers)}</td><td>#${y.rank}</td></tr>`
     ).join("") +
     `</tbody></table></div>`;
@@ -1498,8 +1598,7 @@ function renderTaxableSalesModal(loc, entry) {
       categories.map((cat, i) =>
         `<tr><td><span class="swatch" style="background:${SPEND_COLORS[i % SPEND_COLORS.length]}"></span>` +
         `${escapeHtml(cat.category)} (${escapeHtml(cat.naics)})</td>` +
-        `<td title="${formatDollarsExact(cat.amount)}">` +
-        `${formatDollarsShort(cat.amount)}</td>` +
+        `<td>${exactDollarsHtml(cat.amount)}</td>` +
         `<td>${(100 * cat.amount / latest.taxable_sales).toFixed(1)}%</td>` +
         `<td>${formatCount(cat.dealers)}</td></tr>`
       ).join("") +
@@ -1527,7 +1626,7 @@ function renderTaxableSalesModal(loc, entry) {
     `deposit, refund, and bad-check adjustments are not reflected. ` +
     `The annual workbook is a separate computation from the ` +
     `quarterly reports (quarterly sums do not yield the annual ` +
-    `total). Per-resident uses the state auditor's FY2025 ` +
+    `total). Per-resident uses the state auditor's FY${summary.local_gov ? summary.local_gov[0] : ''} ` +
     `population.</p>` +
     `<p class="school-note">Source: Virginia Department of ` +
     `Taxation, <a href="https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-${latest.calendar_year}" target="_blank" rel="noopener noreferrer">Taxable ` +
@@ -1558,7 +1657,7 @@ function flowMoneyExact(value) {
   return `$${text}`;
 }
 
-function topMixRows(entry, labels, total, amount, prefix, topN = 4) {
+function topMixRows(entry, labels, total, amount, prefix, fiscalYear, topN = 4) {
   if (!entry || !total) return null;
   const rows = labels
     .map(([field, label]) => ({ label, amount: entry[field] || 0 }))
@@ -1568,14 +1667,14 @@ function topMixRows(entry, labels, total, amount, prefix, topN = 4) {
   const top = rows.slice(0, topN).map((row) => ({
     label: `${prefix}: ${row.label.toLowerCase()}`,
     amount: amount * row.amount / total,
-    basis: "Illustrative — pooled, spread in actual FY2025 spending proportions",
+    basis: `Illustrative — pooled, spread in actual FY${fiscalYear} spending proportions`,
   }));
   const rest = rows.slice(topN).reduce((sum, row) => sum + row.amount, 0);
   if (rest > 0) {
     top.push({
       label: `${prefix}: all other functions`,
       amount: amount * rest / total,
-      basis: "Illustrative — pooled, spread in actual FY2025 spending proportions",
+      basis: `Illustrative — pooled, spread in actual FY${fiscalYear} spending proportions`,
     });
   }
   return top;
@@ -1596,7 +1695,7 @@ function flowModel(loc) {
   const school = schoolEntry(loc);
   const schoolMix = school && topMixRows(
     school.division, SPEND_LABELS, school.division.total_disbursements,
-    1.0, "Schools");
+    1.0, "Schools", school.division.fiscal_year);
   add("K-12 schools 1.375%", 1.375, "#76b7b2", [
     ...(schoolMix || [{
       label: "School division budget (spending mix unavailable)",
@@ -1626,12 +1725,12 @@ function flowModel(loc) {
   const gov = localGovEntry(loc);
   const govMix = gov && gov.status === "reported" && topMixRows(
     gov, LOCAL_GOV_SPEND_LABELS, gov.spend_total, loc.local_rate,
-    "Local government");
+    "Local government", gov.fiscal_year);
   add(`Local tax ${formatRate(loc.local_rate)}`, loc.local_rate, "#59a14f",
     govMix || [{
       label: `${loc.locality} general fund (spending mix unavailable)`,
       amount: loc.local_rate,
-      basis: "Pooled in the general fund; locality had not reported FY2025 spending to the state auditor",
+      basis: `Pooled in the general fund; locality had not reported FY${gov ? gov.fiscal_year : ""} spending to the state auditor`,
     }]);
 
   if (loc.regional_rate > 0) {
@@ -1763,6 +1862,8 @@ function renderFlow(loc) {
   document.getElementById("flow-modal-title").textContent =
     `Follow $100 in ${loc.locality}`;
   const components = flowModel(loc);
+  const schoolYear = schoolEntry(loc)?.division?.fiscal_year;
+  const govYear = localGovEntry(loc)?.fiscal_year;
   const rows = components.flatMap((component) =>
     component.destinations.map((dest) => ({ component, dest })));
   document.getElementById("flow-modal-body").innerHTML =
@@ -1771,7 +1872,7 @@ function renderFlow(loc) {
     `(${formatRate(loc.combined_rate)}). Here is where each piece goes. ` +
     `Statutory splits are exact; where money lands in a pooled fund, ` +
     `the destination split is <strong>illustrative</strong> — spread in ` +
-    `the fund's actual FY2025 spending proportions, because no ` +
+    `the fund's actual FY${schoolYear || govYear || ''} spending proportions, because no ` +
     `specific dollar can be traced past the pool.</p>` +
     `<div class="flow-scroll" tabindex="0" role="region" ` +
     `aria-label="Follow the money flow diagram">` +
@@ -1796,8 +1897,8 @@ function renderFlow(loc) {
     `<td></td></tr></tfoot></table></div>` +
     `<p class="school-note">School destinations spread the $1.00 ` +
     `education return (part of the 1.375% K-12 share) in the school ` +
-    `division's FY2025 spending proportions; local-government ` +
-    `destinations spread the local 1% in the locality's FY2025 ` +
+    `division's FY${schoolYear || ''} spending proportions; local-government ` +
+    `destinations spread the local 1% in the locality's FY${govYear || ''} ` +
     `spending proportions — its education line is the same division ` +
     `operating dollars reported through the locality, so do not add ` +
     `the layers together. Groceries and essential hygiene are taxed ` +
@@ -1844,7 +1945,14 @@ function renderCompare() {
   const hint = document.getElementById("compare-hint");
   const first = bySlug.get(selectedSlug);
   const second = bySlug.get(compareSlug);
-  document.getElementById("compare-swap").hidden = !second;
+  const swapButton = document.getElementById("compare-swap");
+  swapButton.hidden = !second;
+  if (first && second) {
+    swapButton.setAttribute(
+      "aria-label",
+      `Swap ${first.locality} and ${second.locality}`
+    );
+  }
   document.getElementById("compare-clear-button").hidden = !second;
   if (!first || !second) {
     body.hidden = true;
@@ -1874,7 +1982,7 @@ function renderCompare() {
   const moneyExact = (v) =>
     v === null || v === undefined
       ? "—"
-      : `<span title="${formatDollarsExact(v)}">${formatDollarsShort(v)}</span>`;
+      : exactDollarsHtml(v);
   const count = (v) =>
     v === null || v === undefined ? "—" : formatCount(v);
   const row = (label, a, b, format, deltaFormat = format) =>
@@ -1947,7 +2055,7 @@ function renderCompare() {
       moneyExact, money) +
     row(`${yearCount}-year total received`, received(sumA, 3),
       received(sumB, 3), moneyExact, money) +
-    group("Schools (FY2025 division)") +
+    group(`Schools (FY${schools(sumA, 5) || schools(sumB, 5) || fiscalYear} division)`) +
     row("Schools", schools(sumA, 0), schools(sumB, 0), count) +
     row("Students", schools(sumA, 1), schools(sumB, 1), count) +
     row("Teachers (FTE)", schools(sumA, 2), schools(sumB, 2),
@@ -1960,7 +2068,7 @@ function renderCompare() {
       schools(sumB, 4),
       (v) => (v === null || v === undefined ? "—" : formatDollars(v)),
       formatDollars) +
-    group("Local government (FY2025)") +
+    group(`Local government (FY${(sumA.local_gov || sumB.local_gov || [])[0] || fiscalYear})`) +
     `<tr><th scope="row">Total spending</th><td>${govCell(sumA)}</td>` +
     `<td>${govCell(sumB)}</td>` +
     `<td class="compare-delta">${compareDelta(
@@ -1969,7 +2077,7 @@ function renderCompare() {
       govPerResident(sumB),
       (v) => (v === null || v === undefined ? "—" : formatDollars(v)),
       formatDollars) +
-    group("Transportation (FY2027–FY2032 plan)") +
+    group(`Transportation (FY${transport(sumA, 2) || transport(sumB, 2)}–FY${transport(sumA, 3) || transport(sumB, 3)} plan)`) +
     row("Programmed projects", transport(sumA, 0), transport(sumB, 0),
       count) +
     row("Programmed allocations", transport(sumA, 1),
@@ -2062,6 +2170,9 @@ function swapCompare() {
   document.getElementById("compare-live").textContent =
     `Swapped: now comparing ${bySlug.get(second).locality} with ` +
     `${bySlug.get(first).locality}.`;
+  // renderCompare transiently hid Swap/Clear; keep focus on Swap
+  // instead of dropping it to <body>.
+  document.getElementById("compare-swap").focus({ preventScroll: true });
 }
 
 /* Single selection path for map click/tap, keyboard, search, A-Z index,
@@ -2082,11 +2193,13 @@ function selectLocality(slug,
   }
   if (selectedSlug && pathsBySlug.has(selectedSlug)) {
     pathsBySlug.get(selectedSlug).classList.remove("is-selected");
+    pathsBySlug.get(selectedSlug).setAttribute("aria-pressed", "false");
   }
   selectedSlug = slug;
   const path = pathsBySlug.get(slug);
   if (path) {
     path.classList.add("is-selected");
+    path.setAttribute("aria-pressed", "true");
     // Raise above neighbouring localities only — appending to the
     // locality layer keeps the path below the region-label layer.
     // (Appending to the <svg> here used to move selected paths after
@@ -2117,7 +2230,7 @@ function selectLocality(slug,
   )
     .map(([field, label]) => {
       const name = field === "additional_local_rate" ? additionalLabel(loc) : label;
-      return `<tr><td>${name}</td><td>${formatRate(loc[field])}</td></tr>`;
+      return `<tr><td>${escapeHtml(name)}</td><td>${formatRate(loc[field])}</td></tr>`;
     })
     .join("");
 
@@ -2163,6 +2276,7 @@ function selectLocality(slug,
   updateUrl();
   // Keep an open comparison in sync with the new primary.
   if (comparePanelOpen) renderCompare();
+  syncScrollRegions();
   if (compareSlug) syncCompareMap();
 
   setMapRoving(loc.slug);
@@ -2188,6 +2302,7 @@ function selectLocality(slug,
 function clearSelection() {
   if (selectedSlug && pathsBySlug.has(selectedSlug)) {
     pathsBySlug.get(selectedSlug).classList.remove("is-selected");
+    pathsBySlug.get(selectedSlug).setAttribute("aria-pressed", "false");
   }
   selectedSlug = null;
   compareSlug = null;
@@ -2253,18 +2368,17 @@ function renderIndex() {
   list.innerHTML = localities
     .map(
       (loc) =>
-        `<li><button type="button" data-slug="${loc.slug}">` +
-        `<span class="swatch swatch-${loc.combined_rate.toFixed(1).replace(".", "")}" aria-hidden="true"></span>` +
-        `${loc.locality} <span class="index-rate">${formatRate(loc.combined_rate)}</span>` +
+        `<li><button type="button" data-slug="${escapeHtml(loc.slug)}">` +
+        `<span class="swatch swatch-${RATE_CLASSES[loc.combined_rate.toFixed(1)] ? loc.combined_rate.toFixed(1).replace(".", "") : "unknown"}" aria-hidden="true"></span>` +
+        `${escapeHtml(loc.locality)} <span class="index-rate">${formatRate(loc.combined_rate)}</span>` +
         `</button></li>`
     )
     .join("");
   list.querySelectorAll("button[data-slug]").forEach((button) =>
     button.addEventListener("click", (event) =>
-      // Keyboard activation (detail 0) moves focus to the detail;
-      // a mouse click keeps the reader's place in the index.
-      selectLocality(button.dataset.slug,
-        { focusDetail: event.detail === 0 })
+      // The page scrolls to the detail; focus follows it there
+      // instead of being stranded on the off-screen index button.
+      selectLocality(button.dataset.slug, { focusDetail: true })
     )
   );
 }
@@ -2386,6 +2500,7 @@ function createCombobox({ boxId, inputId, listboxId, toggleId, clearId,
       li.id = `${optionPrefix}-option-${loc.slug}`;
       li.dataset.slug = loc.slug;
       li.setAttribute("aria-selected", "false");
+      li.title = loc.locality;
       li.hidden = true;
       li.innerHTML =
         `<span class="combobox-check" aria-hidden="true"></span>` +
@@ -2410,6 +2525,19 @@ function createCombobox({ boxId, inputId, listboxId, toggleId, clearId,
     requestIdleCallback(buildRows, { timeout: 3000 });
   }
 
+  function scrollActiveIntoList() {
+    const active = filtered[activeIndex] &&
+      rowBySlug.get(filtered[activeIndex].slug).li;
+    if (!active || listbox.hidden) return;
+    // Scroll only the listbox; scrollIntoView also scrolls page
+    // ancestors (the scroll-trap class).
+    const top = active.offsetTop;
+    const bottom = top + active.offsetHeight;
+    if (top < listbox.scrollTop) listbox.scrollTop = top;
+    else if (bottom > listbox.scrollTop + listbox.clientHeight) {
+      listbox.scrollTop = bottom - listbox.clientHeight;
+    }
+  }
   function render(query) {
     buildRows();
     const visible = new Set(filtered.map((loc) => loc.slug));
@@ -2455,9 +2583,7 @@ function createCombobox({ boxId, inputId, listboxId, toggleId, clearId,
         ? `${optionPrefix}-option-${filtered[activeIndex].slug}`
         : ""
     );
-    const active = filtered[activeIndex] &&
-      rowBySlug.get(filtered[activeIndex].slug).li;
-    if (active) active.scrollIntoView({ block: "nearest" });
+    scrollActiveIntoList();
   }
 
   function applyFilter(rawQuery, { preferSelected = false } = {}) {
@@ -2490,7 +2616,7 @@ function createCombobox({ boxId, inputId, listboxId, toggleId, clearId,
     // row instead of a one-row filter of its own name.
     const selectedName = bySlug.get(getSelectedSlug())?.locality;
     const showAllNow = showAll || input.value.trim() === selectedName;
-    // Unhide first so render's scrollIntoView can position the list
+    // Unhide first so render can position the list
     // at the active (selected) row instead of the top.
     listbox.hidden = false;
     applyFilter(showAllNow ? "" : input.value, { preferSelected: showAllNow });
@@ -2532,7 +2658,7 @@ function createCombobox({ boxId, inputId, listboxId, toggleId, clearId,
       "aria-activedescendant",
       `${optionPrefix}-option-${filtered[activeIndex].slug}`
     );
-    active.scrollIntoView({ block: "nearest" });
+    scrollActiveIntoList();
   }
 
   function choose(loc) {
@@ -2562,6 +2688,8 @@ function createCombobox({ boxId, inputId, listboxId, toggleId, clearId,
     isOpen = true;
     input.setAttribute("aria-expanded", "true");
     toggle.setAttribute("aria-expanded", "true");
+    toggle.setAttribute("aria-label", "Hide locality list");
+    toggle.title = "Hide locality list";
   });
   // Chevron is a real toggle button inside the field. mousedown
   // preventDefault keeps focus in the input so focusout/document
@@ -2589,6 +2717,12 @@ function createCombobox({ boxId, inputId, listboxId, toggleId, clearId,
       event.preventDefault();
       if (!isOpen) open();
       else setActive(activeIndex - 1);
+    } else if (event.key === "PageDown" && isOpen) {
+      event.preventDefault();
+      setActive(Math.min(activeIndex + 10, filtered.length - 1));
+    } else if (event.key === "PageUp" && isOpen) {
+      event.preventDefault();
+      setActive(Math.max(activeIndex - 10, 0));
     } else if (event.key === "Home" && isOpen) {
       event.preventDefault();
       setActive(0);
@@ -2606,21 +2740,41 @@ function createCombobox({ boxId, inputId, listboxId, toggleId, clearId,
       // Revert a half-typed filter to the synced selection (or empty).
       input.value = bySlug.get(getSelectedSlug())?.locality ?? "";
       syncClear();
-    } else if (event.key === "Escape" && (getSelectedSlug() || input.value)) {
-      // Closed-list Escape clears the selection, like the × button.
-      event.preventDefault();
-      onClear();
+    } else if (event.key === "Escape") {
+      // Closed-list Escape only reverts unsynced typed text; it
+      // must not silently clear the whole selection/compare.
+      const synced = bySlug.get(getSelectedSlug())?.locality ?? "";
+      if (input.value !== synced) {
+        event.preventDefault();
+        input.value = synced;
+        syncClear();
+      }
     } else if (event.key === "Tab") {
       close();
     }
   });
-  // mousedown (not click) so the choice lands before input blur;
-  // preventDefault keeps focus in the input.
+  // Press on an option, release on the same option to choose;
+  // dragging off cancels (native select behavior). preventDefault
+  // keeps focus in the input so blur can't close first.
+  let pendingOption = null;
+  let pointerInBox = false;
+  box.addEventListener("pointerdown", () => { pointerInBox = true; });
+  window.addEventListener("pointerup", () => {
+    setTimeout(() => { pointerInBox = false; }, 0);
+  });
   listbox.addEventListener("mousedown", (event) => {
     const option = event.target.closest(".combobox-option[data-slug]");
-    if (!option) return;
+    if (!option) return; // scrollbar: let the drag happen
     event.preventDefault();
-    choose(bySlug.get(option.dataset.slug));
+    pendingOption = option;
+  });
+  listbox.addEventListener("mouseup", (event) => {
+    const option = event.target.closest(".combobox-option[data-slug]");
+    const pending = pendingOption;
+    pendingOption = null;
+    if (pending && option === pending) {
+      choose(bySlug.get(option.dataset.slug));
+    }
   });
   listbox.addEventListener("mousemove", (event) => {
     const option = event.target.closest(".combobox-option[data-slug]");
@@ -2632,6 +2786,9 @@ function createCombobox({ boxId, inputId, listboxId, toggleId, clearId,
     if (isOpen && !box.contains(event.target)) close();
   });
   box.addEventListener("focusout", (event) => {
+    // Scrollbar drag moves focus to <body> (relatedTarget null)
+    // while the pointer is still in the box; don't close under it.
+    if (pointerInBox && !event.relatedTarget) return;
     if (!box.contains(event.relatedTarget)) close();
   });
   return { close, syncClear };
@@ -2734,10 +2891,28 @@ async function init() {
     return;
   }
 
-  localities = materializeAll(ratesPayload.localities);
-  bySlug = new Map(localities.map((loc) => [loc.slug, loc]));
-  summaryTable = summaryPayload?.localities
-    ? indexTable(summaryPayload.localities) : null;
+  try {
+    if (!isTable(ratesPayload.localities) ||
+        !isTable(pathsPayload) || !pathsPayload.rows.length) {
+      throw new Error("unexpected data shape");
+    }
+    localities = materializeAll(ratesPayload.localities);
+    bySlug = new Map(localities.map((loc) => [loc.slug, loc]));
+    summaryTable = summaryPayload?.localities &&
+        isTable(summaryPayload.localities)
+      ? indexTable(summaryPayload.localities) : null;
+  } catch (error) {
+    status.setAttribute("role", "alert");
+    status.textContent =
+      "Map data loaded but could not be read (the site may be " +
+      "mid-update). Reload to try again.";
+    const retry = document.createElement("button");
+    retry.type = "button";
+    retry.textContent = "Reload";
+    retry.addEventListener("click", () => location.reload());
+    status.append(" ", retry);
+    return;
+  }
 
   // Fiscal cards are below the fold with guard-tested static
   // fallback figures; refresh them when the browser is idle.
@@ -2746,12 +2921,25 @@ async function init() {
   } else {
     setTimeout(renderFiscalHistory, 1000);
   }
-  renderLegend();
-  renderMap(pathsPayload);
-  renderIndex();
-
-  initCombobox();
-  initCompare();
+  try {
+    renderLegend();
+    renderMap(pathsPayload);
+    renderIndex();
+    initCombobox();
+    initCompare();
+    syncScrollRegions();
+  } catch (error) {
+    status.setAttribute("role", "alert");
+    status.textContent =
+      "The map failed to render. Reload to try again; the A–Z " +
+      "index and definitions below still work.";
+    const retry = document.createElement("button");
+    retry.type = "button";
+    retry.textContent = "Reload";
+    retry.addEventListener("click", () => location.reload());
+    status.append(" ", retry);
+    return;
+  }
 
   const search = document.getElementById("locality-search");
   search.addEventListener("change", () => {
@@ -2847,10 +3035,21 @@ async function init() {
       return;
     }
     if (!drag) return;
-    if (Math.abs(event.clientX - drag.x) + Math.abs(event.clientY - drag.y) > 4) {
+    const totalDx = event.clientX - drag.x;
+    const totalDy = event.clientY - drag.y;
+    if (Math.abs(totalDx) + Math.abs(totalDy) > 4) {
       drag.moved = true;
     }
-    if (drag.type === "touch") return; // one finger: page scroll / tap only
+    if (drag.type === "touch") {
+      // touch-action: pan-y gives vertical gestures to page scroll
+      // (pointercancel follows) and delivers horizontal ones here:
+      // a clearly-horizontal one-finger drag pans the map.
+      if (!drag.touchPan && Math.abs(totalDx) > 12 &&
+          Math.abs(totalDx) > Math.abs(totalDy) * 1.5) {
+        drag.touchPan = true;
+      }
+      if (!drag.touchPan) return;
+    }
     const dx = ((event.clientX - drag.x) / rect.width) * drag.view.w;
     const dy = ((event.clientY - drag.y) / rect.height) * drag.view.h;
     view = { ...drag.view, x: drag.view.x - dx, y: drag.view.y - dy };
@@ -2945,6 +3144,22 @@ function openAccordionFor(target) {
     if (target) openAccordionFor(target);
   }
   window.addEventListener("hashchange", openFromHash);
+  // Find-in-page into a closed accordion / content-visibility
+  // panel: open it and force rendering so the match can scroll.
+  document.addEventListener("beforematch", (event) => {
+    openAccordionFor(event.target);
+    event.target.closest?.(".panel")?.classList.add("cv-visible");
+  });
+  document.querySelectorAll(".skip-link").forEach((link) => {
+    link.addEventListener("click", () => {
+      const target = document.querySelector(link.getAttribute("href"));
+      if (!target) return;
+      openAccordionFor(target);
+      const heading = target.querySelector("h2, h3") || target;
+      if (!heading.hasAttribute("tabindex")) heading.tabIndex = -1;
+      heading.focus({ preventScroll: true });
+    });
+  });
   openFromHash();
   // Print with everything expanded, then restore the reader's state.
   let printState = null;
@@ -2968,14 +3183,30 @@ function setPageScrollLocked(locked) {
   document.documentElement.classList.toggle("modal-open", locked);
   document.body.classList.toggle("modal-open", locked);
 }
+const inertedElements = new Map();
+function setBackgroundInert(backdrop, inert) {
+  for (const el of document.body.children) {
+    if (el === backdrop || el.contains(backdrop)) continue;
+    if (inert) {
+      if (!inertedElements.has(el)) inertedElements.set(el, el.inert);
+      el.inert = true;
+    } else if (inertedElements.has(el)) {
+      el.inert = inertedElements.get(el);
+      inertedElements.delete(el);
+    }
+  }
+}
 function wireModal(backdrop, closeButton) {
   let opener = null;
-  function close() {
+  function close({ restoreFocus = true } = {}) {
     if (backdrop.hidden) return;
     backdrop.hidden = true;
     openModalCount = Math.max(0, openModalCount - 1);
-    if (openModalCount === 0) setPageScrollLocked(false);
-    if (opener) opener.focus();
+    if (openModalCount === 0) {
+      setPageScrollLocked(false);
+      setBackgroundInert(backdrop, false);
+    }
+    if (restoreFocus && opener) opener.focus();
     opener = null;
   }
   function open(button) {
@@ -2985,12 +3216,24 @@ function wireModal(backdrop, closeButton) {
       backdrop.hidden = false;
       openModalCount += 1;
       setPageScrollLocked(true);
+      setBackgroundInert(backdrop, true);
     }
     closeButton.focus();
+    // content-visibility layout settles after first paint;
+    // re-sync once it has, or overflowing scrollers lose tabindex.
+    requestAnimationFrame(() => syncScrollRegions(backdrop));
+    setTimeout(() => syncScrollRegions(backdrop), 300);
   }
-  closeButton.addEventListener("click", close);
-  backdrop.addEventListener("click", (event) => {
-    if (event.target === backdrop) close();
+  closeButton.addEventListener("click", () => close());
+  // Close only when press AND release land on the backdrop, so
+  // drag-selecting modal text out to the backdrop doesn't close.
+  let backdropPress = false;
+  backdrop.addEventListener("pointerdown", (event) => {
+    backdropPress = event.target === backdrop;
+  });
+  backdrop.addEventListener("pointerup", (event) => {
+    if (backdropPress && event.target === backdrop) close();
+    backdropPress = false;
   });
   document.addEventListener("keydown", (event) => {
     if (backdrop.hidden) return;
@@ -2998,16 +3241,24 @@ function wireModal(backdrop, closeButton) {
     if (event.key !== "Tab") return;
     const focusable = Array.from(
       backdrop.querySelectorAll(
-        'button, a[href], summary, [tabindex]:not([tabindex="-1"])'
+        'button:not([disabled]), a[href], summary, ' +
+        'input:not([disabled]), select:not([disabled]), ' +
+        'textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
       )
-    ).filter((el) => el.getClientRects().length > 0);
-    if (!focusable.length) return;
+    ).filter((el) => {
+      if (el.disabled || el.getClientRects().length === 0) return false;
+      const closed = el.closest("details:not([open])");
+      return !closed || el.tagName === "SUMMARY";
+    });
+    if (!focusable.length) { event.preventDefault(); return; }
     const first = focusable[0];
     const last = focusable[focusable.length - 1];
-    if (event.shiftKey && document.activeElement === first) {
+    const activeAt = focusable.indexOf(document.activeElement);
+    if (event.shiftKey && activeAt <= 0) {
       event.preventDefault();
       last.focus();
-    } else if (!event.shiftKey && document.activeElement === last) {
+    } else if (!event.shiftKey && (activeAt === -1 ||
+        activeAt === focusable.length - 1)) {
       event.preventDefault();
       first.focus();
     }
@@ -3068,8 +3319,21 @@ function initLazyModal({ key, buttonId, backdropId, closeId, titleId,
       return;
     }
     body.innerHTML = initialHtml;
-    render(loc);
+    try {
+      render(loc);
+    } catch {
+      body.removeAttribute("aria-busy");
+      body.innerHTML =
+        `<p role="alert">This data loaded but could not be ` +
+        `displayed (the site may be mid-update).</p>` +
+        `<p><button type="button" class="modal-retry">Retry</button></p>`;
+      body.querySelector(".modal-retry")
+        .addEventListener("click", prepare);
+      return;
+    }
     body.removeAttribute("aria-busy");
+    requestAnimationFrame(() => syncScrollRegions(backdrop));
+    setTimeout(() => syncScrollRegions(backdrop), 300);
     annotateExternalLinks(backdrop);
     modalBodyCache.set(cacheKey, { title: title.textContent, html: body.innerHTML });
   }
@@ -3209,12 +3473,14 @@ initLazyModal({
   );
   fullLink.addEventListener("click", (event) => {
     event.preventDefault();
-    modal.close();
+    modal.close({ restoreFocus: false });
     // Auto-open the accordion section(s) the explanation came from.
     openAccordionFor(document.getElementById("definitions-components"));
     if (lastKey === "state") {
       openAccordionFor(document.getElementById("definitions-state-split"));
     }
+    const heading = document.getElementById("definitions-title");
+    heading.focus({ preventScroll: true });
     document
       .getElementById("definitions")
       .scrollIntoView({ behavior: scrollBehavior(), block: "start" });
