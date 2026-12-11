@@ -29,7 +29,7 @@ LOAD_BUDGET_GZIP_BYTES = 118 * 1024
 
 # Everything fetched for first paint / map render. The full layer
 # datasets (schools, local government, transportation, taxable
-# sales, distributions) and fiscal history are deliberately absent:
+# sales, distributions, General Fund) and fiscal history are absent:
 # they load on dialog open / idle (see assets/app.js LAYERS).
 LOAD_SET = [
     "index.html",
@@ -47,6 +47,7 @@ LAZY_DATASETS = [
     "data/transportation_projects.json",
     "data/taxable_sales.json",
     "data/fiscal_history.json",
+    "data/general_fund.json",
 ]
 
 

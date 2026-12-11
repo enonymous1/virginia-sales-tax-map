@@ -4,6 +4,36 @@ All notable changes to this project are documented here. The format is
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 this project adheres to [Semantic Versioning](https://semver.org/).
 
+## Unreleased
+
+### Added
+
+- State General Fund actuals layer: a dialog from the 2.025%
+  state card with audited FY2025 expenditures by function
+  ($34,099,267,000, Department of Accounts ACFR; Education 43.7%,
+  Individual and Family Services 31.1%) and preliminary
+  cash-basis service areas ($34,025,179,000, Comptroller RD451;
+  K-12 $10.82B, Medicaid $7.69B, higher education $3.90B,
+  corrections $2.00B), share bars against each table's stated
+  denominator, and an illustrative pro-rata spread of the
+  $3,248,514,350.38 sales-tax slice (about 9.5% of audited
+  spending) — pooled, never traced to a program. Caveats in the
+  dialog: income tax ($21.89B) dominates the pool, transfers
+  in/out, pass-through distributions to localities (about
+  $16.62B), and the $977.8M rebate committed at June 30, 2025
+  for FY2026 issue (excluded from denominators). Canonical
+  `data/general_fund.csv`, generated lazy-loaded JSON, validator
+  and guard tests (sums/shares/slice), and the monthly
+  data-refresh watcher now existence-probes the next ACFR page.
+
+### Changed
+
+- The state card previously quoted adopted FY2025 General Fund
+  operating spending of about $31.8B; that adopted-budget
+  operating figure is not audited total expenditures (different
+  basis and scope) and is replaced by the audited $34.10B actual,
+  with the reconciliation stated in place.
+
 ## 1.1.0 - 2026-12-11
 
 ### Removed

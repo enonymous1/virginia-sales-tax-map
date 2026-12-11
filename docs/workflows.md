@@ -94,7 +94,8 @@ against the annual context-layer sources — the
 VDOT SYIP ArcGIS FeatureServer behind data.virginia.gov dataset
 `ste-vdot-syip-apprvd-sum` (transportation), and the Virginia Open
 Data Portal CKAN catalog (Virginia Tax taxable sales by locality),
-plus next-year existence probes for the BLS OEWS wage table and
+plus next-year existence probes for the Department of Accounts
+ACFR index page (state General Fund), the BLS OEWS wage table, and
 the Census cartographic boundary file (NCES CCD and VDOE
 nutrition eligibility ride the schools checklist) — and compares
 each with
@@ -103,7 +104,8 @@ green run with a step summary. A newer school year, a different
 Comparative Report id (new fiscal year or further amended report),
 a SYIP re-publication (last-edit date, project count, or program
 year moved), or a newer annual taxable-sales workbook (quarterly-only
-years are informational) opens or updates one tracking issue (stable title,
+years are informational), or a newly published ACFR opens
+or updates one tracking issue (stable title,
 searched first via the `gh` CLI preinstalled on GitHub-hosted
 runners — no extra action needed) listing what moved plus the
 per-source refresh checklist. Parse/fetch failures take the same

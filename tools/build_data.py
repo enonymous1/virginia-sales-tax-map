@@ -33,6 +33,11 @@ from fiscal_data import (  # noqa: E402
     render_fiscal_json,
     render_locality_json,
 )
+from general_fund_data import (  # noqa: E402
+    GENERAL_FUND_JSON_PATH,
+    load_general_fund_rows,
+    render_general_fund_json,
+)
 from local_gov_data import (  # noqa: E402
     LOCAL_GOV_JSON_PATH,
     load_local_gov_rows,
@@ -139,6 +144,11 @@ def main(argv: list[str] | None = None) -> int:
             LOCALITY_JSON_PATH,
             render_locality_json(locality_rows),
             "data/locality_distributions.csv",
+        ),
+        (
+            GENERAL_FUND_JSON_PATH,
+            render_general_fund_json(load_general_fund_rows()),
+            "data/general_fund.csv",
         ),
         (
             LOCAL_GOV_JSON_PATH,

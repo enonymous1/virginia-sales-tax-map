@@ -12,7 +12,18 @@
     "source_url": "https://www2.census.gov/geo/tiger/GENZ2025/shp/cb_2025_us_county_500k.zip",
     "year": 2025
   },
-  "description": "Recorded source vintages for the annual context layers (schools, local government, transportation, taxable sales) plus BLS OEWS payroll wages and Census boundaries. tools/check_data_updates.py compares each live source against this file monthly and opens one tracking issue when a newer year, amended report, or dataset edit appears. Update this file in the same commit that refreshes a layer's CSVs; tools/validate_data.py checks it against the datasets. The watcher never edits data.",
+  "description": "Recorded source vintages for the annual context layers (schools, local government, transportation, taxable sales, state General Fund) plus BLS OEWS payroll wages and Census boundaries. tools/check_data_updates.py compares each live source against this file monthly and opens one tracking issue when a newer year, amended report, or dataset edit appears. Update this file in the same commit that refreshes a layer's CSVs; tools/validate_data.py checks it against the datasets. The watcher never edits data.",
+  "general_fund": {
+    "acfr_page_url": "https://www.doa.virginia.gov/reports/ACFReport/2025-ACFReport.shtml",
+    "acfr_url": "https://www.doa.virginia.gov/reports/ACFReport/2025/G_Major_Governmental_Funds.pdf",
+    "audited_total": 34099267000,
+    "cash_total": 34025179000,
+    "dataset": "data/general_fund.csv",
+    "fiscal_year": 2025,
+    "rd451_url": "https://rga.lis.virginia.gov/Published/2025/RD451/PDF",
+    "retrieved_at": "2026-12-11",
+    "source": "Virginia Department of Accounts FY2025 Annual Comprehensive Financial Report (audited functions) + Comptroller General Fund Preliminary (Unaudited) Annual Report FY2025 RD451 (cash-basis service areas)"
+  },
   "local_government": {
     "amended_date": "2026-10-05",
     "dataset": "data/local_government.csv",

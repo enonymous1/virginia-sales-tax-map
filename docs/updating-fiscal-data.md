@@ -55,7 +55,8 @@ lands. For rates, see [updating-rates.md](updating-rates.md).
    `test_fiscal_fallback_matches_csv_and_json` asserts
    fallback == CSV == JSON.
 5. Refresh the spending-details expandables for the new fiscal year:
-   House Appropriations / DPB budget (General Fund pool), budget
+   DOA ACFR + Comptroller preliminary report (General Fund pool;
+   see updating-data.md), budget
    Item 125 (SOQ), VDOT Commonwealth Transportation Fund budget,
    NVTA and HRTAC annual reports to the Joint Commission on
    Transportation Accountability, CVTA audited financials. Keep the

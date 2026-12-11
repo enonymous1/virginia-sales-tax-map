@@ -173,7 +173,7 @@ def _encode_keyed(mapping: dict) -> dict:
 def _plain(value):
     """Round floats in a non-tabular payload member, shape intact.
 
-    Only localities/fiscal_years (and nested lists inside their
+    Only the TABLE_KEYS tables (and nested lists inside their
     rows) become tables; metadata like payroll_wages keeps its
     plain object shape for the dialog code that reads it.
     """
@@ -184,23 +184,31 @@ def _plain(value):
     return _round(value)
 
 
-def encode_payload(payload: dict) -> dict:
+TABLE_KEYS = (
+    "localities", "fiscal_years", "functions", "service_areas", "context",
+)
+
+
+def encode_payload(payload: dict, format_note: str = FORMAT_NOTE) -> dict:
     """Encode a render_* payload's tabular members columnarly."""
     encoded = {}
     for key, value in payload.items():
         if key == "localities" and isinstance(value, dict):
             encoded[key] = _encode_keyed(value)
-        elif key in ("localities", "fiscal_years") and isinstance(value, list):
+        elif key in TABLE_KEYS and isinstance(value, list):
             encoded[key] = encode_table(value)
         else:
             encoded[key] = _plain(value)
-    encoded["format"] = FORMAT_NOTE
+    encoded["format"] = format_note
     return encoded
 
 
-def render_web_json(payload: dict) -> str:
+def render_web_json(
+    payload: dict, format_note: str = FORMAT_NOTE
+) -> str:
     """Minified columnar JSON for a generated website dataset."""
-    return json.dumps(encode_payload(payload), separators=(",", ":")) + "\n"
+    encoded = encode_payload(payload, format_note)
+    return json.dumps(encoded, separators=(",", ":")) + "\n"
 
 
 def _is_table(value) -> bool:
@@ -248,7 +256,7 @@ def decode_payload(payload: dict) -> dict:
     for key, value in payload.items():
         if key == "format":
             continue
-        if key in ("localities", "fiscal_years") and _is_table(value):
+        if key in TABLE_KEYS and _is_table(value):
             rows = decode_table(value)
             if value.get("keyed_by"):
                 keyed = {}

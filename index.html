@@ -36,7 +36,7 @@
     } catch (e) { /* storage unavailable: Auto still applies */ }
   })();
 </script>
-<link rel="stylesheet" href="assets/style.css?v=20261211g">
+<link rel="stylesheet" href="assets/style.css?v=20261211h">
 <!-- Map-critical data starts downloading with the page instead of
      after app.js parses; full layer datasets stay lazy (dialogs). -->
 <link rel="preload" href="data/rates.json" as="fetch" crossorigin="anonymous">
@@ -545,18 +545,23 @@
             <p><em>Traceability: pooled — the shallowest.</em> This
             ≈$3.25B joins income tax and other revenue in the state
             General Fund; no specific sales-tax dollar can be traced to
-            a specific program. For scale, adopted General Fund
-            operating spending was about $31.8B in FY2025, so this share
-            is roughly a tenth of the pool. The pool mainly funds
-            health and human resources (including Medicaid), K-12 and
-            higher education, and public safety, as appropriated by the
-            General Assembly — see the House Appropriations
-            <a href="https://budget.lis.virginia.gov/sessionreport/2024/2/2434/" target="_blank" rel="noopener noreferrer">biennial
-            budget overview</a> and the Department of Planning and
-            Budget’s
-            <a href="https://reports.dpb.virginia.gov/pdoc2025" target="_blank" rel="noopener noreferrer">executive
-            budget document</a>. Those are appropriations (spending
-            authority), not a tracing of this tax.</p>
+            a specific program. For scale, audited General Fund
+            expenditures were <strong>$34.10B in FY2025</strong>
+            (Department of Accounts
+            <a href="https://www.doa.virginia.gov/reports/ACFReport/2025-ACFReport.shtml" target="_blank" rel="noopener noreferrer">Annual
+            Comprehensive Financial Report</a>), so this share is
+            about <strong>9.5%</strong> of what the pool spent —
+            a scale ratio, not a funding share. Education was
+            43.7% of audited spending and Individual &amp; Family
+            Services (including Medicaid) 31.1%. This replaces the
+            adopted-budget operating figure of about $31.8B
+            previously quoted here: adopted operating spending is
+            not audited total expenditures, and the two are not
+            the same basis or scope.</p>
+            <p><button type="button" class="gf-open"
+              data-general-fund-open aria-haspopup="dialog">State
+              General Fund FY2025 — functions &amp; service
+              areas</button></p>
           </details></div>
         <div><strong>1.375%</strong>
           <span class="fy-amount" data-fiscal-amount="k12_total">≈ $2.15B <small>FY2025 actual</small></span>
@@ -775,6 +780,17 @@
         <a href="data/taxable_sales.csv">taxable_sales.csv</a> ·
         <a href="data/taxable_sales_top_categories.csv">taxable_sales_top_categories.csv</a> ·
         <a href="data/taxable_sales.json">taxable_sales.json</a>.</li>
+      <li>State General Fund: Virginia Department of Accounts,
+        <a href="https://www.doa.virginia.gov/reports/ACFReport/2025-ACFReport.shtml" target="_blank" rel="noopener noreferrer">FY2025
+        Annual Comprehensive Financial Report</a> (audited
+        expenditures by function, $34.10B) and the Comptroller’s
+        <a href="https://rga.lis.virginia.gov/Published/2025/RD451/PDF" target="_blank" rel="noopener noreferrer">General
+        Fund Preliminary (Unaudited) Annual Report FY2025
+        (RD451)</a> (cash-basis service areas, $34.03B). The fund
+        is pooled; the dialog’s pro-rata slice is illustrative
+        only. Dataset:
+        <a href="data/general_fund.csv">general_fund.csv</a> ·
+        <a href="data/general_fund.json">general_fund.json</a>.</li>
       <li>Boundaries: U.S. Census Bureau, Cartographic Boundary Files 2025
         (<code>cb_2025_us_county_500k</code>), Virginia county-equivalents,
         simplified for web display. Census TIGER/Line products are not
@@ -902,6 +918,18 @@
   </div>
 </div>
 
+<div class="modal-backdrop" id="general-fund-modal-backdrop" hidden>
+  <div class="modal modal-school" role="dialog" aria-modal="true"
+       aria-labelledby="general-fund-modal-title">
+    <div class="modal-header">
+      <h2 id="general-fund-modal-title">State General Fund FY2025</h2>
+      <button type="button" class="modal-close" id="general-fund-modal-close"
+              aria-label="Close state General Fund">×</button>
+    </div>
+    <div id="general-fund-modal-body"></div>
+  </div>
+</div>
+
 <div class="modal-backdrop" id="flow-modal-backdrop" hidden>
   <div class="modal modal-flow" role="dialog" aria-modal="true"
        aria-labelledby="flow-modal-title">
@@ -914,6 +942,6 @@
   </div>
 </div>
 
-<script src="assets/app.js?v=20261211g" defer></script>
+<script src="assets/app.js?v=20261211h" defer></script>
 </body>
 </html>

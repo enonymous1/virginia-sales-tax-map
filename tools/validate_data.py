@@ -34,6 +34,10 @@ Checks (also covered by tests/test_data.py):
     residual), top categories are capped at eight per locality in
     amount order summing to no more than the locality total, and
     taxable_sales.json is in sync
+  * general_fund.csv audited function rows sum to the ACFR total,
+    preliminary cash service-area rows sum to the RD451 total, the
+    sales-tax slice matches fiscal_history.csv, and
+    general_fund.json is in sync
   * detail_summary.json (compact detail-card counters) is in sync
     with the canonical layer CSVs
   * map_paths.json (precomputed SVG paths) is in sync with the
@@ -64,6 +68,25 @@ from fiscal_data import (  # noqa: E402
     load_locality_rows,
     render_fiscal_json,
     render_locality_json,
+)
+from general_fund_data import (  # noqa: E402
+    ACFR_PAGE_URL,
+    ACFR_URL,
+    AUDITED_TOTAL,
+    CASH_TOTAL,
+    FUNCTION_COUNT,
+    GENERAL_FUND_JSON_PATH,
+    RD451_URL,
+    SALES_TAX_SLICE,
+    SERVICE_AREA_COUNT,
+    load_general_fund_rows,
+    render_general_fund_json,
+)
+from general_fund_data import (  # noqa: E402
+    FISCAL_YEAR as GENERAL_FUND_YEAR,
+)
+from general_fund_data import (  # noqa: E402
+    RETRIEVED_AT as GENERAL_FUND_RETRIEVED_AT,
 )
 from local_gov_data import (  # noqa: E402
     EXPECTED_NOT_REPORTED,
@@ -186,6 +209,7 @@ def validate() -> list[str]:
     errors.extend(_validate_schools(rows))
     errors.extend(_validate_transportation(rows))
     errors.extend(_validate_taxable_sales(rows))
+    errors.extend(_validate_general_fund())
     summary = render_detail_summary_json(
         load_locality_rows(),
         load_division_rows(),
@@ -274,6 +298,19 @@ def _validate_source_metadata() -> list[str]:
         errors.append(
             "source_metadata boundaries year/url != recorded 2025 file"
         )
+    general_fund = metadata.get("general_fund", {})
+    if (
+        general_fund.get("fiscal_year") != GENERAL_FUND_YEAR
+        or general_fund.get("audited_total") != AUDITED_TOTAL
+        or general_fund.get("cash_total") != CASH_TOTAL
+        or general_fund.get("acfr_page_url") != ACFR_PAGE_URL
+        or general_fund.get("acfr_url") != ACFR_URL
+        or general_fund.get("rd451_url") != RD451_URL
+        or general_fund.get("retrieved_at") != GENERAL_FUND_RETRIEVED_AT
+    ):
+        errors.append(
+            "source_metadata general_fund != general_fund_data constants"
+        )
     schools_meta = metadata.get("schools", {})
     if not schools_meta.get("nces_ccd_year") or not schools_meta.get(
         "nutrition_eligibility_date"
@@ -281,6 +318,95 @@ def _validate_source_metadata() -> list[str]:
         errors.append(
             "source_metadata schools missing NCES/nutrition sub-vintages"
         )
+    return errors
+
+
+def _validate_general_fund() -> list[str]:
+    errors: list[str] = []
+    rows = load_general_fund_rows()
+    if (
+        not GENERAL_FUND_JSON_PATH.exists()
+        or GENERAL_FUND_JSON_PATH.read_text(encoding="utf-8")
+        != render_general_fund_json(rows)
+    ):
+        errors.append(
+            "data/general_fund.json is stale; "
+            "run python3 tools/build_data.py"
+        )
+    if {row["fiscal_year"] for row in rows} != {GENERAL_FUND_YEAR}:
+        errors.append("general_fund.csv fiscal years != recorded year")
+    functions = [r for r in rows if r["level"] == "function"]
+    service = [r for r in rows if r["level"] == "service_area"]
+    context = {
+        r["service_area"]: r for r in rows if r["level"] == "context"
+    }
+    if len(functions) != FUNCTION_COUNT:
+        errors.append(f"general_fund.csv has {len(functions)} function rows")
+    if sum(r["amount"] for r in functions) != AUDITED_TOTAL:
+        errors.append("general_fund.csv functions do not sum to ACFR total")
+    if len(service) != SERVICE_AREA_COUNT:
+        errors.append(
+            f"general_fund.csv has {len(service)} service-area rows"
+        )
+    if sum(r["amount"] for r in service) != CASH_TOTAL:
+        errors.append(
+            "general_fund.csv service areas do not sum to RD451 total"
+        )
+    # Service areas reconcile to RD451's published function totals.
+    by_function: dict[str, int] = {}
+    for row in service:
+        by_function[row["function"]] = (
+            by_function.get(row["function"], 0) + row["amount"]
+        )
+    expected = {
+        "Education": 14_903_673_000,
+        "Individual and Family Services": 10_722_627_000,
+        "Administration of Justice": 3_876_512_000,
+        "General Government": 2_744_034_000,
+        "Resources and Economic Development": 1_066_196_000,
+        "Other": 712_137_000,
+    }
+    if by_function != expected:
+        errors.append(
+            f"general_fund.csv service-area function totals "
+            f"{by_function} != RD451 {expected}"
+        )
+    for row in functions:
+        if row["basis"] != "audited modified accrual":
+            errors.append(f"function {row['function']} basis is not audited")
+        if row["source_url"] != ACFR_URL:
+            errors.append(f"function {row['function']} source is not ACFR")
+    for row in service:
+        if row["basis"] != "preliminary unaudited cash":
+            errors.append(
+                f"service area {row['service_area']} basis is not cash"
+            )
+        if row["source_url"] != RD451_URL:
+            errors.append(
+                f"service area {row['service_area']} source is not RD451"
+            )
+    slice_row = context.get(
+        "Sales-tax General Fund slice (2.025% unrestricted)"
+    )
+    fiscal = load_fiscal_rows()
+    latest = fiscal[-1]
+    if latest["fiscal_year"] != GENERAL_FUND_YEAR:
+        errors.append("fiscal_history latest year != general_fund year")
+    if not slice_row or slice_row["amount"] != SALES_TAX_SLICE:
+        errors.append("general_fund.csv sales-tax slice != recorded slice")
+    elif slice_row["amount"] != float(latest["general_fund_unrestricted"]):
+        errors.append(
+            "general_fund.csv sales-tax slice != fiscal_history.csv "
+            "general_fund_unrestricted"
+        )
+    share = SALES_TAX_SLICE / AUDITED_TOTAL
+    if not 0.095 < share < 0.096:
+        errors.append(f"sales-tax slice share {share} is not about 9.5%")
+    rebate = context.get(
+        "Individual income tax rebate (committed, issued FY2026)"
+    )
+    if not rebate or rebate["amount"] != 977_843_000:
+        errors.append("general_fund.csv rebate context != $977,843,000")
     return errors
 
 
@@ -654,7 +780,9 @@ def main() -> int:
         "transportation aggregates resolve 133 localities and sum to "
         "the mapped SYIP universe, top projects capped and ordered; "
         "taxable sales resolve 133 localities per CY2022-CY2025, "
-        "ranks and state totals check, top categories capped."
+        "ranks and state totals check, top categories capped; "
+        "General Fund functions/service areas sum to the ACFR/RD451 "
+        "totals and the sales-tax slice matches fiscal history."
     )
     return 0
 

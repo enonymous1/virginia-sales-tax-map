@@ -233,6 +233,7 @@ let payrollWages = null; // BLS OEWS statewide wage tiers for payroll panel
 let localGovTable = null;
 let transportationTable = null;
 let taxableSalesTable = null;
+let generalFundData = null; // statewide, not per-locality
 let activeRegion = "all";
 // Assigned by initCombobox once data loads; selectLocality calls it so
 // choosing from the map/index/deep link also closes the dropdown.
@@ -319,6 +320,19 @@ const LAYERS = {
     url: "data/taxable_sales.json",
     apply(payload) { taxableSalesTable = indexTable(payload.localities); },
   },
+  generalFund: {
+    url: "data/general_fund.json",
+    // Statewide tables, not slug-keyed localities.
+    tables: ["functions", "service_areas", "context"],
+    apply(payload) {
+      generalFundData = {
+        ...payload,
+        functions: materializeAll(payload.functions),
+        service_areas: materializeAll(payload.service_areas),
+        context: materializeAll(payload.context),
+      };
+    },
+  },
 };
 const layerPromises = {};
 function loadLayer(name) {
@@ -330,8 +344,9 @@ function loadLayer(name) {
         return response.json();
       })
       .then((payload) => {
-        if (!isTable(payload.localities)) {
-          throw new Error(`${layer.url}: no localities table`);
+        const tables = layer.tables || ["localities"];
+        if (!tables.every((name) => isTable(payload[name]))) {
+          throw new Error(`${layer.url}: missing ${tables.join("/")} table`);
         }
         layer.apply(payload);
       })
@@ -347,6 +362,7 @@ function loadSchools() { return loadLayer("schools"); }
 function loadLocalGov() { return loadLayer("localGov"); }
 function loadTransportation() { return loadLayer("transportation"); }
 function loadTaxableSales() { return loadLayer("taxableSales"); }
+function loadGeneralFund() { return loadLayer("generalFund"); }
 function prefetchLayers(names) {
   for (const name of names) loadLayer(name).catch(() => {});
 }
@@ -3185,6 +3201,9 @@ function openAccordionFor(target) {
    overlapping opens can't unlock early); every close path --
    button, backdrop, Escape -- goes through close() and restores. */
 let openModalCount = 0;
+const modalStack = []; // backdrops in open order; only the top
+// modal answers Escape/Tab (the General Fund dialog can open over
+// the component modal from its cloned state card).
 function setPageScrollLocked(locked) {
   document.documentElement.classList.toggle("modal-open", locked);
   document.body.classList.toggle("modal-open", locked);
@@ -3207,6 +3226,8 @@ function wireModal(backdrop, closeButton) {
   function close({ restoreFocus = true } = {}) {
     if (backdrop.hidden) return;
     backdrop.hidden = true;
+    const stackAt = modalStack.indexOf(backdrop);
+    if (stackAt !== -1) modalStack.splice(stackAt, 1);
     openModalCount = Math.max(0, openModalCount - 1);
     if (openModalCount === 0) {
       setPageScrollLocked(false);
@@ -3220,6 +3241,7 @@ function wireModal(backdrop, closeButton) {
     annotateExternalLinks(backdrop);
     if (backdrop.hidden) {
       backdrop.hidden = false;
+      modalStack.push(backdrop);
       openModalCount += 1;
       setPageScrollLocked(true);
       setBackgroundInert(backdrop, true);
@@ -3243,7 +3265,14 @@ function wireModal(backdrop, closeButton) {
   });
   document.addEventListener("keydown", (event) => {
     if (backdrop.hidden) return;
-    if (event.key === "Escape") { close(); return; }
+    if (modalStack[modalStack.length - 1] !== backdrop) return;
+    if (event.key === "Escape") {
+      // One Escape closes one modal: stop the same event reaching
+      // the modal underneath (now top of stack) listeners.
+      event.stopImmediatePropagation();
+      close();
+      return;
+    }
     if (event.key !== "Tab") return;
     const focusable = Array.from(
       backdrop.querySelectorAll(
@@ -3423,6 +3452,224 @@ initLazyModal({
   loadingTitle: (loc) => `Follow $100 in ${loc.locality}`,
   render: renderFlow,
 });
+
+
+/* ---------- State General Fund actuals dialog ----------
+   Opened from the 2.025% state card's "Where it went" details
+   (also inside the cloned component modal, hence delegation on
+   [data-general-fund-open] rather than an id). Statewide, not
+   per-locality, so it does not use initLazyModal. Function bars
+   use the audited ACFR total as denominator; service-area bars
+   use the preliminary cash-basis RD451 total -- the bases are
+   labeled and never mixed. The pro-rata column spreads the
+   sales-tax slice in actual spending proportions, illustrative
+   only: the fund is pooled and no slice dollar can be traced. */
+const GENERAL_FUND_COLORS = [
+  "#4e79a7", "#59a14f", "#f28e2b", "#e15759",
+  "#b07aa1", "#76b7b2", "#edc948", "#9c755f",
+];
+function generalFundContext(label) {
+  const row = generalFundData.context.find(
+    (item) => item.service_area === label);
+  return row ? row.amount : null;
+}
+function generalFundBarRows(rows, denominator, slice, colorFor) {
+  return rows.map((row) => {
+    const pct = 100 * row.amount / denominator;
+    const label = row.service_area || row.function;
+    return `<tr><td><span class="swatch" style="background:${colorFor(row)}"></span>` +
+      `${escapeHtml(label)}</td>` +
+      `<td>${exactDollarsHtml(row.amount)}</td>` +
+      `<td><span class="gf-bar" aria-hidden="true"><span ` +
+      `style="width:${pct.toFixed(2)}%;background:${colorFor(row)}"></span></span>` +
+      `${pct.toFixed(1)}%</td>` +
+      `<td>${formatDollarsShort(slice * row.amount / denominator)}</td></tr>`;
+  }).join("");
+}
+function renderGeneralFundModal() {
+  const data = generalFundData;
+  const fy = data.fiscal_year;
+  const slice = data.sales_tax_slice;
+  const sliceShare = 100 * slice / data.audited_total;
+  const incomeTax = generalFundContext(
+    "Individual and fiduciary income tax");
+  const transfersIn = generalFundContext("Operating transfers in");
+  const transfersOut = generalFundContext("Operating transfers out");
+  const rebate = generalFundContext(
+    "Individual income tax rebate (committed, issued FY" + (fy + 1) + ")");
+  const toLocalities = generalFundContext("Distributions to localities");
+  const toComponents = generalFundContext(
+    "Transfers to component units");
+  const functionColor = new Map(data.functions.map(
+    (row, i) => [row.function,
+      GENERAL_FUND_COLORS[i % GENERAL_FUND_COLORS.length]]));
+  const serviceColor = (row) =>
+    functionColor.get(row.function) || "#bab0ac";
+  const tableHead = (first) =>
+    `<thead><tr><th scope="col">${first}</th><th scope="col">Spent</th>` +
+    `<th scope="col">Share (bar = share)</th>` +
+    `<th scope="col">Illustrative pro-rata share of the ` +
+    `${formatDollarsShort(slice)} slice</th></tr></thead>`;
+  const totalRow = (label, total) =>
+    `<tfoot><tr><th scope="row">${label}</th>` +
+    `<td>${formatDollarsShort(total)}</td><td>100%</td>` +
+    `<td>${formatDollarsShort(slice)}</td></tr></tfoot>`;
+
+  let html = `<p>The 2.025% share collected ` +
+    `<strong>${formatDollarsShort(slice)}</strong> in FY${fy} and ` +
+    `joined income tax and other revenue in the state General ` +
+    `Fund — a pooled fund, so no specific sales-tax dollar can ` +
+    `be traced to a specific program. For scale, that slice is ` +
+    `about <strong>${sliceShare.toFixed(1)}%</strong> of the ` +
+    `fund's audited FY${fy} expenditures of ` +
+    `<strong>${formatDollarsShort(data.audited_total)}</strong>. ` +
+    `That is a scale ratio, not a funding share: revenues, ` +
+    `transfers, and fund balance all feed the pool.</p>` +
+    `<dl class="school-counters-grid">` +
+    `<div><dt>Audited expenditures</dt><dd>` +
+    `${formatDollarsShort(data.audited_total)}</dd></div>` +
+    `<div><dt>Sales-tax slice (2.025%)</dt><dd>` +
+    `${formatDollarsShort(slice)} · ${sliceShare.toFixed(1)}%</dd></div>` +
+    `<div><dt>Individual income tax</dt><dd>` +
+    `${formatDollarsShort(incomeTax)}</dd></div>` +
+    `<div><dt>Distributions to localities</dt><dd>` +
+    `about ${formatDollarsShort(toLocalities)}</dd></div></dl>`;
+
+  html += `<h3>By function — audited actuals</h3>` +
+    `<p>Denominator: audited General Fund expenditures ` +
+    `${formatDollars(data.audited_total)} (Department of ` +
+    `Accounts FY${fy} Annual Comprehensive Financial Report, ` +
+    `modified accrual). Bar length is the share of that total.</p>` +
+    `<div class="table-scroll" tabindex="0" role="region" ` +
+    `aria-label="General Fund expenditures by function">` +
+    `<table class="breakdown gf-table">${tableHead("Function")}` +
+    `<tbody>${generalFundBarRows(data.functions, data.audited_total,
+      slice, (row) => functionColor.get(row.function))}</tbody>` +
+    `${totalRow("Total audited expenditures", data.audited_total)}` +
+    `</table></div>`;
+
+  html += `<h3>By service area — preliminary cash basis</h3>` +
+    `<p>Denominator: preliminary (unaudited) cash-basis ` +
+    `expenditures ${formatDollars(data.cash_total)} ` +
+    `(Comptroller's FY${fy} General Fund report, RD451) — ` +
+    `${formatDollarsShort(data.audited_total - data.cash_total)} ` +
+    `below the audited total, a basis/timing difference of ` +
+    `about 0.2%. Shares below use the cash total, so they do ` +
+    `not mix bases with the audited table above. Rows keep ` +
+    `RD451's function grouping; bar color matches that ` +
+    `function above (gray = RD451's "Other" group).</p>` +
+    `<div class="table-scroll" tabindex="0" role="region" ` +
+    `aria-label="General Fund expenditures by service area">` +
+    `<table class="breakdown gf-table">` +
+    `${tableHead("Service area (grouped by function)")}<tbody>`;
+  let lastFunction = null;
+  for (const row of data.service_areas) {
+    if (row.function !== lastFunction) {
+      lastFunction = row.function;
+      html += `<tr class="gf-group"><th scope="rowgroup" colspan="4">` +
+        `${escapeHtml(row.function)}</th></tr>`;
+    }
+    html += generalFundBarRows([row], data.cash_total, slice,
+      serviceColor);
+  }
+  html += `</tbody>${totalRow("Total cash-basis expenditures",
+    data.cash_total)}</table></div>`;
+
+  html += `<h3>How to read this</h3><ul>` +
+    `<li><strong>Pooled, illustrative only.</strong> The last ` +
+    `column spreads the ${formatDollarsShort(slice)} slice in ` +
+    `the same proportions the fund actually spent. It does not ` +
+    `mean the slice funded any listed function or service ` +
+    `area; appropriations decide spending from the whole pool.</li>` +
+    `<li><strong>Income tax dominates the pool.</strong> ` +
+    `Individual and fiduciary income tax was ` +
+    `${formatDollarsShort(incomeTax)} (cash basis) — roughly ` +
+    `${(incomeTax / slice).toFixed(1)}x the sales-tax slice. ` +
+    `Operating transfers added ${formatDollarsShort(transfersIn)} ` +
+    `in (lottery, ABC, and other funds) and ` +
+    `${formatDollarsShort(transfersOut)} out; transfers out are ` +
+    `other financing uses, outside the expenditure totals.</li>` +
+    `<li><strong>Much of it is pass-through aid.</strong> By ` +
+    `object, about ${formatDollarsShort(toLocalities)} ` +
+    `(roughly 49%) was distributions to localities and about ` +
+    `${formatDollarsShort(toComponents)} transfers to component ` +
+    `units (RD451, published in millions) — function totals are ` +
+    `not state operations alone, and K-12/Medicaid dollars then ` +
+    `overlap the school and local-government layers on this ` +
+    `site; never add the layers together.</li>` +
+    `<li><strong>The rebate is not in these totals.</strong> ` +
+    `The estimated ${formatDollarsShort(rebate)} individual ` +
+    `income tax rebate was committed fund balance at June 30, ` +
+    `${fy} and issued in FY${fy + 1}; it is excluded from every ` +
+    `denominator above.</li>` +
+    `<li><strong>Adopted is not actual.</strong> This site ` +
+    `previously quoted adopted FY${fy} General Fund operating ` +
+    `spending of about $31.8B from the budget overview. That ` +
+    `was an adopted-budget operating figure, not audited total ` +
+    `expenditures (RD451's original-budget total was ` +
+    `${formatDollarsShort(generalFundContext(
+      "Original budget total expenditures"))} and its final ` +
+    `budget ${formatDollarsShort(generalFundContext(
+      "Final budget total expenditures"))} after amendments). ` +
+    `The audited actual above replaces it.</li></ul>` +
+    `<p class="school-note">Sources: Virginia Department of ` +
+    `Accounts, <a href="${data.acfr_page_url}" target="_blank" ` +
+    `rel="noopener noreferrer">FY${fy} Annual Comprehensive ` +
+    `Financial Report</a> (Major Governmental Funds statement); ` +
+    `Comptroller, <a href="${data.rd451_url}" target="_blank" ` +
+    `rel="noopener noreferrer">General Fund Preliminary ` +
+    `(Unaudited) Annual Report FY${fy} (RD451)</a>; slice from ` +
+    `Virginia Tax annual report Tables 4.1/4.3. Dataset: ` +
+    `<a href="data/general_fund.csv">general_fund.csv</a>.</p>`;
+  document.getElementById("general-fund-modal-body").innerHTML = html;
+}
+
+(function initGeneralFundModal() {
+  const backdrop = document.getElementById(
+    "general-fund-modal-backdrop");
+  const body = document.getElementById("general-fund-modal-body");
+  const modal = wireModal(
+    backdrop, document.getElementById("general-fund-modal-close"));
+  let rendered = false;
+  async function prepare() {
+    if (rendered) return;
+    body.innerHTML =
+      `<p class="modal-loading" role="status">Loading General ` +
+      `Fund data…</p>`;
+    body.setAttribute("aria-busy", "true");
+    try {
+      await loadGeneralFund();
+      renderGeneralFundModal();
+      rendered = true;
+    } catch {
+      body.innerHTML =
+        `<p role="alert">This data failed to load. Check your ` +
+        `connection and try again.</p>` +
+        `<p><button type="button" class="modal-retry">Retry</button></p>`;
+      body.querySelector(".modal-retry")
+        .addEventListener("click", prepare);
+    }
+    body.removeAttribute("aria-busy");
+    annotateExternalLinks(backdrop);
+    requestAnimationFrame(() => syncScrollRegions(backdrop));
+    setTimeout(() => syncScrollRegions(backdrop), 300);
+  }
+  // Delegated: the opener lives in the state card's details and
+  // in its clone inside the component modal.
+  document.addEventListener("click", (event) => {
+    const button = event.target.closest?.("[data-general-fund-open]");
+    if (!button) return;
+    modal.open(button);
+    prepare();
+  });
+  for (const type of ["pointerenter", "focusin"]) {
+    document.addEventListener(type, (event) => {
+      if (event.target.closest?.("[data-general-fund-open]")) {
+        prefetchLayers(["generalFund"]);
+      }
+    }, true);
+  }
+})();
 
 /* ---------- Component explanation modal ----------
    Breakdown pills in "How each rate is built" open a modal whose

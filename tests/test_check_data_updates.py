@@ -124,6 +124,9 @@ def _fetchers(
         "taxable_sales": lambda: parse_taxable_sales(
             taxable or TAXABLE_CURRENT
         ),
+        "general_fund": lambda: probe_next_year(
+            2025, "https://x/{year}", lambda u: 404
+        ),
         "bls_oews": lambda: probe_next_year(2025, "https://x/{year}", lambda u: 404),
         "boundaries": lambda: probe_next_year(
             2025, "https://x/{year}", lambda u: 404
@@ -138,6 +141,9 @@ def test_recorded_metadata_matches_datasets():
     assert METADATA["transportation"]["syip_last_year"] == 2032
     assert METADATA["taxable_sales"]["latest_calendar_year"] == 2025
     assert METADATA["taxable_sales"]["first_calendar_year"] == 2022
+    assert METADATA["general_fund"]["fiscal_year"] == 2025
+    assert METADATA["general_fund"]["audited_total"] == 34_099_267_000
+    assert METADATA["general_fund"]["cash_total"] == 34_025_179_000
     assert METADATA["bls_oews"]["vintage"] == "May 2025"
     assert METADATA["boundaries"]["year"] == 2025
     assert METADATA["schools"]["nces_ccd_year"] == "2024-25"
@@ -292,6 +298,8 @@ def test_main_offline_no_change(tmp_path, capsys):
             str(stats),
             "--taxable-sales-file",
             str(taxable),
+            "--general-fund-status",
+            "404",
             "--bls-status",
             "404",
             "--census-status",
@@ -331,3 +339,15 @@ def test_newer_bls_and_census_are_changes():
     by_source = {r["source"]: r for r in results}
     assert "May 2026" in by_source["bls_oews"]["changes"][0]
     assert "2026" in by_source["boundaries"]["changes"][0]
+
+
+def test_newer_acfr_is_general_fund_change():
+    fetchers = _fetchers()
+    fetchers["general_fund"] = lambda: probe_next_year(
+        2025, "https://x/{year}", lambda u: 200
+    )
+    exit_code, results = run_checks(METADATA, fetchers)
+    assert exit_code == EXIT_CHANGE
+    by_source = {r["source"]: r for r in results}
+    assert by_source["general_fund"]["status"] == "change"
+    assert "FY2026" in by_source["general_fund"]["changes"][0]

@@ -92,13 +92,32 @@ cumulative program totals** (labeled as such). Pooled components
 (General Fund, local general funds, Commonwealth Transportation
 Fund) are explicitly not traced to specific programs.
 
-- **General Fund context:** House Appropriations Committee,
-  [biennial budget overview](https://budget.lis.virginia.gov/sessionreport/2024/2/2434/)
-  (adopted FY2025 General Fund operating spending about $31.8B);
-  Department of Planning and Budget,
-  [executive budget document](https://reports.dpb.virginia.gov/pdoc2025).
-  Biennium by-area dollar splits were not used — only the FY2025
-  operating total and qualitative top areas.
+- **General Fund actuals:** Department of Accounts,
+  [FY2025 Annual Comprehensive Financial Report](https://www.doa.virginia.gov/reports/ACFReport/2025-ACFReport.shtml)
+  ([Major Governmental Funds statement](https://www.doa.virginia.gov/reports/ACFReport/2025/G_Major_Governmental_Funds.pdf),
+  p. 50: audited modified-accrual General Fund expenditures by
+  function, $34,099,267,000) and the Comptroller's
+  [General Fund Preliminary (Unaudited) Annual Report FY2025 (RD451)](https://rga.lis.virginia.gov/Published/2025/RD451/PDF)
+  (cash basis: 41 significant service areas totaling
+  $34,025,179,000, p. 12, plus revenue/transfer/rebate/object
+  context). Canonical dataset
+  [`data/general_fund.csv`](../data/general_fund.csv) (8 function
+  rows, 41 service-area rows, 13 context rows, per-row source and
+  basis); `data/general_fund.json` is generated and lazy-loaded by
+  the General Fund dialog. The $3,248,514,350.38 sales-tax slice
+  is the derived `general_fund_unrestricted` from
+  `fiscal_history.csv` (about 9.5% of audited expenditures).
+  Function shares use the audited denominator, service-area
+  shares the cash denominator — never mixed. The adopted FY2025
+  operating figure of about $31.8B previously quoted from the
+  House Appropriations biennial overview was an adopted-budget
+  operating number, not audited total expenditures, and has been
+  replaced by the audited actual (RD451 original-budget total
+  $34.41B, final budget $39.66B). The $977,843,000 income-tax
+  rebate was committed fund balance at June 30, 2025, issued in
+  FY2026, and is excluded from every expenditure denominator.
+  Watcher: next-year ACFR page existence probe (see
+  [updating-data.md](updating-data.md)).
 - **K-12 / Standards of Quality:** budget
   [Item 125](https://budget.lis.virginia.gov/item/2024/1/HB30/introduced/1/125/PDF/)
   appropriation detail as introduced (SOQ detail total about $8.42B;

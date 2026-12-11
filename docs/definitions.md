@@ -282,14 +282,42 @@ plans are plans.
 
 - **General Fund 2.025% (≈$3.25B) — pooled, shallowest.** It joins
   income tax and other revenue in the state General Fund; no specific
-  sales-tax dollar can be traced to a specific program. Adopted
-  General Fund operating spending was about $31.8B in FY2025, so this
-  share is roughly a tenth of the pool, which mainly funds health and
-  human resources (including Medicaid), K-12 and higher education,
-  and public safety. Sources: House Appropriations
-  [biennial budget overview](https://budget.lis.virginia.gov/sessionreport/2024/2/2434/),
-  Department of Planning and Budget
-  [executive budget document](https://reports.dpb.virginia.gov/pdoc2025).
+  sales-tax dollar can be traced to a specific program. Audited
+  General Fund expenditures were **$34.10B in FY2025**
+  ($34,099,267,000; Department of Accounts
+  [Annual Comprehensive Financial Report](https://www.doa.virginia.gov/reports/ACFReport/2025-ACFReport.shtml),
+  modified accrual), so the $3,248,514,350.38 slice is about
+  **9.5%** of what the pool spent — a scale ratio, not a funding
+  share, since revenues, transfers, and fund balance all feed the
+  pool. By audited function: Education $14.91B (43.7%), Individual
+  and Family Services $10.62B (31.1%), Administration of Justice
+  $3.91B, General Government $2.87B, Resources and Economic
+  Development $1.08B, Capital Outlay $0.54B, Transportation $0.14B
+  (General Fund only — most transportation spending sits in the
+  Commonwealth Transportation Fund), Debt Service $0.03B. The
+  Comptroller's preliminary (unaudited) cash-basis report
+  ([RD451](https://rga.lis.virginia.gov/Published/2025/RD451/PDF))
+  breaks the same year into 41 significant service areas totaling
+  $34.03B cash — Grades K-12 $10.82B, Medical Assistance Services
+  (Medicaid) $7.69B, Higher Education $3.90B, Corrections $2.00B,
+  Behavioral Health and Developmental Services $1.45B, Car Tax
+  Relief $0.95B — about 0.2% below the audited total, a
+  basis/timing difference; the site's General Fund dialog keeps
+  the two denominators separate and spreads the slice pro-rata
+  only as a labeled illustration. Caveats: individual income tax
+  ($21.89B cash) dominates the pool; operating transfers added
+  $1.55B in and $0.81B out; about $16.62B (roughly 49% by object)
+  was distributions to localities, so function totals are largely
+  pass-through aid and overlap the school/local-government layers
+  (never add them); and the estimated $977.8M individual income
+  tax rebate was committed fund balance at June 30, 2025, issued
+  in FY2026 — not an FY2025 expenditure. This replaces the adopted
+  FY2025 operating figure of about $31.8B previously quoted here
+  (House Appropriations biennial overview): adopted operating
+  spending is not audited total expenditures — RD451's
+  original-budget total was $34.41B and its final budget $39.66B
+  after amendments — so the two were never the same basis or
+  scope. Dataset: [`data/general_fund.csv`](../data/general_fund.csv).
 - **K-12 1.375% (≈$2.15B) — distribution exact, final spending
   local.** The 1% education return ($1,564,222,650 in FY2025) was
   distributed to every county and city by school-age population

@@ -1,7 +1,8 @@
 # Updating the annual context layers
 
-The school, local-government, transportation, and taxable-sales
-layers are one-year snapshots, joined by the BLS OEWS wage table
+The school, local-government, transportation, taxable-sales, and
+state General Fund layers are one-year snapshots, joined by the
+BLS OEWS wage table
 and the Census boundary file. Their recorded source vintages live in
 [`data/source_metadata.json`](../data/source_metadata.json); a
 monthly workflow (`check-data-updates.yml`, the 10th at 14:17 UTC
@@ -157,6 +158,33 @@ CHANGELOG entry, and re-shoot screenshots (updating
   next to the distribution dollars; per-resident uses APA
   population and stays unavailable for not-reported localities;
   ranks are computed, not published.
+
+## State General Fund — DOA ACFR + Comptroller preliminary report
+
+- **Watch:** existence probe of the next fiscal year's ACFR index
+  page (`doa.virginia.gov/reports/ACFReport/<year>-ACFReport.shtml`);
+  200 is the signal, 404 means not yet published. Recorded vintage:
+  `general_fund` in `data/source_metadata.json`, mirrored by the
+  constants in `tools/general_fund_data.py` (validator-enforced).
+  The Comptroller's preliminary cash-basis report for that year
+  (RD451 for FY2025) appears months before the ACFR; the refresh
+  re-extracts both together so audited and cash figures stay the
+  same fiscal year.
+- **Refresh:** re-extract the ACFR Major Governmental Funds
+  General Fund function lines (debt service = principal +
+  interest) and the preliminary report's service-area table plus
+  context figures (income tax, transfers, rebate commitment,
+  distributions to localities by object, original/final budget)
+  into `data/general_fund.csv`; update the sales-tax slice from
+  the matching Virginia Tax annual report via
+  `data/fiscal_history.csv`.
+- **Honesty checks:** audited modified-accrual function shares
+  and preliminary cash service-area shares keep separate
+  denominators; the fund is pooled, so the pro-rata slice stays
+  labeled illustrative and never says the slice funded a
+  program; a rebate committed at year-end for next-year issue
+  stays out of the expenditure denominators; adopted-budget
+  figures are never quoted as actuals.
 
 ## Payroll wages — BLS OEWS
 

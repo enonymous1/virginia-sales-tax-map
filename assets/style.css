@@ -1234,3 +1234,48 @@ main > *, .controls > *, .map-layout > *, .map-toolbar > * { min-width: 0; }
 .modal { scroll-padding-top: 5.5rem; }
 .exact-dollars:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: .25rem; }
 .zoom-controls button:disabled { opacity: .45; cursor: not-allowed; }
+
+/* State General Fund dialog: share bars use the stated
+   denominator (bar length = share of total, not of the largest
+   row), so small functions stay honestly small. */
+.gf-open {
+  background: var(--surface);
+  color: var(--accent);
+  border: 1px solid var(--border-strong);
+  border-radius: 0.5rem;
+  padding: 0.45rem 0.9rem;
+  min-height: 2.75rem;
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  margin-top: 0.4rem;
+}
+.gf-open:hover { background: var(--surface-muted); }
+.gf-open:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.gf-table {
+  width: 100%; border-collapse: collapse; font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+}
+.gf-table th, .gf-table td {
+  padding: 0.3rem 0.35rem; border-bottom: 1px solid var(--border);
+  text-align: right; vertical-align: middle;
+}
+.gf-table th:first-child, .gf-table td:first-child { text-align: left; }
+.gf-table thead th { color: var(--muted); font-weight: 600; }
+.gf-table tfoot th, .gf-table tfoot td { font-weight: 700; border-bottom: none; }
+.gf-table .swatch {
+  display: inline-block; width: 0.7rem; height: 0.7rem;
+  border-radius: 0.2rem; margin-right: 0.45rem;
+}
+.gf-group th {
+  text-align: left; background: var(--surface-muted);
+  color: var(--text); font-weight: 700;
+}
+.gf-bar {
+  display: inline-block; width: 7rem; max-width: 40vw; height: 0.65rem;
+  background: var(--surface-muted); border: 1px solid var(--border);
+  border-radius: 0.2rem; margin-right: 0.5rem; vertical-align: middle;
+  overflow: hidden;
+}
+.gf-bar > span { display: block; height: 100%; min-width: 1px; }

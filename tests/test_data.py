@@ -18,6 +18,13 @@ from fiscal_data import (  # noqa: E402
     render_fiscal_json,
     render_locality_json,
 )
+from general_fund_data import (  # noqa: E402
+    AUDITED_TOTAL,
+    CASH_TOTAL,
+    SALES_TAX_SLICE,
+    load_general_fund_rows,
+    render_general_fund_json,
+)
 from local_gov_data import (  # noqa: E402
     EXPECTED_NOT_REPORTED,
     LOCAL_GOV_SPEND_FIELDS,
@@ -675,11 +682,15 @@ def test_generated_web_json_minified_columnar():
         "locality_distributions.json", "local_government.json",
         "school_context.json", "taxable_sales.json",
         "transportation_projects.json", "map_paths.json",
+        "general_fund.json",
     ):
         text = (REPO_ROOT / "data" / name).read_text(encoding="utf-8")
         assert text.count("\n") == 1 and text.endswith("\n"), name
         payload = json.loads(text)
-        table = payload.get("localities") or payload.get("fiscal_years") or payload
+        table = (
+            payload.get("localities") or payload.get("fiscal_years")
+            or payload.get("functions") or payload
+        )
         assert isinstance(table["columns"], list), name
         assert isinstance(table["rows"], list), name
 
@@ -702,3 +713,82 @@ def test_map_paths_in_sync_with_geojson():
         min_x, min_y, max_x, max_y = bbox
         assert 0 <= min_x < max_x <= 960, slug
         assert 0 <= min_y < max_y <= 510, slug
+
+
+GENERAL_FUND = load_general_fund_rows()
+
+
+def test_general_fund_sums_shares_and_slice():
+    functions = [r for r in GENERAL_FUND if r["level"] == "function"]
+    service = [r for r in GENERAL_FUND if r["level"] == "service_area"]
+    context = {
+        r["service_area"]: r["amount"]
+        for r in GENERAL_FUND if r["level"] == "context"
+    }
+    # Audited functions sum exactly to the ACFR total; preliminary
+    # cash service areas sum exactly to the RD451 total. The two
+    # denominators stay separate (basis difference about 0.2%).
+    assert len(functions) == 8
+    assert sum(r["amount"] for r in functions) == AUDITED_TOTAL
+    assert AUDITED_TOTAL == 34_099_267_000
+    assert len(service) == 41
+    assert sum(r["amount"] for r in service) == CASH_TOTAL
+    assert CASH_TOTAL == 34_025_179_000
+    assert AUDITED_TOTAL - CASH_TOTAL == 74_088_000
+    by_function = {r["function"]: r["amount"] for r in functions}
+    assert round(100 * by_function["Education"] / AUDITED_TOTAL, 1) == 43.7
+    assert round(
+        100 * by_function["Individual and Family Services"] / AUDITED_TOTAL, 1
+    ) == 31.1
+    assert by_function["Debt Service"] == 27_430_000 + 6_014_000
+    # Service-area spot checks against RD451 p. 12.
+    areas = {(r["function"], r["service_area"]): r["amount"] for r in service}
+    assert areas[("Education", "Grades K-12")] == 10_824_638_000
+    assert areas[("Education", "Higher Education")] == 3_895_033_000
+    assert areas[
+        ("Individual and Family Services", "Medical Assistance Services")
+    ] == 7_691_622_000
+    assert areas[("Administration of Justice", "Corrections")] == 2_001_575_000
+    assert areas[
+        ("Individual and Family Services",
+         "Behavioral Health and Developmental Services")
+    ] == 1_454_783_000
+    assert areas[("General Government", "Car Tax Relief (PPTRA)")] == 949_797_000
+    # Slice matches fiscal_history.csv and is about 9.5% of audited
+    # expenditures; pro-rata spreads sum back to the slice.
+    fiscal_latest = load_fiscal_rows()[-1]
+    assert SALES_TAX_SLICE == float(fiscal_latest["general_fund_unrestricted"])
+    assert context[
+        "Sales-tax General Fund slice (2.025% unrestricted)"
+    ] == SALES_TAX_SLICE
+    assert round(100 * SALES_TAX_SLICE / AUDITED_TOTAL, 1) == 9.5
+    pro_rata = sum(
+        SALES_TAX_SLICE * r["amount"] / AUDITED_TOTAL for r in functions
+    )
+    assert abs(pro_rata - SALES_TAX_SLICE) < 0.01
+    pro_rata_service = sum(
+        SALES_TAX_SLICE * r["amount"] / CASH_TOTAL for r in service
+    )
+    assert abs(pro_rata_service - SALES_TAX_SLICE) < 0.01
+    # Caveat context: income tax dominates; rebate committed for
+    # next-year issue, never an expenditure denominator input.
+    assert context["Individual and fiduciary income tax"] == 21_892_442_000
+    assert context[
+        "Individual income tax rebate (committed, issued FY2026)"
+    ] == 977_843_000
+    assert context["Distributions to localities"] == 16_617_000_000
+
+
+def test_general_fund_json_matches_csv():
+    current = (REPO_ROOT / "data" / "general_fund.json").read_text(
+        encoding="utf-8"
+    )
+    assert current == render_general_fund_json(GENERAL_FUND)
+    payload = decode_payload(json.loads(current))
+    assert payload["fiscal_year"] == 2025
+    assert payload["audited_total"] == AUDITED_TOTAL
+    assert payload["cash_total"] == CASH_TOTAL
+    assert len(payload["functions"]) == 8
+    assert len(payload["service_areas"]) == 41
+    assert "pooled" in payload["description"]
+    assert "illustrative" in payload["description"]

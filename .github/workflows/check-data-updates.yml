@@ -4,7 +4,8 @@ name: Check for data updates
 # VDOE Superintendent's Annual Report (schools), APA Comparative
 # Report (local government), the VDOT SYIP dataset
 # (transportation), Virginia Tax taxable sales by locality
-# (CKAN catalog), BLS OEWS payroll wages, and Census boundaries
+# (CKAN catalog), state General Fund (DOA ACFR), BLS OEWS payroll
+# wages, and Census boundaries
 # (next-year existence probes; NCES/nutrition ride the schools
 # checklist). The checker (tools/check_data_updates.py)
 # compares each live source with the vintage recorded in

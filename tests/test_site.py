@@ -500,13 +500,17 @@ def test_spending_details_expandables():
         "Traceability: distribution only",
         "Traceability: restricted by law",
         "Traceability: split by law, then pooled",
-        "appropriations (spending",
+        "adopted-budget operating figure",
         "cumulative",
         "not FY2025 actuals",
     ):
         assert caveat in flat, caveat
     # Key verified figures.
     for figure in (
+        "$34.10B in FY2025",
+        "9.5%",
+        "43.7%",
+        "31.1%",
         "$31.8B",
         "$1,564,222,650",
         "$587,930,000",
@@ -524,8 +528,8 @@ def test_spending_details_expandables():
         assert figure in flat, figure
     # Sources linked (external-link guard covers new-tab attributes).
     for source in (
-        "budget.lis.virginia.gov/sessionreport/2024/2/2434/",
-        "reports.dpb.virginia.gov/pdoc2025",
+        "doa.virginia.gov/reports/ACFReport/2025-ACFReport.shtml",
+        "rga.lis.virginia.gov/Published/2025/RD451/PDF",
         "budget.lis.virginia.gov/item/2024/1/HB30/introduced/1/125/PDF/",
         "ctf-budget-2025_acc06192024.pdf",
         "syip.virginiadot.org/Pages/reports.aspx",
@@ -540,7 +544,7 @@ def test_spending_details_expandables():
     # Docs mirror substance + provenance.
     definitions = (REPO_ROOT / "docs" / "definitions.md").read_text(encoding="utf-8")
     data_sources = (REPO_ROOT / "docs" / "data-sources.md").read_text(encoding="utf-8")
-    for figure in ("$31.8B", "$1,564,222,650", "$244.3M", "pooled"):
+    for figure in ("$34.10B", "$31.8B", "$1,564,222,650", "$244.3M", "pooled"):
         assert figure in definitions, figure
     assert "Spending details" in data_sources
     assert "RD856" in data_sources and "RD554" in data_sources
@@ -933,7 +937,7 @@ def test_review_accessibility_and_polish():
     assert 'id="region-status" class="sr-only" aria-live="polite"' in INDEX
     assert "localities highlighted" in APP_JS or "highlighted." in APP_JS
     # Sticky modal headers (title + close stay while scrolling).
-    assert INDEX.count('class="modal-header"') == 7
+    assert INDEX.count('class="modal-header"') == 8
     assert ".modal-header {" in STYLE
     assert "position: sticky;" in STYLE.split(".modal-header {")[1].split("}")[0]
     # Touch targets >= 40px for combobox buttons.
@@ -952,8 +956,8 @@ def test_review_accessibility_and_polish():
     assert ".detail-actions { order: 3; }" in mobile
     assert ".detail-context { order: 4; }" in mobile
     # Cache-bust bumped with the markup/JS/CSS changes.
-    assert "style.css?v=20261211g" in INDEX
-    assert "app.js?v=20261211g" in INDEX
+    assert "style.css?v=20261211h" in INDEX
+    assert "app.js?v=20261211h" in INDEX
 
 
 def test_performance_lazy_layers():
@@ -1071,3 +1075,31 @@ def test_history_sparkline():
     spotsy = summary["localities"]["spotsylvania-county"]["received"][5]
     assert round(spotsy[0] / 1e6, 1) == 51.0
     assert round(spotsy[-1] / 1e6, 1) == 61.4
+
+
+def test_general_fund_dialog():
+    # Opener in the state card details (delegated, so the cloned
+    # component-modal copy works too), lazy dataset, audited vs
+    # cash denominators labeled, pro-rata slice illustrative and
+    # never "paid for".
+    assert "data-general-fund-open" in INDEX
+    assert 'id="general-fund-modal-backdrop"' in INDEX
+    assert 'aria-labelledby="general-fund-modal-title"' in INDEX
+    assert 'id="general-fund-modal-close"' in INDEX
+    assert "data/general_fund.json" in APP_JS
+    assert "renderGeneralFundModal" in APP_JS
+    assert "generalFundBarRows" in APP_JS
+    assert "Illustrative pro-rata share" in APP_JS
+    assert "Denominator: audited" in APP_JS
+    assert "Denominator: preliminary" in APP_JS
+    assert "gf-bar" in STYLE
+    assert "modalStack" in APP_JS  # stacked Escape closes one
+    # The slice is never said to have paid for a program.
+    gf = APP_JS.split("renderGeneralFundModal")[1].split(
+        "initGeneralFundModal")[0]
+    assert "paid for" not in gf
+    assert "pooled" in gf and "illustrative" in gf.lower()
+    for caveat in ("Income tax dominates", "pass-through",
+                   "rebate is not in these totals",
+                   "Adopted is not actual"):
+        assert caveat in gf, caveat

@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """Check the annual context layers for newer source vintages.
 
-The school, local-government, transportation, and taxable-sales
-layers are one-year snapshots (VDOE Superintendent's Annual
-Report, APA Comparative Report, VDOT SYIP, Virginia Tax taxable
-sales by locality). Their recorded vintages live in
+The school, local-government, transportation, taxable-sales, and
+state General Fund layers are one-year snapshots (VDOE
+Superintendent's Annual Report, APA Comparative Report, VDOT
+SYIP, Virginia Tax taxable sales by locality, Department of
+Accounts ACFR + Comptroller preliminary General Fund report). Their recorded vintages live in
 data/source_metadata.json. This watcher fetches each source's index
 or dataset metadata, compares it with the recorded vintage, and
 reports what moved, with the per-source refresh checklist from
@@ -41,6 +42,11 @@ metadata queries):
 * NCES CCD directory and VDOE nutrition eligibility ride along
   with the schools refresh; they are explicit checklist sub-checks
   in the schools runbook, with vintages recorded in the metadata.
+* State General Fund: the Department of Accounts ACFR index page
+  for the year after the recorded fiscal year is existence-probed
+  (200 means the audited report is published; the Comptroller's
+  preliminary cash-basis report for that year, RD451 for FY2025,
+  appears months earlier and is re-extracted in the same refresh).
 * Transportation: the SYIP ArcGIS FeatureServer summary layer
   reports editingInfo.lastEditDate, and a statistics query returns
   the project count and CURRENT_YEAR. Any of those moving means the
@@ -103,6 +109,10 @@ TAXABLE_SALES_CKAN_URL = (
     "?q=name:taxable-sales-data-by-locality-year-*&rows=100"
 )
 BLS_OEWS_URL_TEMPLATE = "https://www.bls.gov/oes/{year}/may/oessrcst.htm"
+ACFR_PAGE_URL_TEMPLATE = (
+    "https://www.doa.virginia.gov/reports/ACFReport/"
+    "{year}-ACFReport.shtml"
+)
 CENSUS_BOUNDARY_URL_TEMPLATE = (
     "https://www2.census.gov/geo/tiger/GENZ{year}/shp/"
     "cb_{year}_us_county_500k.zip"
@@ -410,6 +420,18 @@ def compare_transportation(recorded: dict, observed: dict) -> list[str]:
     return changes
 
 
+def compare_general_fund(recorded: dict, observed: dict) -> list[str]:
+    if observed["latest_year"] != recorded["fiscal_year"]:
+        return [
+            f"Department of Accounts ACFR for FY"
+            f"{observed['latest_year']} is published; General Fund "
+            f"dataset records FY{recorded['fiscal_year']} "
+            f"(audited total ${recorded['audited_total']:,}, "
+            f"preliminary cash total ${recorded['cash_total']:,})"
+        ]
+    return []
+
+
 def compare_bls_oews(recorded: dict, observed: dict) -> list[str]:
     if observed["latest_year"] != recorded["year"]:
         return [
@@ -488,6 +510,33 @@ RUNBOOKS = {
         "per-resident uses APA population, unavailable where the "
         "locality had not reported.",
     ],
+    "general_fund": [
+        "Download the new ACFR Major Governmental Funds statement "
+        "(Statement of Revenues, Expenditures, and Changes in Fund "
+        "Balances - Governmental Funds) and re-extract the General "
+        "Fund function lines into data/general_fund.csv; debt "
+        "service combines principal + interest.",
+        "Find that fiscal year's Comptroller preliminary "
+        "cash-basis General Fund report (RD451 for FY2025; search "
+        "the Legislative Information System report library) and "
+        "re-extract Expenditures by Function and Significant "
+        "Service Area plus the context figures (income tax, "
+        "transfers, rebate commitment, distributions to "
+        "localities by object, original/final budget).",
+        "Update the sales-tax slice from the matching Virginia "
+        "Tax annual report via data/fiscal_history.csv (General "
+        "Fund column minus the 1% education return), and the "
+        "totals/counts in tools/general_fund_data.py and "
+        "general_fund in data/source_metadata.json together.",
+        "Honesty checks: audited modified-accrual function shares "
+        "and preliminary cash service-area shares keep separate "
+        "denominators and are never mixed; the fund is pooled, "
+        "so the pro-rata slice stays labeled illustrative and "
+        never says the slice funded a program; any rebate "
+        "committed at year-end for next-year issue stays out of "
+        "the expenditure denominators; adopted-budget figures "
+        "are not quoted as actuals.",
+    ],
     "bls_oews": [
         "Read the Virginia statewide mean annual wages for Bus "
         "Drivers, School (53-3051) and Janitors and Cleaners "
@@ -532,6 +581,7 @@ SOURCE_LABELS = {
     "local_government": "Local government — APA Comparative Report",
     "transportation": "Transportation — VDOT SYIP",
     "taxable_sales": "Taxable sales — Virginia Tax by locality",
+    "general_fund": "State General Fund — DOA ACFR + Comptroller RD451",
     "bls_oews": "Payroll wages — BLS OEWS Virginia statewide means",
     "boundaries": "Boundaries — Census cartographic boundary file",
 }
@@ -554,6 +604,7 @@ def check_source(key: str, recorded: dict, fetch) -> dict:
         "local_government": compare_local_government,
         "transportation": compare_transportation,
         "taxable_sales": compare_taxable_sales,
+        "general_fund": compare_general_fund,
         "bls_oews": compare_bls_oews,
         "boundaries": compare_boundaries,
     }[key]
@@ -568,7 +619,7 @@ def run_checks(metadata: dict, fetchers: dict) -> tuple[int, list[dict]]:
         check_source(key, metadata[key], fetchers[key])
         for key in (
             "schools", "local_government", "transportation",
-            "taxable_sales", "bls_oews", "boundaries",
+            "taxable_sales", "general_fund", "bls_oews", "boundaries",
         )
     ]
     statuses = {result["status"] for result in results}
@@ -585,8 +636,8 @@ def render_markdown(exit_code: int, results: list[dict]) -> str:
     lines = ["# Annual data-refresh check", ""]
     if exit_code == EXIT_OK:
         lines.append(
-            "No change: VDOE, APA, SYIP, taxable-sales, BLS OEWS, "
-            "and Census boundary sources all match the "
+            "No change: VDOE, APA, SYIP, taxable-sales, General "
+            "Fund, BLS OEWS, and Census boundary sources all match the "
             "vintages recorded in `data/source_metadata.json`."
         )
     for result in results:
@@ -635,6 +686,10 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--bls-status", type=int,
         help="offline HTTP status for the next-year BLS probe",
+    )
+    parser.add_argument(
+        "--general-fund-status", type=int,
+        help="offline HTTP status for the next-year ACFR probe",
     )
     parser.add_argument(
         "--census-status", type=int,
@@ -686,6 +741,18 @@ def main(argv: list[str] | None = None) -> int:
             metadata["bls_oews"]["year"], BLS_OEWS_URL_TEMPLATE, probe
         )
 
+    def fetch_general_fund() -> dict:
+        probe = (
+            (lambda url: args.general_fund_status)
+            if args.general_fund_status is not None
+            else fetch_status
+        )
+        return probe_next_year(
+            metadata["general_fund"]["fiscal_year"],
+            ACFR_PAGE_URL_TEMPLATE,
+            probe,
+        )
+
     def fetch_boundaries() -> dict:
         probe = (
             (lambda url: args.census_status)
@@ -705,6 +772,7 @@ def main(argv: list[str] | None = None) -> int:
             "local_government": fetch_apa,
             "transportation": fetch_syip,
             "taxable_sales": fetch_taxable_sales,
+            "general_fund": fetch_general_fund,
             "bls_oews": fetch_bls,
             "boundaries": fetch_boundaries,
         },

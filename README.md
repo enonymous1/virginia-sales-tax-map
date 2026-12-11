@@ -109,6 +109,13 @@ xychart-beta
     under-captured), so they do not multiply out to the
     local-option dollars.
   - **History FY21–25**: five years of received dollars.
+  - **State General Fund FY2025** (from the 2.025% state card):
+    audited expenditures by function ($34.10B, Department of
+    Accounts ACFR) and preliminary cash-basis service areas
+    ($34.03B, Comptroller RD451), each with share bars against its
+    own stated denominator and an illustrative pro-rata spread of
+    the ≈$3.25B sales-tax slice (about 9.5% of audited spending)
+    — pooled, never traced to a program.
 - Plain-language definitions in expandable accordion sections — what
   the tax applies to, who sets and enforces each component, and where
   the money goes (including the split inside the state 4.3% and
@@ -157,7 +164,9 @@ xychart-beta
 | [`data/virginia-localities.geojson`](data/virginia-localities.geojson) | Canonical simplified locality boundaries (download; joined to rates on FIPS/GEOID) |
 | [`data/map_paths.json`](data/map_paths.json) | Generated precomputed SVG paths + bounding boxes the map actually draws, derived from the GeoJSON (do not hand-edit) |
 | [`data/detail_summary.json`](data/detail_summary.json) | Generated compact detail-strip counters for all 133 localities (latest received dollars, school/local-government/transportation/taxable-sales lines); the full layer JSONs above load lazily when a dialog opens (do not hand-edit) |
-| [`data/source_metadata.json`](data/source_metadata.json) | Recorded vintages of the annual context layers (schools, local government, transportation, taxable sales, BLS OEWS wages, Census boundaries); the monthly data watcher diffs live sources against it |
+| [`data/general_fund.csv`](data/general_fund.csv) | State General Fund FY2025 actuals: audited expenditures by function (DOA ACFR, $34,099,267,000), preliminary cash-basis service areas (Comptroller RD451, $34,025,179,000), and context (sales-tax slice, income tax, transfers, rebate commitment) with per-row source/basis |
+| [`data/general_fund.json`](data/general_fund.json) | Generated from the General Fund CSV for the General Fund dialog, loaded lazily on open (do not hand-edit) |
+| [`data/source_metadata.json`](data/source_metadata.json) | Recorded vintages of the annual context layers (schools, local government, transportation, taxable sales, state General Fund, BLS OEWS wages, Census boundaries); the monthly data watcher diffs live sources against it |
 
 The CSVs and GeoJSON are the canonical open-data downloads. The
 generated JSON the website fetches is columnar (`{columns, rows}`
@@ -196,6 +205,7 @@ flowchart LR
         APA["APA Comparative Report<br/>local government"]
         VDOT["VDOT SYIP<br/>transportation"]
         VTAX["Virginia Tax taxable sales<br/>by locality (CKAN)"]
+        DOA["DOA ACFR + Comptroller<br/>state General Fund"]
         CENSUS["Census cartographic<br/>boundaries"]
     end
     subgraph tools["tools/ (Python stdlib)"]
@@ -219,6 +229,7 @@ flowchart LR
     APA --> CSV
     VDOT --> CSV
     VTAX --> CSV
+    DOA --> CSV
     CENSUS --> BUILD
     CSV --> BUILD --> JSON
     CSV --> VALIDATE
@@ -230,6 +241,7 @@ flowchart LR
     ANNUAL -.-> APA
     ANNUAL -.-> VDOT
     ANNUAL -.-> VTAX
+    ANNUAL -.-> DOA
 ```
 
 ## Run locally
@@ -261,8 +273,9 @@ node --check assets/app.js
 The test suite guards the dataset and the site: exactly 133
 localities, 95/38 county/city split, tier counts 94/28/8/3,
 components summing to the combined rate, a 1:1 boundary join,
-generated-data sync, fiscal/school/local-government/transportation/taxable-sales
-joins and reconciliation (including the payroll estimate's tiers and
+generated-data sync, fiscal/school/local-government/transportation/taxable-sales/
+General Fund joins and reconciliation (function/service-area sums
+to the ACFR/RD451 totals, slice share) (including the payroll estimate's tiers and
 remainder), checker parsers against synthetic fixtures, and
 site-shape rules (theme picker, external links in new tabs, no
 analytics or external assets, split Pages jobs), the visible
@@ -282,7 +295,8 @@ the proposed fiscal-history row; it never edits figures itself — see
 third workflow checks monthly for newer vintages of the annual
 context layers (VDOE schools with NCES/nutrition sub-checks, APA
 local government, VDOT SYIP transportation, Virginia Tax taxable
-sales, BLS OEWS payroll wages, Census boundaries) against
+sales, state General Fund ACFR, BLS OEWS payroll wages, Census
+boundaries) against
 `data/source_metadata.json` and opens a tracking issue with the
 refresh checklist; it never edits figures itself — see
 [docs/updating-data.md](docs/updating-data.md). A fourth workflow
@@ -302,8 +316,9 @@ subject to each publisher's terms (Census boundary data is not
 copyrighted and is used with acknowledgment to the U.S. Census
 Bureau; rates and fiscal figures are factual data published by
 Virginia Tax; school, local-government, transportation, taxable-
-sales, and wage figures are published by VDOE/NCES, the Auditor of
-Public Accounts, VDOT, Virginia Tax, and BLS respectively). No
+sales, General Fund, and wage figures are published by VDOE/NCES,
+the Auditor of Public Accounts, VDOT, Virginia Tax, the
+Department of Accounts/Comptroller, and BLS respectively). No
 additional license is granted for the compiled datasets beyond
 the publishers' terms — see
 [docs/data-sources.md](docs/data-sources.md) for details.
