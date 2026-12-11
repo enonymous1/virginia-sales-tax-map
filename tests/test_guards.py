@@ -47,6 +47,7 @@ LAZY_DATASETS = [
     "data/school_context.json",
     "data/local_government.json",
     "data/transportation_projects.json",
+    "data/transportation_expended.json",
     "data/taxable_sales.json",
     "data/fiscal_history.json",
     "data/general_fund.json",

@@ -142,20 +142,40 @@ CHANGELOG entry, and re-shoot screenshots (updating
   re-publication worth re-extracting.
 - **Refresh:** re-download both layers (point summary + line),
   dedupe by UPC preferring the summary layer, and re-aggregate
-  into `data/transportation_projects.csv` and
+  into `data/transportation_projects.csv`,
   `data/transportation_top_projects.csv` (top eight per locality
-  by current estimate). Update the universe-accounting constants
-  and `UNMAPPED_JURISDICTIONS` in `tools/transportation_data.py`
-  and the source strings in `render_transportation_json`.
+  by current estimate), and
+  `data/transportation_expended_top_projects.csv` (top eight by
+  `TOTAL_EXPEND`, same-row PE/RW/CN expended + estimate +
+  allocations, blanks blank) **together** — plan and expended
+  snapshot share one service edition. Update the
+  universe-accounting and expended-snapshot constants
+  (`UNMAPPED_JURISDICTIONS`, mapped/unmapped/top expended
+  totals, anomaly counts, `EXPENDED_RETRIEVED_AT`) in
+  `tools/transportation_data.py`, the transportation
+  `expended_*` fields in `data/source_metadata.json`, and the
+  source strings in `render_transportation_json` /
+  `render_expended_json`; regenerate JSON. Verify the
+  re-aggregation against the previous aggregates before
+  replacing them (the December 11, 2026 expended retrieval
+  reproduced the December 10 aggregates exactly).
 - **Honesty checks:** the SYIP is a plan — programmed allocations,
   not actuals or money spent; project funding is pooled
   (Commonwealth Transportation Fund, federal, regional-authority,
-  local match), so no project is "paid by" a locality's sales tax
-  and locality totals are not a return on its sales tax;
-  district-wide, multi-jurisdictional, and statewide projects stay
-  unmapped and disclosed; canceled projects stay excluded and
-  tallied; town-jurisdiction projects map to the containing
-  county-equivalent.
+  local match), so no project is "paid by" a locality's sales tax,
+  expended dollars are mixed funds (not sales tax), and locality
+  totals are not a return on its sales tax; allocations are
+  neither cash spent nor the current estimate; expended is a
+  date-stamped living snapshot (completed/waiting-closure
+  projects drop out of later cycles, cumulatives can fall) with
+  no annual or fund-source split shown; maintenance/operations
+  stay outside the SYIP capital label; district-wide,
+  multi-jurisdictional, and statewide projects stay unmapped and
+  disclosed; canceled projects stay excluded and tallied;
+  town-jurisdiction projects map to the containing
+  county-equivalent. Do not revive the General Assembly
+  coded-actuals alternative (69.9% uncoded) as a choropleth,
+  ranking, or ratio.
 
 ## Regional authorities — HRTAC / NVTA / CVTA / Historic Triangle
 

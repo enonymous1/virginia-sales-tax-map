@@ -567,6 +567,75 @@ Fund) are explicitly not traced to specific programs.
   no project is "paid by" a locality's sales tax and locality
   totals are not a return on it.
 
+### Expended to date — narrow snapshot (December 11, 2026)
+
+- **What was built:** one section inside the Transportation
+  dialog, nothing else — no new map layer, ranking, or annual
+  series. Per locality: cumulative `TOTAL_EXPEND` across its
+  mapped, currently listed SYIP capital projects, and the
+  eight largest projects by expended dollars with the **same
+  source row's** `FMS_PE/RW/CN_EXPEND_SUM`,
+  `CURRENT_PE/RW/CN_ESTIMATE`, `TOTAL_EST_CURRENT`, and
+  `TOTAL_ALLOCATIONS_CURRENT` / `Y1_Y6_ALLOCATIONS`, so
+  expended-as-%-of-estimate never joins vintages.
+  [`data/transportation_expended_top_projects.csv`](../data/transportation_expended_top_projects.csv)
+  is canonical (929 rows); `data/transportation_expended.json`
+  is generated and lazy-loaded with the dialog. Money is
+  rounded to whole dollars per project; blank source values
+  (allocations, phase sums) stay blank, never $0.
+- **Snapshot, verified:** re-retrieved **December 11, 2026**
+  from the same service edition (last edited October 14,
+  2026; 2,736 summary + 2,583 line rows, 2,802 unique UPCs).
+  The re-aggregation reproduced every aggregate in
+  `transportation_projects.csv` exactly (project counts,
+  estimates by phase, allocations, expended — all 133
+  localities), so the cumulative is that file's
+  `total_expenditures`: **$10,011,007,639** mapped across
+  2,641 projects; the top-eight lists sum to $8,849,474,072
+  (88.4%). Unmapped district-wide/multi/statewide projects
+  hold a further **$3,075,008,037** expended (125 projects,
+  including Transform66 and the HRBT expansion) that no
+  locality cumulative includes. Example: Spotsylvania County
+  cumulative $159,349,078 across 54 projects; largest by
+  expended is Mudd Tavern Road (UPC 105464, $23,782,290,
+  92.5% of its $25,701,945 estimate, Construction Completed),
+  and two of its top eight sit over 100% of estimate
+  (101.9%, 101.4%).
+- **Living snapshot, completed drop out:** only projects
+  currently listed in the SYIP count. Construction-completed
+  (330 mapped, $2.50B expended) and waiting-financial-closure
+  (303, $2.31B) projects drop out of later SYIP cycles, so a
+  locality cumulative is **not** a lifetime total and can
+  fall between snapshots. It is date-stamped in the dialog
+  for exactly that reason.
+- **No annual or fund split:** the source row carries neither
+  a year-by-year expended series nor a fund-source split, so
+  none is shown or estimated. Expended dollars are mixed
+  pooled funds (Commonwealth Transportation Fund, federal,
+  regional-authority, local match) — **not sales-tax
+  dollars**. Allocations are programmed authority, **neither
+  cash spent nor the current estimate**. Highway maintenance
+  and operations (the 51% side of the CTF remainder) sit
+  outside the SYIP capital program; the section is labeled
+  "SYIP capital projects" and maintenance is not in it.
+- **Anomalies shown, not cleaned:** 177 mapped projects have
+  expended above the current estimate (126 by more than $1,
+  101 by more than 1%; 68 of the 929 top-eight rows after
+  rounding), 150 expended above cumulative allocations, and
+  106 have blank cumulative allocations in the source
+  ($431.9M expended; 35 top-eight rows — shown "not
+  published", while the aggregate allocation total counts
+  blanks as $0 and is a floor). Phase expended sums are blank
+  only on $0-expended rows (482 mapped); where present they
+  sum to `TOTAL_EXPEND`. Percentages over 100% render as
+  published.
+- **General Assembly coded actuals — researched, not built:**
+  the coded-actuals alternative leaves **69.9% of dollars
+  uncoded**, so no choropleth, ranking, or ratio from it
+  would be honest. It is documented here only; no modal
+  disclosure was added, because a disclosure cannot fix a
+  mostly-uncoded denominator.
+
 ## Taxable sales — Virginia Tax by locality, CY2022–CY2025
 
 - **Source:** Virginia Department of Taxation, *Taxable Sales

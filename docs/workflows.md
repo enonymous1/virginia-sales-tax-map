@@ -103,7 +103,8 @@ the vintage recorded in `data/source_metadata.json`. No change:
 green run with a step summary. A newer school year, a different
 Comparative Report id (new fiscal year or further amended report),
 a SYIP re-publication (last-edit date, project count, or program
-year moved), or a newer annual taxable-sales workbook (quarterly-only
+year moved — refreshing the plan datasets and the expended-to-date
+snapshot together), or a newer annual taxable-sales workbook (quarterly-only
 years are informational), or a newly published ACFR opens
 or updates one tracking issue (stable title,
 searched first via the `gh` CLI preinstalled on GitHub-hosted

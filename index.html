@@ -36,7 +36,7 @@
     } catch (e) { /* storage unavailable: Auto still applies */ }
   })();
 </script>
-<link rel="stylesheet" href="assets/style.css?v=20261211l">
+<link rel="stylesheet" href="assets/style.css?v=20261211m">
 <!-- Map-critical data starts downloading with the page instead of
      after app.js parses; full layer datasets stay lazy (dialogs). -->
 <link rel="preload" href="data/rates.json" as="fetch" crossorigin="anonymous">
@@ -933,10 +933,22 @@
         no project is paid by a locality’s sales tax. District-wide,
         multi-jurisdictional, and statewide projects (125) are not
         assigned to any locality, and canceled projects (36) are
-        excluded. Datasets:
+        excluded. The dialog's expended-to-date section is a
+        date-stamped living snapshot (re-retrieved December 11, 2026,
+        same service edition): cumulative expended across mapped,
+        currently listed SYIP capital projects ($10.01B mapped;
+        $3.08B unmapped) and the eight largest by expended dollars
+        with same-row PE/RW/CN expended/estimate and allocations.
+        Completed/waiting-closure projects drop out of later cycles,
+        so cumulatives can fall; no annual or fund-source split is
+        shown, expended is mixed pooled funds (not sales tax),
+        allocations are neither cash nor estimate, and maintenance
+        sits outside the SYIP capital program. Datasets:
         <a href="data/transportation_projects.csv">transportation_projects.csv</a> ·
         <a href="data/transportation_top_projects.csv">transportation_top_projects.csv</a> ·
-        <a href="data/transportation_projects.json">transportation_projects.json</a>.</li>
+        <a href="data/transportation_projects.json">transportation_projects.json</a> ·
+        <a href="data/transportation_expended_top_projects.csv">transportation_expended_top_projects.csv</a> ·
+        <a href="data/transportation_expended.json">transportation_expended.json</a>.</li>
       <li>Regional authorities FY2025 (in the Transportation dialog
         for the 31 member localities; Historic Triangle localities
         also get the tourism card): HRTAC
@@ -1148,6 +1160,6 @@
   </div>
 </div>
 
-<script src="assets/app.js?v=20261211l" defer></script>
+<script src="assets/app.js?v=20261211m" defer></script>
 </body>
 </html>

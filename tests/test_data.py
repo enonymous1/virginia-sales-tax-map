@@ -90,13 +90,21 @@ from taxable_sales_data import (  # noqa: E402
 )
 from transportation_data import (  # noqa: E402
     CANCELED_EXCLUDED,
+    EXPENDED_RETRIEVED_AT,
+    EXPENDED_TOP_ROWS,
+    EXPENDED_TOP_TOTAL,
+    GA_CODED_ACTUALS_UNCODED_PERCENT,
+    MAPPED_EXPENDED_TOTAL,
     MAPPED_PROJECTS,
     RETRIEVED_UNIQUE_UPCS,
     TOP_PROJECTS_PER_LOCALITY,
     TOWN_PROJECTS,
+    UNMAPPED_EXPENDED_TOTAL,
     UNMAPPED_JURISDICTIONS,
+    load_expended_top_rows,
     load_top_project_rows,
     load_transportation_rows,
+    render_expended_json,
     render_transportation_json,
     slug_for_jurisdiction,
 )
@@ -468,6 +476,7 @@ def test_local_gov_json_matches_csv():
 
 TRANSPORTATION = load_transportation_rows()
 TRANSPORTATION_TOP = load_top_project_rows()
+TRANSPORTATION_EXPENDED = load_expended_top_rows()
 
 
 def test_transportation_resolves_all_localities():
@@ -587,6 +596,94 @@ def test_transportation_json_matches_csvs():
     assert payload["mapped_projects"] == MAPPED_PROJECTS
     assert payload["unmapped_jurisdictions"] == UNMAPPED_JURISDICTIONS
     assert len(payload["localities"]["spotsylvania-county"]["top_projects"]) == 8
+
+
+def test_transportation_expended_snapshot():
+    # Narrow expended-to-date layer: top eight by TOTAL_EXPEND per
+    # locality, same-row PE/RW/CN expended/estimate/allocations,
+    # locality cumulative mapped, date-stamped living snapshot.
+    assert EXPENDED_RETRIEVED_AT == "2026-12-11"
+    assert len(TRANSPORTATION_EXPENDED) == EXPENDED_TOP_ROWS == 929
+    assert sum(i["expenditures"] for i in TRANSPORTATION_EXPENDED) == (
+        EXPENDED_TOP_TOTAL
+    )
+    assert sum(r["total_expenditures"] for r in TRANSPORTATION) == (
+        MAPPED_EXPENDED_TOTAL
+    ) == 10011007639
+    assert UNMAPPED_EXPENDED_TOTAL == 3075008037
+    # GA coded actuals deliberately not built (69.9% uncoded).
+    assert GA_CODED_ACTUALS_UNCODED_PERCENT == 69.9
+    locality_slugs = {row["locality"]: row["slug"] for row in ROWS}
+    counts = {row["slug"]: row["project_count"] for row in TRANSPORTATION}
+    by_slug = {}
+    for item in TRANSPORTATION_EXPENDED:
+        by_slug.setdefault(item["slug"], []).append(item)
+        assert slug_for_jurisdiction(
+            item["jurisdiction_desc"], locality_slugs
+        ) == item["slug"]
+        assert item["status"] != "Canceled"
+        for phases, total in (
+            (("expenditures_pe", "expenditures_rw", "expenditures_cn"),
+             "expenditures"),
+            (("estimate_pe", "estimate_rw", "estimate_cn"), "estimate"),
+        ):
+            values = [item[field] for field in phases]
+            if all(v is not None for v in values):
+                assert abs(sum(values) - item[total]) <= 2
+            else:
+                assert item[total] == 0
+    assert len({i["upc"] for i in TRANSPORTATION_EXPENDED}) == 929
+    for slug, items in by_slug.items():
+        assert len(items) == min(TOP_PROJECTS_PER_LOCALITY, counts[slug])
+        amounts = [i["expenditures"] for i in items]
+        assert amounts == sorted(amounts, reverse=True)
+    assert "franklin-city" not in by_slug
+    # Anomalies pinned, not cleaned: over-estimate rows and blank
+    # allocations (blank is None, never zero).
+    assert sum(
+        1 for i in TRANSPORTATION_EXPENDED
+        if i["expenditures"] > i["estimate"]
+    ) == 68
+    assert sum(
+        1 for i in TRANSPORTATION_EXPENDED if i["allocations"] is None
+    ) == 35
+    assert sum(
+        1 for i in TRANSPORTATION_EXPENDED
+        if i["status"] == "Construction Completed"
+    ) == 199
+    spot = by_slug["spotsylvania-county"]
+    assert spot[0]["upc"] == 105464
+    assert spot[0]["expenditures"] == 23782290
+    assert round(100 * spot[0]["expenditures"] / spot[0]["estimate"], 1) == 92.5
+    # Over-100% rows stay as published.
+    assert round(100 * spot[3]["expenditures"] / spot[3]["estimate"], 1) == 101.9
+
+
+def test_transportation_expended_json_matches_csvs():
+    current = (REPO_ROOT / "data" / "transportation_expended.json").read_text(
+        encoding="utf-8"
+    )
+    assert current == render_expended_json(
+        TRANSPORTATION, TRANSPORTATION_EXPENDED
+    )
+    payload = decode_payload(json.loads(current))
+    assert set(payload["localities"]) == set(BY_SLUG)
+    assert payload["retrieved_at"] == "2026-12-11"
+    assert payload["service_last_edit_utc"] == "2026-10-14T19:21:39Z"
+    assert payload["mapped_expended_total"] == MAPPED_EXPENDED_TOTAL
+    assert payload["unmapped_expended_total"] == UNMAPPED_EXPENDED_TOTAL
+    assert payload["anomalies"]["expended_over_estimate_mapped"] == 177
+    assert payload["anomalies"]["allocations_blank_mapped"] == 106
+    spot = payload["localities"]["spotsylvania-county"]
+    assert spot["cumulative_expended"] == 159349078
+    assert spot["project_count"] == 54
+    assert len(spot["expended_top_projects"]) == 8
+    assert spot["top_expended_total"] == sum(
+        p["expenditures"] for p in spot["expended_top_projects"]
+    )
+    franklin = payload["localities"]["franklin-city"]
+    assert franklin["cumulative_expended"] == 0
+    assert franklin["expended_top_projects"] == []
 
 
 def test_detail_summary_json_matches_csvs():

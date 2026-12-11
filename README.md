@@ -122,7 +122,19 @@ xychart-beta
     per-locality split published). Each shows a sales-vs-other-
     revenue split bar and largest projects (authority portion vs
     total/status/UPC), labeled do-not-add against the SYIP totals
-    (authority money is inside the pooled allocations).
+    (authority money is inside the pooled allocations). An
+    expended-to-date section (snapshot December 11, 2026, same
+    SYIP service edition) shows cumulative expended across the
+    locality's mapped, currently listed SYIP capital projects
+    ($10.01B mapped; $3.08B unmapped excluded) and the eight
+    largest by expended dollars with same-row PE/RW/CN
+    expended/estimate, allocations, and % of estimate — a living
+    snapshot (completed/waiting-closure projects drop out of
+    later cycles, cumulatives can fall), no annual or fund-source
+    split, mixed pooled funds not sales tax, allocations neither
+    cash nor estimate, maintenance outside the SYIP capital
+    program. General Assembly coded actuals were researched and
+    not built (69.9% uncoded; no choropleth/rank/ratio).
   - **Follow $100**: the tax on a $100 purchase traced through its
     components to their destinations (Sankey-style diagram plus a
     text table; statutory splits exact, pooled destinations
@@ -210,6 +222,8 @@ xychart-beta
 | [`data/transportation_projects.csv`](data/transportation_projects.csv) | SYIP FY2027–FY2032 transportation aggregates for all 133 localities: project count, estimate by phase, cumulative + FY27–32 programmed allocations, expenditures (VDOT approved-projects dataset, retrieved 2026-12-10; district-wide/multi/statewide projects unassigned, canceled excluded) |
 | [`data/transportation_top_projects.csv`](data/transportation_top_projects.csv) | Eight largest SYIP projects by current estimate per locality (929 rows; raw 2,802 project rows not committed) |
 | [`data/transportation_projects.json`](data/transportation_projects.json) | Generated from the transportation CSVs for the transportation dialog, loaded lazily on open (do not hand-edit) |
+| [`data/transportation_expended_top_projects.csv`](data/transportation_expended_top_projects.csv) | Eight largest SYIP capital projects by expended to date per locality (929 rows, snapshot 2026-12-11, same service edition as above): TOTAL_EXPEND with same-row PE/RW/CN expended sums, PE/RW/CN + total estimate, cumulative/SYIP allocations (blank = not published, never $0); locality cumulative mapped expended $10,011,007,639, unmapped $3,075,008,037 excluded; living snapshot — completed/waiting-closure projects drop out of later cycles |
+| [`data/transportation_expended.json`](data/transportation_expended.json) | Generated from the aggregate + expended CSVs for the transportation dialog's expended section, loaded lazily on open (do not hand-edit) |
 | [`data/regional_authorities.csv`](data/regional_authorities.csv) | FY2025 regional authorities (HRTAC/NVTA/CVTA/Historic Triangle): split, Virginia Tax sales-tax headline, authority total/other revenue, distributions/program spending/carry-forward, sources (RD554/RD856/APA 22902/RD963) |
 | [`data/regional_authority_members.csv`](data/regional_authority_members.csv) | 35 membership rows resolving 31 distinct map localities (CVTA incl. Town of Ashland); per-locality FY2025 distributions only where sourced (NVTA), blank for CVTA/Historic Triangle |
 | [`data/regional_authority_projects.csv`](data/regional_authority_projects.csv) | Largest authority projects: authority portion vs total cost (where stated), status, UPC |

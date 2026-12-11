@@ -221,7 +221,28 @@ projects are excluded. Example: Spotsylvania County has 54
 assigned projects, $627.0M in current estimates, $136.5M
 programmed for FY2027–FY2032, and $159.3M expended to date;
 its largest is the Route 1/Southpoint quadrant-road
-intersection ($68.7M estimate). Sources and datasets:
+intersection ($68.7M estimate). The dialog also carries a
+narrow **expended-to-date** section (snapshot December 11,
+2026, same SYIP service edition): cumulative expended across
+the locality's mapped, currently listed SYIP capital projects
+($10.01B mapped statewide; $3.08B unmapped district-wide/
+multi/statewide excluded) and the eight largest projects by
+expended dollars, each with same-row PE/RW/CN expended and
+estimate, total estimate, allocations, and expended as a
+percentage of estimate (over 100% shown as published).
+Spotsylvania's cumulative is $159.3M; its largest by expended
+is Mudd Tavern Road ($23.8M, 92.5% of estimate). It is a
+living snapshot, not a lifetime or annual total:
+construction-completed and waiting-financial-closure projects
+drop out of later SYIP cycles, so cumulatives can fall. No
+annual or fund-source split exists in the source row and none
+is shown; expended is mixed pooled funds, not sales tax;
+allocations are neither cash spent nor the current estimate;
+and highway maintenance/operations sit outside the SYIP
+capital program. A General Assembly coded-actuals alternative
+was researched and not built — 69.9% of its dollars are
+uncoded, so no choropleth, ranking, or ratio from it would be
+honest. Sources and datasets:
 [docs/data-sources.md](data-sources.md).
 
 The detail strip also shows a taxable-sales line and a

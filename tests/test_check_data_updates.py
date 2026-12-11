@@ -16,6 +16,7 @@ from check_data_updates import (  # noqa: E402
     EXIT_FETCH_FAILURE,
     EXIT_OK,
     EXIT_PARSE_FAILURE,
+    RUNBOOKS,
     FetchError,
     ParseError,
     load_metadata,
@@ -151,6 +152,18 @@ def test_recorded_metadata_matches_datasets():
     assert METADATA["local_government"]["report_id"] == 24854
     assert METADATA["transportation"]["syip_first_year"] == 2027
     assert METADATA["transportation"]["syip_last_year"] == 2032
+    # Expended-to-date snapshot fields ride the same SYIP watch:
+    # a service edit/count/year move refreshes plan + expended.
+    assert METADATA["transportation"]["expended_retrieved_at"] == "2026-12-11"
+    assert METADATA["transportation"]["expended_mapped_total"] == 10011007639
+    assert METADATA["transportation"]["expended_unmapped_total"] == 3075008037
+    assert METADATA["transportation"]["expended_top_rows"] == 929
+    assert METADATA["transportation"]["expended_anomalies"][
+        "expended_over_estimate_mapped"] == 177
+    runbook = " ".join(RUNBOOKS["transportation"])
+    assert "transportation_expended_top_projects.csv" in runbook
+    assert "living snapshot" in runbook
+    assert "69.9% uncoded" in runbook
     assert METADATA["taxable_sales"]["latest_calendar_year"] == 2025
     assert METADATA["taxable_sales"]["first_calendar_year"] == 2022
     assert METADATA["general_fund"]["fiscal_year"] == 2025

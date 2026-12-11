@@ -79,9 +79,12 @@ from taxable_sales_data import (  # noqa: E402
     render_taxable_sales_json,
 )
 from transportation_data import (  # noqa: E402
+    EXPENDED_JSON_PATH,
     TRANSPORTATION_JSON_PATH,
+    load_expended_top_rows,
     load_top_project_rows,
     load_transportation_rows,
+    render_expended_json,
     render_transportation_json,
 )
 from web_format import render_web_json  # noqa: E402
@@ -222,6 +225,14 @@ def main(argv: list[str] | None = None) -> int:
             ),
             "data/transportation_projects.csv + "
             "data/transportation_top_projects.csv",
+        ),
+        (
+            EXPENDED_JSON_PATH,
+            render_expended_json(
+                transportation_rows, load_expended_top_rows()
+            ),
+            "data/transportation_projects.csv + "
+            "data/transportation_expended_top_projects.csv",
         ),
     ]
     if args.check:

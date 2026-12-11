@@ -7,6 +7,37 @@ this project adheres to [Semantic Versioning](https://semver.org/).
 ## Unreleased
 
 ### Added
+- SYIP expended-to-date section (narrow; snapshot December 11,
+  2026): inside the Transportation dialog only — cumulative
+  expended across each locality's mapped, currently listed SYIP
+  capital projects ($10,011,007,639 mapped across 2,641
+  projects; $3,075,008,037 unmapped district-wide/multi/
+  statewide excluded) and the eight largest projects by
+  expended dollars (929 rows, $8,849,474,072) with same-row
+  PE/RW/CN expended sums, PE/RW/CN + total estimate,
+  cumulative/SYIP allocations, and expended as % of estimate
+  (Spotsylvania cumulative $159,349,078; Mudd Tavern Road
+  $23,782,290 at 92.5%; over-100% rows shown as published).
+  Re-retrieved from the same SYIP service edition (last edited
+  October 14, 2026) and verified by exact reproduction of the
+  December 10 aggregates. Date-stamped living snapshot:
+  construction-completed (330 mapped) and waiting-financial-
+  closure (303) projects drop out of later SYIP cycles, so
+  cumulatives can fall — not a lifetime or annual total. No
+  annual or fund-source split (none in the source row);
+  expended is mixed pooled funds, not sales tax; allocations
+  are neither cash spent nor the current estimate; maintenance/
+  operations stay outside the SYIP capital label. Anomalies
+  pinned, not cleaned: 177 mapped projects expended over
+  estimate (126 by >$1), 150 over allocations, 106 blank
+  cumulative allocations ($431.9M expended, shown "not
+  published", never $0). General Assembly coded actuals
+  researched and deliberately not built (69.9% uncoded — no
+  choropleth, ranking, ratio, or modal disclosure; documented
+  in docs/data-sources.md). Canonical
+  `data/transportation_expended_top_projects.csv`, generated
+  lazy JSON, watcher `expended_*` metadata fields + runbook,
+  guard tests, cache-bust 20261211m.
 - Meals + lodging stacking layer (as of 2026-12-11): per-locality
   detail rows and a $50 meal / $150 night calculator (additive
   stacking; flat bed tax separate, never folded into a

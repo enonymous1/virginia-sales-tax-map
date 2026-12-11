@@ -67,7 +67,9 @@ metadata queries):
 * Transportation: the SYIP ArcGIS FeatureServer summary layer
   reports editingInfo.lastEditDate, and a statistics query returns
   the project count and CURRENT_YEAR. Any of those moving means the
-  dataset was re-published (new SYIP cycle or an in-cycle edit).
+  dataset was re-published (new SYIP cycle or an in-cycle edit) and
+  both the plan datasets and the expended-to-date snapshot
+  (TOTAL_EXPEND top-eight per locality) need re-extracting together.
 
 Exit codes:
     0  no change (every source matches its recorded vintage)
@@ -714,16 +716,30 @@ RUNBOOKS = {
         "Re-download both SYIP layers (point summary + line) from "
         "the ArcGIS FeatureServer; dedupe by UPC preferring the "
         "summary layer.",
-        "Re-aggregate into data/transportation_projects.csv and "
-        "data/transportation_top_projects.csv; update the universe "
-        "accounting constants (retrieved/summary/line-only/canceled/"
-        "town/mapped, UNMAPPED_JURISDICTIONS) in "
-        "tools/transportation_data.py.",
+        "Re-aggregate into data/transportation_projects.csv, "
+        "data/transportation_top_projects.csv (top eight by "
+        "estimate), and data/transportation_expended_top_projects.csv "
+        "(top eight by TOTAL_EXPEND, same-row PE/RW/CN expended + "
+        "estimate + allocations, blanks blank); update the universe "
+        "accounting and expended-snapshot constants "
+        "(retrieved/summary/line-only/canceled/town/mapped, "
+        "UNMAPPED_JURISDICTIONS, mapped/unmapped/top expended "
+        "totals, anomaly counts, EXPENDED_RETRIEVED_AT) in "
+        "tools/transportation_data.py and the transportation "
+        "expended_* fields in data/source_metadata.json together.",
         "Honesty checks: SYIP is a plan, not actuals; funding is "
         "pooled (CTF/federal/regional/local), so no project is "
-        "'paid by' a locality's sales tax; district-wide/multi/"
+        "'paid by' a locality's sales tax and expended dollars are "
+        "mixed funds, not sales tax; allocations are neither cash "
+        "spent nor the current estimate; expended is a date-stamped "
+        "living snapshot (completed/waiting-closure projects drop "
+        "out of later cycles, cumulatives can fall), with no annual "
+        "or fund-source split shown; maintenance/operations stay "
+        "outside the SYIP capital label; district-wide/multi/"
         "statewide projects stay unmapped and disclosed; canceled "
-        "projects excluded and tallied.",
+        "projects excluded and tallied. Do not revive the General "
+        "Assembly coded-actuals alternative (69.9% uncoded) as a "
+        "choropleth, ranking, or ratio.",
     ],
 }
 

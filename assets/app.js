@@ -232,6 +232,8 @@ let schoolsTable = null;
 let payrollWages = null; // BLS OEWS statewide wage tiers for payroll panel
 let localGovTable = null;
 let transportationTable = null;
+let transportationExpendedTable = null;
+let transportationExpendedData = null; // snapshot metadata
 let taxableSalesTable = null;
 let generalFundData = null; // statewide, not per-locality
 let schoolCapitalTable = null;
@@ -323,6 +325,13 @@ const LAYERS = {
     url: "data/transportation_projects.json",
     apply(payload) { transportationTable = indexTable(payload.localities); },
   },
+  transportationExpended: {
+    url: "data/transportation_expended.json",
+    apply(payload) {
+      transportationExpendedTable = indexTable(payload.localities);
+      transportationExpendedData = payload;
+    },
+  },
   taxableSales: {
     url: "data/taxable_sales.json",
     apply(payload) { taxableSalesTable = indexTable(payload.localities); },
@@ -396,6 +405,9 @@ function loadDistributions() { return loadLayer("distributions"); }
 function loadSchools() { return loadLayer("schools"); }
 function loadLocalGov() { return loadLayer("localGov"); }
 function loadTransportation() { return loadLayer("transportation"); }
+function loadTransportationExpended() {
+  return loadLayer("transportationExpended");
+}
 function loadTaxableSales() { return loadLayer("taxableSales"); }
 function loadGeneralFund() { return loadLayer("generalFund"); }
 function loadSchoolCapital() { return loadLayer("schoolCapital"); }
@@ -1621,6 +1633,132 @@ function renderRegionalAuthoritySection(loc) {
   return html;
 }
 
+/* Expended-to-date section inside the Transportation dialog
+   (narrow): cumulative TOTAL_EXPEND across the locality's
+   mapped, currently listed SYIP capital projects, and the
+   eight largest by expended dollars with the same source
+   row's PE/RW/CN expended sums, PE/RW/CN estimates, total
+   estimate, and allocations. Date-stamped living snapshot
+   (retrieved December 11, 2026; service last edited October
+   14, 2026): completed / waiting-financial-closure projects
+   drop out of later SYIP cycles, so the cumulative is not a
+   lifetime total and can fall. No annual or fund-source split
+   exists in the source row and none is shown; expended is
+   mixed pooled funds, not sales tax; allocations are neither
+   cash spent nor the current estimate; maintenance and
+   operations sit outside the SYIP capital program. Blank
+   allocations in the source stay "not published", never $0,
+   and expended over 100% of estimate is shown as published. */
+function renderExpendedSection(loc) {
+  if (!transportationExpendedTable || !transportationExpendedData) {
+    return "";
+  }
+  const entry = tableEntry(transportationExpendedTable, loc);
+  if (!entry) return "";
+  const planShort = `FY${String(
+    transportationExpendedData.syip_first_year).slice(2)}–` +
+    `${String(transportationExpendedData.syip_last_year).slice(2)}`;
+  const top = entry.expended_top_projects || [];
+  const share = entry.cumulative_expended > 0
+    ? ` (${(100 * entry.top_expended_total /
+        entry.cumulative_expended).toFixed(1)}% of cumulative)`
+    : "";
+  let html = `<h3>Expended to date — SYIP capital projects ` +
+    `(snapshot December 11, 2026)</h3>` +
+    `<dl class="school-counters-grid">` +
+    `<div><dt>Cumulative expended, mapped projects</dt><dd>` +
+    `${formatDollarsShort(entry.cumulative_expended)}</dd></div>` +
+    `<div><dt>Projects in cumulative</dt><dd>` +
+    `${formatCount(entry.project_count)}</dd></div>` +
+    (top.length
+      ? `<div><dt>Top ${top.length} by expended</dt><dd>` +
+        `${formatDollarsShort(entry.top_expended_total)}${share}</dd></div>`
+      : "") +
+    `</dl>`;
+  if (top.length) {
+    const phase = (label, pe, rw, cn) => (pe === null && rw === null &&
+      cn === null)
+      ? `${label} not published`
+      : `${label} PE ${formatDollarsShort(pe || 0)} · RW ` +
+        `${formatDollarsShort(rw || 0)} · CN ${formatDollarsShort(cn || 0)}`;
+    html += `<div class="table-scroll" tabindex="0" role="region" ` +
+      `aria-label="Largest projects by expended to date">` +
+      `<table class="breakdown school-spend"><thead><tr>` +
+      `<th scope="col">Project</th><th scope="col">Expended</th>` +
+      `<th scope="col">Estimate</th><th scope="col">Allocations</th>` +
+      `<th scope="col">Status</th></tr></thead><tbody>` +
+      top.map((project) => {
+        const meta = [
+          project.route,
+          `UPC ${project.upc}`,
+          project.jurisdiction_desc !== loc.locality
+            ? project.jurisdiction_desc : "",
+        ].filter(Boolean).join(" · ");
+        const pct = project.estimate > 0
+          ? `${(100 * project.expenditures / project.estimate)
+              .toFixed(1)}% of estimate`
+          : "no current estimate";
+        const allocations = project.allocations === null
+          ? `not published` +
+            `<span class="transportation-project-meta">` +
+            `${project.syip_allocations === null
+              ? `${planShort} not published`
+              : `${formatDollarsShort(project.syip_allocations)} ${planShort}`}` +
+            `</span>`
+          : `${formatDollarsShort(project.allocations)}` +
+            `<span class="transportation-project-meta">` +
+            `${project.syip_allocations === null
+              ? `${planShort} not published`
+              : `${formatDollarsShort(project.syip_allocations)} ${planShort}`}` +
+            `</span>`;
+        return `<tr><td>${escapeHtml(project.description)}` +
+          `<span class="transportation-project-meta">` +
+          `${escapeHtml(meta)}</span></td>` +
+          `<td>${exactDollarsHtml(project.expenditures)}` +
+          `<span class="transportation-project-meta">${pct}</span>` +
+          `<span class="transportation-project-meta">` +
+          `${phase("Expended", project.expenditures_pe,
+            project.expenditures_rw, project.expenditures_cn)}</span></td>` +
+          `<td>${exactDollarsHtml(project.estimate)}` +
+          `<span class="transportation-project-meta">` +
+          `${phase("Estimate", project.estimate_pe,
+            project.estimate_rw, project.estimate_cn)}</span></td>` +
+          `<td>${allocations}</td>` +
+          `<td>${escapeHtml(project.status)}</td></tr>`;
+      }).join("") +
+      `</tbody></table></div>`;
+  } else {
+    html += `<p class="school-note">No mapped SYIP capital projects ` +
+      `are assigned to ${escapeHtml(loc.locality)} in this snapshot, ` +
+      `so the cumulative is $0 assigned — not proof no transportation ` +
+      `money was spent here.</p>`;
+  }
+  html += `<p class="school-note"><strong>A living snapshot, not a ` +
+    `lifetime total:</strong> retrieved December 11, 2026 from the ` +
+    `SYIP service last edited October 14, 2026. Only projects ` +
+    `currently listed and mapped to ${escapeHtml(loc.locality)} count; ` +
+    `construction-completed and waiting-financial-closure projects ` +
+    `drop out of later SYIP cycles, so this cumulative can fall ` +
+    `between snapshots. District-wide, multi-jurisdictional, and ` +
+    `statewide projects ($3.08B expended statewide) belong to no ` +
+    `single locality and are not included. PE is preliminary ` +
+    `engineering, RW right of way, CN construction; percentages ` +
+    `over 100% are as published (expended can pass a revised ` +
+    `estimate), and blank allocations stay “not published”, ` +
+    `never $0.</p>` +
+    `<p class="school-note">Allocations are programmed authority — ` +
+    `neither cash spent nor the current estimate — and expended ` +
+    `dollars are mixed pooled funds (Commonwealth Transportation ` +
+    `Fund, federal, regional, and local), not sales-tax dollars. ` +
+    `The source row carries no annual split and no fund-source ` +
+    `split, so none is shown. Highway maintenance and operations ` +
+    `sit outside the SYIP capital program and are not in these ` +
+    `figures. Dataset: ` +
+    `<a href="data/transportation_expended_top_projects.csv">` +
+    `transportation_expended_top_projects.csv</a>.</p>`;
+  return html;
+}
+
 function renderTransportationModal(loc, entry) {
   document.getElementById("transportation-modal-title").textContent =
     `${loc.locality} — transportation projects`;
@@ -1637,7 +1775,9 @@ function renderTransportationModal(loc, entry) {
     `SYIP approved-projects dataset</a> (point summary + line layers ` +
     `deduplicated by UPC). Datasets: ` +
     `<a href="data/transportation_projects.csv">transportation_projects.csv</a> · ` +
-    `<a href="data/transportation_top_projects.csv">transportation_top_projects.csv</a>.</p>`;
+    `<a href="data/transportation_top_projects.csv">transportation_top_projects.csv</a> · ` +
+    `<a href="data/transportation_expended_top_projects.csv">transportation_expended_top_projects.csv</a> ` +
+    `(expended snapshot re-retrieved December 11, 2026, same service edition).</p>`;
   const planNote =
     `<p class="school-note"><strong>A plan, not actuals:</strong> the ` +
     `SYIP is programmed allocations for ${planYears}, revised every ` +
@@ -1664,6 +1804,7 @@ function renderTransportationModal(loc, entry) {
       `multi-jurisdictional projects are not assigned to any single ` +
       `locality, and maintenance and locally funded work outside the ` +
       `SYIP are not in this dataset.</p>` +
+      renderExpendedSection(loc) +
       renderRegionalAuthoritySection(loc) + planNote + sourceNote;
     return;
   }
@@ -1724,7 +1865,8 @@ function renderTransportationModal(loc, entry) {
       `“Allocations” is cumulative; the ${planShort} line under it is the ` +
       `programmed slice of this six-year plan (SYIP).</p>`;
   }
-  html += renderRegionalAuthoritySection(loc) + planNote + sourceNote;
+  html += renderExpendedSection(loc) +
+    renderRegionalAuthoritySection(loc) + planNote + sourceNote;
   body.innerHTML = html;
 }
 
@@ -3980,7 +4122,7 @@ initLazyModal({
   closeId: "transportation-modal-close",
   titleId: "transportation-modal-title",
   bodyId: "transportation-modal-body",
-  layers: ["transportation", "regionalAuthorities"],
+  layers: ["transportation", "transportationExpended", "regionalAuthorities"],
   loadingTitle: (loc) => `${loc.locality} — transportation projects`,
   render: (loc) => renderTransportationModal(loc, transportationEntry(loc)),
 });

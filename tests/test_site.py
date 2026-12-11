@@ -721,6 +721,36 @@ def test_transportation_layer():
     assert "syip.virginiadot.org/Pages/allProjects.aspx" in INDEX
     assert "data.virginia.gov/dataset/ste-vdot-syip-apprvd-sum" in INDEX
 
+    # Expended-to-date section: narrow snapshot inside the same
+    # dialog, lazy dataset, honesty labels pinned.
+    assert "data/transportation_expended.json" in APP_JS
+    assert "renderExpendedSection" in APP_JS
+    assert "loadTransportationExpended()" in APP_JS
+    section = APP_JS.split("function renderExpendedSection")[1].split(
+        "function renderTransportationModal")[0]
+    for marker in (
+        "Expended to date — SYIP capital projects",
+        "snapshot December 11, 2026",
+        "Cumulative expended, mapped projects",
+        "% of estimate",
+        "living snapshot, not a",
+        "drop out of later SYIP cycles",
+        "neither cash spent nor the current estimate",
+        "mixed pooled funds",
+        "not sales-tax dollars",
+        "no annual split and no fund-source",
+        "maintenance and operations",
+        "outside the SYIP capital program",
+        "not published",
+        "transportation_expended_top_projects.csv",
+    ):
+        assert marker in section, marker
+    # No GA coded-actuals choropleth/rank/ratio was built.
+    assert "coded actuals" not in APP_JS
+    assert 'href="data/transportation_expended_top_projects.csv"' in INDEX
+    assert 'href="data/transportation_expended.json"' in INDEX
+    assert "December 11, 2026" in INDEX
+
 
 def test_taxable_sales_layer():
     assert 'id="taxable-sales-counters"' in INDEX
@@ -957,8 +987,8 @@ def test_review_accessibility_and_polish():
     assert ".detail-actions { order: 3; }" in mobile
     assert ".detail-context { order: 4; }" in mobile
     # Cache-bust bumped with the markup/JS/CSS changes.
-    assert "style.css?v=20261211l" in INDEX
-    assert "app.js?v=20261211l" in INDEX
+    assert "style.css?v=20261211m" in INDEX
+    assert "app.js?v=20261211m" in INDEX
 
 
 def test_performance_lazy_layers():
@@ -1142,7 +1172,7 @@ def test_regional_authority_section():
     assert "data/regional_authorities.json" in APP_JS
     assert "renderRegionalAuthoritySection" in APP_JS
     assert '"regionalAuthorities"' in APP_JS
-    assert 'layers: ["transportation", "regionalAuthorities"]' in APP_JS
+    assert 'layers: ["transportation", "transportationExpended", "regionalAuthorities"]' in APP_JS
     section = APP_JS.split("renderRegionalAuthoritySection")[1].split(
         "function renderTransportationModal")[0]
     assert "Do not add" in section

@@ -27,7 +27,11 @@ Checks (also covered by tests/test_data.py):
     estimates sum to the total estimate, the top-projects CSV is
     capped at eight per locality in estimate order with jurisdiction
     values mapping back to their slug, and
-    transportation_projects.json is in sync
+    transportation_projects.json is in sync; the expended-to-date
+    top-eight CSV is capped and expended-ordered, blanks stay
+    blank, phase sums match their totals, locality cumulatives
+    match the aggregate file, and transportation_expended.json
+    is in sync
   * taxable_sales.csv resolves 133 localities per calendar year
     CY2022-CY2025, ranks match the totals, locality totals sum to
     the state-sheet Grand Total (within the small unallocated
@@ -241,6 +245,11 @@ from taxable_sales_data import (  # noqa: E402
 )
 from transportation_data import (  # noqa: E402
     CANCELED_EXCLUDED,
+    EXPENDED_JSON_PATH,
+    EXPENDED_RETRIEVED_AT,
+    EXPENDED_TOP_ROWS,
+    EXPENDED_TOP_TOTAL,
+    MAPPED_EXPENDED_TOTAL,
     MAPPED_PROJECTS,
     RETRIEVED_AT,
     RETRIEVED_UNIQUE_UPCS,
@@ -249,9 +258,12 @@ from transportation_data import (  # noqa: E402
     TOP_PROJECTS_PER_LOCALITY,
     TOWN_PROJECTS,
     TRANSPORTATION_JSON_PATH,
+    UNMAPPED_EXPENDED_TOTAL,
     UNMAPPED_JURISDICTIONS,
+    load_expended_top_rows,
     load_top_project_rows,
     load_transportation_rows,
+    render_expended_json,
     render_transportation_json,
     slug_for_jurisdiction,
 )
@@ -393,6 +405,19 @@ def _validate_source_metadata() -> list[str]:
             "source_metadata retrieved_unique_upcs != "
             "transportation_data.RETRIEVED_UNIQUE_UPCS"
         )
+    if transportation.get("expended_retrieved_at") != EXPENDED_RETRIEVED_AT:
+        errors.append(
+            "source_metadata expended_retrieved_at != "
+            "transportation_data.EXPENDED_RETRIEVED_AT"
+        )
+    if transportation.get("expended_mapped_total") != MAPPED_EXPENDED_TOTAL:
+        errors.append("source_metadata expended_mapped_total mismatch")
+    if transportation.get("expended_unmapped_total") != UNMAPPED_EXPENDED_TOTAL:
+        errors.append("source_metadata expended_unmapped_total mismatch")
+    if transportation.get("expended_top_rows") != EXPENDED_TOP_ROWS:
+        errors.append("source_metadata expended_top_rows mismatch")
+    if transportation.get("expended_top_total") != EXPENDED_TOP_TOTAL:
+        errors.append("source_metadata expended_top_total mismatch")
     taxable = metadata.get("taxable_sales", {})
     if taxable.get("latest_calendar_year") != TAXABLE_LATEST_YEAR:
         errors.append(
@@ -1298,6 +1323,113 @@ def _validate_transportation(rate_rows: list[dict]) -> list[str]:
     for slug in slugs - set(top_by_slug):
         if counts.get(slug, 0) != 0:
             errors.append(f"{slug}: projects counted but no top projects listed")
+    errors.extend(_validate_expended(rows, rate_rows))
+    return errors
+
+
+def _validate_expended(rows: list[dict], rate_rows: list[dict]) -> list[str]:
+    """Expended-to-date snapshot: top-eight by TOTAL_EXPEND.
+
+    Cumulatives must match the aggregate file (the December 11,
+    2026 re-retrieval reproduced it exactly); blanks in the
+    source stay blank; anomalies (expended over estimate, blank
+    allocations) are counted and pinned, never cleaned away.
+    """
+    errors: list[str] = []
+    expended = load_expended_top_rows()
+    if (
+        not EXPENDED_JSON_PATH.exists()
+        or EXPENDED_JSON_PATH.read_text(encoding="utf-8")
+        != render_expended_json(rows, expended)
+    ):
+        errors.append(
+            "data/transportation_expended.json is stale; "
+            "run python3 tools/build_data.py"
+        )
+    if len(expended) != EXPENDED_TOP_ROWS:
+        errors.append(
+            f"expended top projects {len(expended)} != {EXPENDED_TOP_ROWS}"
+        )
+    if sum(item["expenditures"] for item in expended) != EXPENDED_TOP_TOTAL:
+        errors.append("expended top-eight total != recorded total")
+    if sum(row["total_expenditures"] for row in rows) != MAPPED_EXPENDED_TOTAL:
+        errors.append("locality cumulative expended != mapped total")
+    locality_slugs = {row["locality"]: row["slug"] for row in rate_rows}
+    counts = {row["slug"]: row["project_count"] for row in rows}
+    by_slug: dict[str, list[dict]] = {}
+    for item in expended:
+        by_slug.setdefault(item["slug"], []).append(item)
+        if slug_for_jurisdiction(item["jurisdiction_desc"], locality_slugs) != (
+            item["slug"]
+        ):
+            errors.append(
+                f"expended UPC {item['upc']}: jurisdiction "
+                f"{item['jurisdiction_desc']!r} does not map to {item['slug']}"
+            )
+        if item["status"] == "Canceled":
+            errors.append(f"expended UPC {item['upc']}: canceled project listed")
+        for field in ("expenditures", "estimate"):
+            if item[field] < 0:
+                errors.append(f"expended UPC {item['upc']}: negative {field}")
+        for phases, total in (
+            (
+                ("expenditures_pe", "expenditures_rw", "expenditures_cn"),
+                "expenditures",
+            ),
+            (("estimate_pe", "estimate_rw", "estimate_cn"), "estimate"),
+        ):
+            values = [item[field] for field in phases]
+            if all(value is not None for value in values):
+                # Per-field rounding to whole dollars.
+                if abs(sum(values) - item[total]) > 2:
+                    errors.append(
+                        f"expended UPC {item['upc']}: {total} phases "
+                        f"sum to {sum(values)}, total {item[total]}"
+                    )
+            elif item[total] != 0:
+                errors.append(
+                    f"expended UPC {item['upc']}: blank {total} phase "
+                    f"on a nonzero total"
+                )
+    upcs = [item["upc"] for item in expended]
+    if len(set(upcs)) != len(upcs):
+        errors.append("transportation_expended_top_projects.csv has duplicate UPCs")
+    for slug, items in by_slug.items():
+        if slug not in counts:
+            errors.append(f"expended projects for unknown slug {slug}")
+            continue
+        if len(items) != min(TOP_PROJECTS_PER_LOCALITY, counts[slug]):
+            errors.append(f"{slug}: expended count is not the capped count")
+        if [item["rank"] for item in items] != list(range(1, len(items) + 1)):
+            errors.append(f"{slug}: expended ranks are not contiguous")
+        amounts = [item["expenditures"] for item in items]
+        if amounts != sorted(amounts, reverse=True):
+            errors.append(f"{slug}: expended projects are not in expended order")
+    for slug, count in counts.items():
+        if count and slug not in by_slug:
+            errors.append(f"{slug}: projects counted but no expended projects")
+    # Pinned anomaly counts on the rounded CSV (exact-source
+    # mapped-universe counts live in transportation_data).
+    over_estimate = sum(
+        1 for item in expended if item["expenditures"] > item["estimate"]
+    )
+    if over_estimate != 68:
+        errors.append(f"expended-over-estimate top rows {over_estimate} != 68")
+    blank_allocations = sum(
+        1 for item in expended if item["allocations"] is None
+    )
+    if blank_allocations != 35:
+        errors.append(f"blank-allocation top rows {blank_allocations} != 35")
+    completed = sum(
+        1 for item in expended if item["status"] == "Construction Completed"
+    )
+    waiting = sum(
+        1 for item in expended if item["status"] == "Waiting Financial Closure"
+    )
+    if (completed, waiting) != (199, 150):
+        errors.append(
+            f"completed/waiting top rows {(completed, waiting)} != (199, 150)"
+        )
     return errors
 
 
@@ -1317,7 +1449,8 @@ def main() -> int:
         "not-reported set blank, revenue/spending sums check; "
         "school crosswalk resolves 133 localities, spending sums check; "
         "transportation aggregates resolve 133 localities and sum to "
-        "the mapped SYIP universe, top projects capped and ordered; "
+        "the mapped SYIP universe, top projects capped and ordered, "
+        "expended-to-date top-eight snapshot cumulatives match; "
         "taxable sales resolve 133 localities per CY2022-CY2025, "
         "ranks and state totals check, top categories capped; "
         "school capital APA/VDOE figures match their source CSVs and "

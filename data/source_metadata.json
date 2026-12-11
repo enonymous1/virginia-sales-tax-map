@@ -145,8 +145,23 @@
     "source_url": "https://data.virginia.gov/dataset/taxable-sales-data-by-locality-year-2025"
   },
   "transportation": {
-    "dataset": "data/transportation_projects.csv + data/transportation_top_projects.csv",
+    "dataset": "data/transportation_projects.csv + data/transportation_top_projects.csv + data/transportation_expended_top_projects.csv",
     "dataset_url": "https://data.virginia.gov/dataset/ste-vdot-syip-apprvd-sum",
+    "expended_anomalies": {
+      "allocations_blank_mapped": 106,
+      "construction_completed_mapped": 330,
+      "expended_over_allocations_mapped": 150,
+      "expended_over_estimate_mapped": 177,
+      "expended_over_estimate_over_1_dollar_mapped": 126,
+      "waiting_financial_closure_mapped": 303
+    },
+    "expended_dataset": "data/transportation_expended_top_projects.csv + data/transportation_expended.json",
+    "expended_mapped_total": 10011007639,
+    "expended_note": "Living snapshot of TOTAL_EXPEND for currently listed SYIP capital projects; completed/waiting-closure projects drop out of later cycles, so cumulatives can fall. No annual or fund-source split in the source row; expended is mixed pooled funds, not sales tax; allocations are neither cash nor estimate; maintenance/operations outside the SYIP capital program. General Assembly coded actuals researched and not built (69.9% uncoded; no choropleth/rank/ratio). Watcher service-edit/count/year flags cover refresh of both the plan and expended datasets.",
+    "expended_retrieved_at": "2026-12-11",
+    "expended_top_rows": 929,
+    "expended_top_total": 8849474072,
+    "expended_unmapped_total": 3075008037,
     "featureserver_url": "https://services.arcgis.com/p5v98VHDX9Atv3l7/arcgis/rest/services/SYIP_Approved_Projects/FeatureServer",
     "line_layer_projects": 2583,
     "retrieved_at": "2026-12-10",
